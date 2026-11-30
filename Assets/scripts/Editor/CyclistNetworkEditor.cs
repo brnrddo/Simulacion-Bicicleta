@@ -80,8 +80,10 @@ public class CyclistNetworkEditor : Editor
                              .Select(t => t.position).ToList();
 
         // Autos estacionados (escenografia): el camino junto a la solera los esquiva
-        var parked = Object.FindObjectsByType<ParkedVehicle>(FindObjectsSortMode.None)
+        // (incluidos los de grupos apagados: el desvio se guarda igual y se aplica solo si el grupo esta activo)
+        var parked = Object.FindObjectsByType<ParkedVehicle>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                            .OrderBy(p => p.name, System.StringComparer.Ordinal).ToList();
+        var parkedSpans = new Dictionary<TrafficLane, List<ParkedSpan>>();
 
         // 1) Desplazamiento lateral de cada carril
         var profiles = new Dictionary<TrafficLane, Profile>();
@@ -115,8 +117,12 @@ public class CyclistNetworkEditor : Editor
                 prof.constant = curb.HasValue ? curb.Value - net.curbClearanceM : net.rightOfLaneOffsetM;
                 prof.resolved = true;
                 if (!curb.HasValue) log.AppendLine($"  AVISO: no se encontro la solera de {l.name}; se usa {net.rightOfLaneOffsetM} m del eje");
-                int nParked = AvoidParked(l, len, prof, parked, net.parkedCarClearanceM);
-                if (nParked > 0) log.AppendLine($"  {l.name}: el camino esquiva {nParked} autos estacionados");
+                var spans = ParkedSpans(l, len, prof, parked, net.parkedCarClearanceM);
+                if (spans.Count > 0)
+                {
+                    parkedSpans[l] = spans;
+                    log.AppendLine($"  {l.name}: el camino esquiva {spans.Count} autos estacionados en {spans.Select(x => x.group).Distinct().Count()} grupos (desvio segun los grupos activos)");
+                }
             }
             profiles[l] = prof;
         }
@@ -165,6 +171,7 @@ public class CyclistNetworkEditor : Editor
             }
             var path = CreatePath(root.transform, "Bike_" + l.name, pts,
                                   prof.bikeLane ? CyclistPath.Kind.BikeLane : CyclistPath.Kind.LaneRightSide, l.name);
+            if (parkedSpans.TryGetValue(l, out var laneSpans)) path.SetParkedDetours(Detours(path, laneSpans));
             bike[l] = path;
             next[path] = new List<CyclistPath>();
         }
@@ -249,35 +256,59 @@ public class CyclistNetworkEditor : Editor
     }
 
     private const float ShortLaneM = 8f;
-    private const float ParkedTaperM = 8f;
+
+    /// <summary>Un auto estacionado a la derecha del carril: sus extremos y cuanto debe correrse el camino.</summary>
+    private struct ParkedSpan
+    {
+        public ParkedCarGroup group;
+        public Vector3 rear, front;
+        public float shiftM;   // metros a la izquierda del camino junto a la solera
+    }
 
     /// <summary>
-    /// Junto a autos estacionados a la derecha del carril, el camino pasa a 'clearance' de su costado (por la
-    /// calzada), con transiciones lineales de ParkedTaperM antes y despues. Devuelve cuantos autos esquiva.
+    /// Autos estacionados a la derecha del carril. El camino pasa a 'clearance' de su costado (por la calzada).
+    /// Desde E4 (2026-11-30) el desvio no se dibuja en el spline: se guarda por grupo en el CyclistPath y se aplica
+    /// en runtime solo si el grupo esta activo en la repeticion (ParkedCarsController).
     /// </summary>
-    private static int AvoidParked(TrafficLane l, float len, Profile prof, List<ParkedVehicle> parked, float clearance)
+    private static List<ParkedSpan> ParkedSpans(TrafficLane l, float len, Profile prof, List<ParkedVehicle> parked, float clearance)
     {
-        var spans = new List<(float s0, float s1, float offset)>();
+        var spans = new List<ParkedSpan>();
         foreach (var pv in parked)
         {
             Project(l, pv.transform.position, out float s, out float lat);
-            if (s < -ParkedTaperM || s > len + ParkedTaperM || lat < 0f || lat > 7f) continue;   // a la derecha del carril
-            spans.Add((s - pv.LengthM * 0.5f, s + pv.LengthM * 0.5f, lat - pv.WidthM * 0.5f - clearance));
-        }
-        if (spans.Count == 0) return 0;
-        prof.points.Clear();
-        for (float s = 0f; s <= len + 0.01f; s += 1f)
-        {
-            float off = prof.constant;
-            foreach (var (s0, s1, o) in spans)
+            if (s < -CyclistPath.DetourTaperM || s > len + CyclistPath.DetourTaperM || lat < 0f || lat > 7f) continue;   // a la derecha del carril
+            float target = lat - pv.WidthM * 0.5f - clearance;
+            if (target >= prof.constant) continue;   // no estorba
+            Vector3 fwd = pv.transform.forward; fwd.y = 0f; fwd.Normalize();
+            spans.Add(new ParkedSpan
             {
-                float w = s < s0 ? Mathf.InverseLerp(s0 - ParkedTaperM, s0, s) : s > s1 ? 1f - Mathf.InverseLerp(s1, s1 + ParkedTaperM, s) : 1f;
-                if (w <= 0f) continue;
-                off = Mathf.Min(off, Mathf.Lerp(prof.constant, Mathf.Min(prof.constant, o), w));
-            }
-            prof.points.Add(new Vector2(s, off));
+                group = pv.GetComponentInParent<ParkedCarGroup>(true),
+                rear = pv.transform.position - fwd * pv.LengthM * 0.5f,
+                front = pv.transform.position + fwd * pv.LengthM * 0.5f,
+                shiftM = prof.constant - target,
+            });
         }
-        return spans.Count;
+        return spans;
+    }
+
+    /// <summary>Desvios del tramo por grupo: del primer al ultimo auto del grupo, con el mayor corrimiento.</summary>
+    private static List<CyclistPath.ParkedDetour> Detours(CyclistPath path, List<ParkedSpan> spans)
+    {
+        var result = new List<CyclistPath.ParkedDetour>();
+        foreach (var g in spans.GroupBy(x => x.group))
+        {
+            float s0 = float.PositiveInfinity, s1 = float.NegativeInfinity, shift = 0f;
+            foreach (var sp in g)
+            {
+                path.Project(sp.rear, out float a, out _, out _, out _);
+                path.Project(sp.front, out float b, out _, out _, out _);
+                s0 = Mathf.Min(s0, Mathf.Min(a, b));
+                s1 = Mathf.Max(s1, Mathf.Max(a, b));
+                shift = Mathf.Max(shift, sp.shiftM);
+            }
+            result.Add(new CyclistPath.ParkedDetour { group = g.Key, s0 = s0, s1 = s1, shiftM = shift });
+        }
+        return result.OrderBy(d => d.s0).ToList();
     }
 
     private static void Inherit(Profile prof, Profile from, float offset)

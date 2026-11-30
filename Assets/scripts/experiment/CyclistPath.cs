@@ -17,15 +17,61 @@ public class CyclistPath : MonoBehaviour
 {
     public enum Kind { BikeLane, LaneRightSide, Connector }
 
+    /// <summary>
+    /// Desvio del camino alrededor de un grupo de autos estacionados (E4): entre s0 y s1 el camino pasa
+    /// 'shiftM' metros mas a la izquierda (por la calzada), con transiciones lineales de DetourTaperM.
+    /// Solo cuenta si el grupo esta activo en esta repeticion.
+    /// </summary>
+    [System.Serializable]
+    public class ParkedDetour
+    {
+        public ParkedCarGroup group;
+        public float s0;
+        public float s1;
+        public float shiftM;
+    }
+
+    public const float DetourTaperM = 8f;
+
     [SerializeField] private Kind kind;
     [Tooltip("Carril de trafico del que se derivo este tramo (referencia para depurar).")]
     [SerializeField] private string sourceLane;
     [SerializeField] private List<CyclistPath> next = new List<CyclistPath>();
+    [Tooltip("Desvios alrededor de autos estacionados (los calcula Generate Cyclist Network).")]
+    [SerializeField] private List<ParkedDetour> parkedDetours = new List<ParkedDetour>();
 
     public Kind PathKind => kind;
     public string SourceLane => sourceLane;
     public IReadOnlyList<CyclistPath> Next => next;
+    public IReadOnlyList<ParkedDetour> ParkedDetours => parkedDetours;
     public float LengthM { get; private set; }
+
+    /// <summary>Lo usa el generador de la red.</summary>
+    public void SetParkedDetours(List<ParkedDetour> detours) => parkedDetours = detours ?? new List<ParkedDetour>();
+
+    /// <summary>
+    /// Desplazamiento lateral del camino efectivo en s (m, + = derecha): el mas a la izquierda de los desvios de los
+    /// grupos activos, o 0 si no hay ninguno.
+    /// </summary>
+    public float DetourLateralM(float sM)
+    {
+        float lateral = 0f;
+        foreach (var d in parkedDetours)
+        {
+            if (d.group == null || !d.group.IsActive) continue;
+            lateral = Mathf.Min(lateral, DetourLateral(sM, d.s0, d.s1, d.shiftM, DetourTaperM));
+        }
+        return lateral;
+    }
+
+    /// <summary>Desvio de un solo grupo en s (m, negativo = a la izquierda). Puro, para testear.</summary>
+    public static float DetourLateral(float s, float s0, float s1, float shiftM, float taperM)
+    {
+        float w = s < s0 ? Mathf.InverseLerp(s0 - taperM, s0, s)
+                : s > s1 ? 1f - Mathf.InverseLerp(s1, s1 + taperM, s)
+                : 1f;
+        return -Mathf.Max(shiftM, 0f) * w;
+    }
 
     private SplineContainer container;
     private Spline spline;
@@ -40,8 +86,21 @@ public class CyclistPath : MonoBehaviour
         LengthM = spline.GetLength();
     }
 
-    /// <summary>Proyecta un punto: distancia S desde el inicio del tramo y desplazamiento lateral (+ = derecha).</summary>
+    /// <summary>
+    /// Proyecta un punto: distancia S desde el inicio del tramo y desplazamiento lateral (+ = derecha) respecto del
+    /// camino efectivo (con los desvios de los autos estacionados activos). nearestWorld queda sobre el camino efectivo.
+    /// </summary>
     public void Project(Vector3 worldPoint, out float sM, out float lateralM, out Vector3 nearestWorld, out Vector3 tangentWorld)
+    {
+        ProjectOnSpline(worldPoint, out sM, out lateralM, out nearestWorld, out tangentWorld);
+        if (parkedDetours.Count == 0) return;
+        float shift = DetourLateralM(sM);
+        lateralM -= shift;
+        nearestWorld += Vector3.Cross(Vector3.up, tangentWorld) * shift;
+    }
+
+    /// <summary>Proyeccion sobre el spline dibujado (junto a la solera), sin desvios.</summary>
+    private void ProjectOnSpline(Vector3 worldPoint, out float sM, out float lateralM, out Vector3 nearestWorld, out Vector3 tangentWorld)
     {
         EnsureInit();
         float3 local = container.transform.InverseTransformPoint(worldPoint);
@@ -58,7 +117,7 @@ public class CyclistPath : MonoBehaviour
         lateralM = Vector3.Dot(delta, Vector3.Cross(Vector3.up, tangentWorld));
     }
 
-    /// <summary>Punto y direccion horizontal a una distancia S desde el inicio del tramo.</summary>
+    /// <summary>Punto del camino efectivo (con los desvios activos) y direccion horizontal a una distancia S desde el inicio.</summary>
     public Vector3 GetPoint(float sM, out Vector3 forwardWorld)
     {
         EnsureInit();
@@ -66,7 +125,9 @@ public class CyclistPath : MonoBehaviour
         forwardWorld = container.transform.TransformDirection((Vector3)spline.EvaluateTangent(t));
         forwardWorld.y = 0f;
         forwardWorld = forwardWorld.sqrMagnitude > 1e-6f ? forwardWorld.normalized : Vector3.forward;
-        return container.transform.TransformPoint((Vector3)spline.EvaluatePosition(t));
+        Vector3 p = container.transform.TransformPoint((Vector3)spline.EvaluatePosition(t));
+        if (parkedDetours.Count > 0) p += Vector3.Cross(Vector3.up, forwardWorld) * DetourLateralM(sM);
+        return p;
     }
 
     private void OnDrawGizmos()

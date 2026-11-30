@@ -544,6 +544,7 @@ Se resta el mínimo de *T* antes de la exponencial. Un sorteo por auto, con `Cre
   | 4000 | Colores de carrocería |
   | 5000 | Decoración de la ciudad (en el Editor, semilla fija 20261104) |
   | 5100 | Autos estacionados (en el Editor, semilla fija 20261109) |
+  | 5200 | Grupos de autos estacionados activos en la repetición (modo `Fraction`, E4) |
   | 6000 | Audio: fases de inicio de los bucles |
   | 7000 | Sorteo de la matriz origen–destino (E2) |
   | 7100 | Elección de ruta (logit, E3) |
@@ -854,6 +855,8 @@ Se deriva de la red de tráfico. Cada carril que no es conector da un tramo de b
 - **Ciclovía exterior:** sin cambios (3.0 m del eje, 1.2 m de la solera).
 
 **Desde el 2026-11-25 (E1), sin las calles x = 60 y x = 4 interior:** 37 tramos (13 por ciclovía, 24 junto a la solera), 22 giros y cruces, 6 líneas de detención y 16 cruces bici–giro de autos. Mayor desajuste: 0.06 m. En la berma interior el camino esquiva 20 autos estacionados.
+
+**Desde el 2026-11-30 (E4), desvío según los grupos activos:** el spline junto a la solera ya no se dobla alrededor de los autos estacionados. Cada tramo guarda, por grupo (`CyclistPath.ParkedDetour`), el intervalo [s₀, s₁] que ocupa y el corrimiento hacia la calzada (2.0–2.7 m: el ancho del auto, su distancia a la solera y `parkedCarClearanceM` = 1.0 m), con transiciones lineales de 8 m. `CyclistPath.Project` y `GetPoint` aplican solo los desvíos de los grupos activos, así `RiderRoute` mide el desplazamiento lateral contra el mismo camino de referencia con y sin autos. 27 autos en 12 grupos; el camino de `Lane_Main2_01` (curva oeste) esquiva 5 grupos, el de `Lane_Main2_03` 1 y el de `Lane_Main2_02` 6.
 
 ### 12.2 Seguimiento del ciclista (`RiderRoute`)
 
@@ -1561,6 +1564,8 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/traffic/OdDemand.cs` | Carga la matriz, la sortea, configura los spawners y publica `od_matrix` y `od_flow` (E2) |
 | `scripts/traffic/RouteChoice.cs` | Elección de ruta de cada auto: catálogo, flujo por tramo, BPR, logit, `route_choice` y `route_share` (E3). Reemplaza a `RoutePlanner.cs` (E2, borrado) |
 | `scripts/traffic/RouteChoiceModel.cs` | Matemática pura de la elección: BPR, logit, capacidad HCM, demora de semáforo, enumeración y selección de rutas (E3) |
+| `scripts/traffic/ParkedCarGroup.cs` | Un grupo de autos estacionados (`PG_XX`): carril, tramo, cantidad y si está en la ruta de berma (E4) |
+| `scripts/traffic/ParkedCarsController.cs` | Qué grupos de autos estacionados hay en la repetición (`All`, `None`, `List`, `Fraction`), `parked_layout` y `_meta.txt` (E4) |
 | `AssetsLab/Config/od_matriz_base.json` | Matriz origen–destino por defecto |
 | `scripts/Editor/StreetRemoverEditor.cs` | `SimBici > Remove Streets`: quita las calles x = 60 y x = 4 interior y deja la red en T (E1) |
 | `scripts/Editor/EntryExtenderEditor.cs` | `SimBici > Extend Entries`: alarga 120 m las calles de entrada C2 y C4 |
@@ -1813,6 +1818,14 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 
 - **Reglas de los pasos peatonales** (`paso_libre` y espacio a la salida) que detenían la cola de un semáforo en cada auto; *T* del IDM de 1.3 a 1.0 s; detención práctica en el PARE (< 1.0 m/s). Detalle en [16](#16-estado-pendientes-y-limitaciones).
 - **Validación** (31 min simulados, matriz por defecto): cola virtual vacía en C2 y C4 (antes hasta 27 autos en C4), 0 `traffic_deadlock`, 0 superpuestos, 0 choques. Reparto C2 → C3 92 % / 8 %, C4 → C1 89 % / 11 %. Con las entradas alargadas, C4 → C3 tiene ahora dos rutas (la segunda, 2 %): el tiempo extra de la entrada acerca el cociente a 2.0, bajo el factor 2.2. 100 de 100 tests.
+
+### 2026-11-30: autos estacionados variables por repetición (E4)
+
+- **Cobertura:** en la ruta de berma del experimento (`Lane_Main2_05`, `Lane_Main2_01` con la curva oeste y `Lane_Main2_03`) `Place Parked Cars` estaciona aunque no haya edificios detrás (Bernardo: también en la curva). Quedan 27 autos en 12 grupos; 16 autos en 6 grupos en la ruta de berma (`PG_01`–`PG_05` en la curva y sus rectas, `PG_12` en la recta norte). `Lane_Main2_05` (35 m) no deja espacio libre de los pasos peatonales.
+- **Grupos conmutables:** cada grupo es un objeto `PG_XX` con su `ParkedCarGroup`, su malla estática (`Autos_Estacionados_PG_XX.asset`) y las colisiones de sus autos. Al regenerar se conserva la configuración del controlador.
+- **`ParkedCarsController`** (en `Autos_Estacionados`, se ejecuta antes que `RiderRoute`): modo `All`, `None`, `List` (ids separados por coma) o `Fraction` (cada grupo con probabilidad *p*, `CreateRng(seed, 5200)`). Con `onlyBermaRoute` (por defecto), `List` y `Fraction` deciden solo los grupos de la ruta de berma y los demás quedan siempre. Publica `parked_layout` (modo, grupos y autos activos) y escribe en `_meta.txt` el modo y cada grupo (`parked_PG_XX = active;lane;s;cars;berma_route`).
+- **Ciclista:** el desvío se aplica en runtime según los grupos activos ([12.1](#121-generación-simbici--generate-cyclist-network)).
+- **Validación:** en Play con `All`, los 12 grupos activos y todos los desvíos aplicados; con `Fraction` 0.5 y la semilla 12345, los 6 grupos de la ruta salieron apagados (sorteos 0.60–0.81) y sus desvíos quedan en 0, mientras los otros 6 conservan el suyo. Holgura entre el eje del carril y el costado de los estacionados: mínimo 1.72 m (en la curva); un bus (media anchura ~1.25 m) pasa con ~0.5 m. 104 de 104 tests.
 
 ## 21. Referencias
 

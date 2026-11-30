@@ -10,6 +10,13 @@
 // queda como un objeto con su colision (StaticObstacle) y su ParkedVehicle. Al final
 // regenera la red del ciclista: en esos tramos el ciclista va por la calzada, junto a
 // los autos estacionados.
+// Desde E4 (2026-11-30):
+//   - en la ruta de berma del experimento (Lane_Main2_05, Lane_Main2_01 con la curva
+//     oeste y Lane_Main2_03) hay autos aunque no haya edificios detras;
+//   - cada grupo es un objeto PG_XX con su malla y su ParkedCarGroup, para que
+//     ParkedCarsController (en la raiz) lo active o lo apague en cada repeticion; la
+//     red del ciclista guarda el desvio por grupo y lo aplica solo si esta activo.
+//     Al regenerar se conserva la configuracion del ParkedCarsController.
 // ============================================================
 
 using System.Collections.Generic;
@@ -40,6 +47,10 @@ public static class ParkedCarsEditor
         ("Veh_Sedan", 30f), ("Veh_Hatchback", 26f), ("Veh_SUV", 20f), ("Veh_Coupe", 5f), ("Veh_Taxi", 8f),
     };
     private const string PrefabDir = "Assets/AssetsLab/Vehicles";
+    private const string MeshDir = "Assets/AssetsLab/Vehicles/Meshes";
+
+    /// <summary>Carriles cuya berma es la ruta de berma del experimento (C2 -> curva oeste -> C3).</summary>
+    public static readonly HashSet<string> BermaRouteLanes = new HashSet<string> { "Lane_Main2_05", "Lane_Main2_01", "Lane_Main2_03" };
 
     [MenuItem("SimBici/Place Parked Cars")]
     private static void Menu() => Debug.Log(Build());
@@ -49,6 +60,8 @@ public static class ParkedCarsEditor
         if (EditorApplication.isPlaying) return "[ParkedCars] Salir de Play antes de generar.";
         var log = new StringBuilder("[ParkedCars]\n");
         var old = GameObject.Find(RootName);
+        // Se conserva la configuracion de repeticion (modo, lista, fraccion)
+        string ctrlJson = old != null && old.TryGetComponent(out ParkedCarsController oldCtrl) ? EditorJsonUtility.ToJson(oldCtrl) : null;
         if (old != null) Undo.DestroyObjectImmediate(old);
         if (!RingBikeLaneEditor.TryGetRing(out var ring)) return log + "  ERROR: no se encontro el anillo";
 
@@ -85,9 +98,11 @@ public static class ParkedCarsEditor
 
         var root = new GameObject(RootName);
         Undo.RegisterCreatedObjectUndo(root, RootName);
-        int placed = 0, groups = 0, obstacle = LayerMask.NameToLayer("StaticObstacle");
-        var mesh = new CombinedMesh();
-        Material bodyMat = null;
+        var ctrl = root.AddComponent<ParkedCarsController>();
+        if (ctrlJson != null) EditorJsonUtility.FromJsonOverwrite(ctrlJson, ctrl);
+        foreach (var guid in AssetDatabase.FindAssets("Autos_Estacionados t:Mesh", new[] { MeshDir }))
+            AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
+        int placed = 0, groups = 0, routeGroups = 0, routeCars = 0, obstacle = LayerMask.NameToLayer("StaticObstacle");
         float eligibleM = 0f, usedM = 0f;
         try
         {
@@ -98,10 +113,14 @@ public static class ParkedCarsEditor
             {
                 float len = lane.GetComponent<SplineContainer>().Spline.GetLength();
                 if (len < 2f * LaneEndClearM + 6f) continue;
-                // Solo los carriles cuya solera derecha es la berma interior del anillo
-                if (!Curb(lane, len * 0.5f, out Vector3 mid, out _, out _)) continue;
-                float o = ring.Offset(mid);
-                if (o > -(ring.HalfWidth - 0.6f) || o < -(ring.HalfWidth + 0.8f)) continue;
+                // Solo los carriles cuya solera derecha es la berma interior del anillo (o la ruta de berma)
+                bool bermaRoute = BermaRouteLanes.Contains(lane.name);
+                if (!bermaRoute)
+                {
+                    if (!Curb(lane, len * 0.5f, out Vector3 mid, out _, out _)) continue;
+                    float o = ring.Offset(mid);
+                    if (o > -(ring.HalfWidth - 0.6f) || o < -(ring.HalfWidth + 0.8f)) continue;
+                }
 
                 bool Eligible(float s)
                 {
@@ -110,7 +129,7 @@ public static class ParkedCarsEditor
                     if (RingBikeLaneEditor.OnCrosswalk(crosswalks, c, CrosswalkClearM)) return false;
                     if (stops.Any(p => Flat(p - c).magnitude < BusStopClearM)) return false;
                     if (hydrants.Any(p => Flat(p - c).magnitude < HydrantClearM)) return false;
-                    return FacesBuildings(c, n, buildings);
+                    return bermaRoute || FacesBuildings(c, n, buildings);
                 }
 
                 float sCur = LaneEndClearM + (float)rng.NextDouble() * 10f;
@@ -119,6 +138,11 @@ public static class ParkedCarsEditor
                     if (!Eligible(sCur)) { sCur += 1f; continue; }
                     int want = rng.Next(GroupSize.x, GroupSize.y + 1);
                     int inGroup = 0;
+                    var groupGo = new GameObject($"PG_{groups + 1:D2}");
+                    groupGo.transform.SetParent(root.transform, false);
+                    var mesh = new CombinedMesh();
+                    Material bodyMat = null;
+                    float groupStart = sCur;
                     while (inGroup < want)
                     {
                         var (pf, _) = Pick(prefabs, totalW, rng);
@@ -130,14 +154,28 @@ public static class ParkedCarsEditor
                         float jitterLat = (float)rng.NextDouble() * 0.10f, jitterYaw = ((float)rng.NextDouble() - 0.5f) * 3f;
                         Vector3 pos = curb - nrm * (CurbGapM + jitterLat + W * 0.5f);
                         pos.y = 0f;
-                        var m = Place(root.transform, pf, pos, Quaternion.AngleAxis(jitterYaw, Vector3.up) * Quaternion.LookRotation(fwd, Vector3.up),
+                        var m = Place(groupGo.transform, pf, pos, Quaternion.AngleAxis(jitterYaw, Vector3.up) * Quaternion.LookRotation(fwd, Vector3.up),
                                       color, obstacle, placed, mesh);
                         if (bodyMat == null) bodyMat = m;
                         placed++; inGroup++;
                         usedM += L + CarGapM;
                         sCur += L + CarGapM;
                     }
-                    if (inGroup > 0) groups++;
+                    if (inGroup > 0)
+                    {
+                        groups++;
+                        if (bermaRoute) { routeGroups++; routeCars += inGroup; }
+                        if (mesh.v.Count > 0 && bodyMat != null)
+                        {
+                            var mg = new GameObject("Malla");
+                            mg.transform.SetParent(groupGo.transform, false);
+                            mg.AddComponent<MeshFilter>().sharedMesh = mesh.Save($"{MeshDir}/{RootName}_{groupGo.name}.asset", $"{RootName}_{groupGo.name}");
+                            mg.AddComponent<MeshRenderer>().sharedMaterial = bodyMat;
+                            GameObjectUtility.SetStaticEditorFlags(mg, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                        }
+                        groupGo.AddComponent<ParkedCarGroup>().Setup(groupGo.name, lane.name, new Vector2(groupStart, sCur - CarGapM), inGroup, bermaRoute);
+                    }
+                    else Object.DestroyImmediate(groupGo);
                     sCur += Mathf.Lerp(GroupGapM.x, GroupGapM.y, (float)rng.NextDouble());
                 }
                 for (float s = LaneEndClearM; s < len - LaneEndClearM; s += 1f) if (Eligible(s)) eligibleM += 1f;
@@ -145,16 +183,10 @@ public static class ParkedCarsEditor
         }
         finally { foreach (var g in temp) if (g != null) Object.DestroyImmediate(g); }
 
-        if (mesh.v.Count > 0 && bodyMat != null)
-        {
-            var go = new GameObject("Malla");
-            go.transform.SetParent(root.transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh.Save();
-            go.AddComponent<MeshRenderer>().sharedMaterial = bodyMat;
-            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
-        }
+        AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(root.scene);
         log.AppendLine($"  {placed} autos estacionados en {groups} grupos; ocupan {usedM:F0} de {eligibleM:F0} m elegibles ({(eligibleM > 0 ? usedM / eligibleM : 0f):P0})");
+        log.AppendLine($"  ruta de berma: {routeCars} autos en {routeGroups} grupos; modo de repeticion: {ctrl.CurrentMode}");
 
         // La red del ciclista esquiva los autos estacionados
         var net = Object.FindFirstObjectByType<CyclistNetwork>();
@@ -176,7 +208,7 @@ public static class ParkedCarsEditor
         return (prefabs[prefabs.Count - 1].pf, prefabs[prefabs.Count - 1].weight);
     }
 
-    /// <summary>Malla de todos los autos estacionados, con el color de carroceria horneado (alfa 0).</summary>
+    /// <summary>Malla de los autos de un grupo, con el color de carroceria horneado (alfa 0).</summary>
     private class CombinedMesh
     {
         public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
@@ -200,18 +232,16 @@ public static class ParkedCarsEditor
             foreach (int i in src.triangles) t.Add(baseIdx + i);
         }
 
-        public Mesh Save()
+        public Mesh Save(string path, string name)
         {
-            const string path = "Assets/AssetsLab/Vehicles/Meshes/Autos_Estacionados.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             bool isNew = mesh == null;
-            if (isNew) mesh = new Mesh { name = "Autos_Estacionados" };
+            if (isNew) mesh = new Mesh { name = name };
             mesh.Clear();
             mesh.indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetColors(c); mesh.SetTriangles(t, 0);
             mesh.RecalculateBounds();
             if (isNew) AssetDatabase.CreateAsset(mesh, path); else EditorUtility.SetDirty(mesh);
-            AssetDatabase.SaveAssets();
             return mesh;
         }
     }
