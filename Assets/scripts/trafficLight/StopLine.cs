@@ -16,6 +16,10 @@
 //                                           se publica aparte porque al cruzar la linea todos los
 //                                           giros parten del mismo punto y aun no se sabe cual tomo)
 // La genera SimBici > Generate Cyclist Network, copiando la senal del carril de autos.
+//
+// Desde E5 (2026-11-30), cruce por un paso peatonal (camino por la vereda): con
+// 'crosswalk' asignado, la linea es la cuneta antes del paso y sigue la FASE
+// PEATONAL de ese paso; los eventos agregan signal=pedestrian y crosswalk=<paso>.
 // ============================================================
 
 using System.Collections.Generic;
@@ -33,6 +37,8 @@ public class StopLine : MonoBehaviour
 
     [Header("Acceso del ciclista (en un CyclistPath)")]
     [SerializeField] private bool isCyclistApproach;
+    [Tooltip("Solo ciclista por la vereda: paso peatonal que cruza. La linea sigue su fase peatonal.")]
+    [SerializeField] private Crosswalk crosswalk;
     [Tooltip("Distancia antes de la linea en que una detencion cuenta como 'espera' en este acceso (m).")]
     [SerializeField] private float approachZoneM = 30f;
     [Tooltip("Bajo esta velocidad se considera que el ciclista esta detenido (m/s).")]
@@ -43,6 +49,7 @@ public class StopLine : MonoBehaviour
     public IntersectionController Controller => controller;
     public Approach Approach => approach;
     public bool IsCyclistApproach => isCyclistApproach;
+    public Crosswalk Crosswalk => crosswalk;
 
     private RiderRoute route;
     private BicycleController bike;
@@ -76,6 +83,7 @@ public class StopLine : MonoBehaviour
     {
         if (!isCyclistApproach) return;
 
+        if (crosswalk != null && controller == null) controller = crosswalk.Controller;
         linePath = GetComponent<CyclistPath>();
         route = FindFirstObjectByType<RiderRoute>();
         bike = FindFirstObjectByType<BicycleController>();
@@ -122,7 +130,7 @@ public class StopLine : MonoBehaviour
         if (from == linePath)
         {
             if (waiting) EndWait(speed, 0f);
-            crossPhase = controller.GetState(approach).Phase.ToString();
+            crossPhase = crosswalk != null ? crosswalk.PedState.Phase.ToString() : controller.GetState(approach).Phase.ToString();
             Publish("cyclist_stopline_cross", speed, 0f, double.NaN);
             stoppedBefore = false;
             insideIntersection = true;
@@ -183,12 +191,25 @@ public class StopLine : MonoBehaviour
 
     private void Publish(string type, float speed, float distanceToLine, double waitS)
     {
-        SignalState s = controller.GetState(approach);
-        string detail = string.Format(CultureInfo.InvariantCulture,
-            "intersection={0};approach={1};phase={2};time_in_phase_s={3:F2};time_to_change_s={4:F2};" +
-            "speed_mps={5:F2};dist_to_line_m={6:F2};stopped_before={7}",
-            controller.name, IntersectionController.ApproachCode(approach), s.Phase, s.TimeInPhaseS,
-            s.TimeToChangeS, speed, distanceToLine, stoppedBefore ? 1 : 0);
+        string detail;
+        if (crosswalk != null)
+        {
+            PedestrianState ps = crosswalk.PedState;
+            detail = string.Format(CultureInfo.InvariantCulture,
+                "intersection={0};approach={1};phase={2};time_in_phase_s={3:F2};time_to_change_s={4:F2};" +
+                "speed_mps={5:F2};dist_to_line_m={6:F2};stopped_before={7};signal=pedestrian;crosswalk={8}",
+                controller.name, IntersectionController.ApproachCode(approach), ps.Phase, ps.TimeInPhaseS,
+                ps.TimeToChangeS, speed, distanceToLine, stoppedBefore ? 1 : 0, crosswalk.name);
+        }
+        else
+        {
+            SignalState s = controller.GetState(approach);
+            detail = string.Format(CultureInfo.InvariantCulture,
+                "intersection={0};approach={1};phase={2};time_in_phase_s={3:F2};time_to_change_s={4:F2};" +
+                "speed_mps={5:F2};dist_to_line_m={6:F2};stopped_before={7}",
+                controller.name, IntersectionController.ApproachCode(approach), s.Phase, s.TimeInPhaseS,
+                s.TimeToChangeS, speed, distanceToLine, stoppedBefore ? 1 : 0);
+        }
         if (!double.IsNaN(waitS)) detail += string.Format(CultureInfo.InvariantCulture, ";wait_s={0:F2}", waitS);
         EventBus.Publish(type, "cyclist", detail);
     }

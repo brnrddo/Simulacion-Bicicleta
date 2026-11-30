@@ -69,7 +69,7 @@ El tráfico debe ser:
 | Código | Ensamblado `SimBici` (`Assets/scripts`), `SimBici.Editor` (herramientas de editor) y `SimBici.Tests.EditMode` (`Assets/Tests/EditMode`) |
 | Restricciones del entorno | Burst desactivado (Smart App Control bloquea sus DLL). No se usa Burst ni Jobs |
 
-**Capas (layers):** 6 `Ground`, 7 `player`, 8 `Vehicle` (BoxCollider no trigger + Rigidbody kinemático), 9 `Pedestrian`, 10 `StaticObstacle`. `Vehicle × Vehicle` no colisiona: la separación entre autos la garantiza el modelo, no la física.
+**Capas (layers):** 6 `Ground`, 7 `player`, 8 `Vehicle` (BoxCollider no trigger + Rigidbody kinemático), 9 `Pedestrian`, 10 `StaticObstacle`, 12 `Sidewalk` (suelo de las veredas y rebajes, desde E5; la bici sigue `Ground` + `Sidewalk`). `Vehicle × Vehicle` no colisiona: la separación entre autos la garantiza el modelo, no la física.
 
 ---
 
@@ -858,6 +858,24 @@ Se deriva de la red de tráfico. Cada carril que no es conector da un tramo de b
 
 **Desde el 2026-11-30 (E4), desvío según los grupos activos:** el spline junto a la solera ya no se dobla alrededor de los autos estacionados. Cada tramo guarda, por grupo (`CyclistPath.ParkedDetour`), el intervalo [s₀, s₁] que ocupa y el corrimiento hacia la calzada (2.0–2.7 m: el ancho del auto, su distancia a la solera y `parkedCarClearanceM` = 1.0 m), con transiciones lineales de 8 m. `CyclistPath.Project` y `GetPoint` aplican solo los desvíos de los grupos activos, así `RiderRoute` mide el desplazamiento lateral contra el mismo camino de referencia con y sin autos. 27 autos en 12 grupos; el camino de `Lane_Main2_01` (curva oeste) esquiva 5 grupos, el de `Lane_Main2_03` 1 y el de `Lane_Main2_02` 6.
 
+**Desde el 2026-11-30 (E5), camino por la vereda:** `SimBici > Build Sidewalk Route` (`SidewalkRouteEditor.cs`) arma el recorrido del experimento por la vereda y lo guarda en `SidewalkRoute` (objeto `CyclistNetwork`); `Generate Cyclist Network` lo convierte en 7 tramos `Side_*` (302 m):
+
+| Tramo | Tipo | Recorrido |
+|---|---|---|
+| `Side_Subida_C2` | Connector | Rama de `Bike_Lane_North_01` (s = 153.5 m, 12 m antes de la partida) que cruza la calle x = 4 y sube por el rebaje de la solera poniente |
+| `Side_Vereda_Sur` | Sidewalk | Vereda poniente de C2 (x = −3.9) y vereda exterior de la recta sur (z = −59.3) hasta el paso |
+| `Side_Cruce_Paso_I_SO_E` | Connector | Por el paso (x = −50.4) |
+| `Side_Vereda_Interior` | Sidewalk | Vereda oriente de la calle x = −60 por dentro del circuito (x = −52.2) |
+| `Side_Cruce_Paso_I_NO_E` | Connector | Por el paso (x = −50.3) |
+| `Side_Vereda_Norte` | Sidewalk | Vereda exterior de la recta norte (z = 59.0) y vereda poniente de C3 (x = −3.3) |
+| `Side_Bajada_C3` | Connector | Baja por el rebaje y entra a `Bike_Lane_North_03` en s = 51.8 m |
+
+- **Ejes:** a media vereda, lejos de árboles, postes y del paradero (≥ 1 m de holgura). En los pasos, el camino va por el lado del paso que deja ≥ 1 m a los postes del semáforo peatonal y al farol.
+- **Suelo:** cada vereda activa tiene un hijo `Suelo_Bici` con `MeshCollider` en la capa `Sidewalk`. No va en `Ground`, porque las herramientas buscan la solera donde termina `Ground`.
+- **Rebajes** (`City/Rebajes`, malla `AssetsLab/Generated/Rebaje.asset`): una rampa de 8° apoyada en la calzada contra la solera, de 1.2 m sobre la calzada hasta 0.21 m de alto y un labio de 0.3 m sobre la vereda. 2.5 m de ancho en los pasos y 4 m en C2 y C3, que el camino cruza en diagonal. Las soleras se buscan con el suelo de las veredas: en las esquinas el asfalto de la intersección sigue debajo de la vereda.
+- **Líneas de detención:** `Side_Vereda_Sur` y `Side_Vereda_Interior` llevan una `StopLine` de ciclista con `crosswalk` asignado: sigue la fase peatonal del paso ([12.3](#123-eventos-del-ciclista-en-las-líneas-de-detención)).
+- **Giros que ceden:** los cuatro giros a la izquierda de I_SO e I_NO que pasan por esos pasos ceden a la bici que cruza (`BikeConflictZone`); en total la red tiene 20 cruces bici–giro.
+
 ### 12.2 Seguimiento del ciclista (`RiderRoute`)
 
 El ciclista elige su camino; `RiderRoute` identifica en qué tramo va.
@@ -870,6 +888,8 @@ El ciclista elige su camino; `RiderRoute` identifica en qué tramo va.
 2. **Al llegar al final del tramo:** pasa al sucesor con menor |*l*|.
 3. **Dentro de una intersección**, todos los giros parten del mismo punto. Si un giro hermano calza al menos 0.5 m mejor que el elegido, cambia a ese.
 4. **Fuera de la red:** si |*l*| > 4 m durante 45 ticks seguidos, vuelve a buscar en toda la red (evento `route_resync`).
+5. **Ramas a mitad de tramo (E5):** pasada la distancia de una rama (`CyclistPath.Branches`, la subida a la vereda en C2), si la rama calza al menos 0.5 m mejor, pasa a ella. Si un sucesor empieza a mitad de tramo (la bajada en C3 entra a `Bike_Lane_North_03` en s = 51.8 m), el odómetro sigue continuo.
+6. **Vereda o calzada (E5):** en la búsqueda global, un tramo de vereda suma 2 m si la bici va por la calzada, y uno de calzada si va por la vereda (bici a más de 0.1 m de altura).
 
 **Variables publicadas:**
 
@@ -888,6 +908,8 @@ El ciclista elige su camino; `RiderRoute` identifica en qué tramo va.
 | `cyclist_intersection_exit` | Sale de la intersección. Incluye el **movimiento realmente hecho**, la fase al cruzar y el tiempo dentro de la intersección |
 
 Al cruzar la línea todos los giros parten del mismo punto y aún no se sabe cuál tomará; por eso el movimiento va en `cyclist_intersection_exit` y no en `cyclist_stopline_cross`.
+
+**Pasos peatonales del camino por la vereda (E5):** la línea es la cuneta antes del paso; `phase`, `time_in_phase_s` y `time_to_change_s` son de la **fase peatonal** del paso (Walk, FlashingDontWalk, DontWalk), y los eventos agregan `signal=pedestrian` y `crosswalk=<paso>`.
 
 ---
 
@@ -1213,7 +1235,7 @@ $$\mathbf a_i = \frac{v_i^0 \mathbf e_i - \mathbf v_i}{\tau} + \sum_j \mathbf f_
 - **Determinismo:** no hay azar. Se recorre en el orden fijo de la lista, con una grilla espacial de 4 m.
 - **Por qué no `NavMeshAgent`:** se sigue sin usar, porque su esquive no es determinista y corre en `Update`.
 
-**Ceder al ciclista:** el peatón se detiene si tiene al ciclista a menos de 2.5 m adelante y a menos de 1 m de su línea. Los peatones scriptados no ceden.
+**Ceder al ciclista:** el peatón se detiene si tiene al ciclista a menos de 2.5 m adelante y a menos de 1 m de su línea. Los peatones scriptados no ceden. **Desde E5**, si la bici va por la vereda el peatón no se detiene: sigue caminando y la esquiva con la fuerza social (si no, todos quedarían detenidos frente a ella).
 
 **Estados** (para el registro de T7): walking, idle, waiting_signal, waiting_zebra, crossing, yielding_bike, yielding_car, scripted.
 
@@ -1319,6 +1341,7 @@ con *D*p = 0.5, 1.0 o 2.0 m (zonas proxémicas) y *r*p = 0.25 m. Mientras está 
 |---|---|
 | `_meta.txt` | Participante, condición, escena, inicio UTC, versión de Unity, Δt, largo de la red del ciclista |
 | `_continuous.csv` (90 Hz) | `t_session, t_unity, tick, pos_x, pos_y, pos_z, yaw_deg, speed_mps, steer_phys_deg, steer_eff_deg, yaw_rate_dps, route_dist_m, lateral_offset_m, off_route, input_source, route_path` |
+| Columnas extra de `_continuous.csv` (desde E5) | `ped_nearest_id, ped_nearest_m, ped_clearance_m`: peatón más cercano al ciclista, distancia entre centros en planta y holgura entre su cuerpo y el extremo del manubrio (medio ancho 0.3 m) |
 | `_events.csv` | `t_session, t_unity, type, source_id, detail, rider_x, rider_z, route_dist_m, lateral_offset_m, route_path`. `detail` = `clave=valor;clave=valor` |
 
 **Catálogo de eventos de tráfico:**
@@ -1334,7 +1357,7 @@ con *D*p = 0.5, 1.0 o 2.0 m (zonas proxémicas) y *r*p = 0.25 m. Mientras está 
 | `traffic_level` (cada 30 s, hasta el 2026-11-25) | vehicles, target, exit_share, flow_multiplier. Lo publicaba `RingExitController`, que se quitó en E1 |
 | `signal_phase` | approach, phase, time_to_change_s, cycle_s, t_signal_s, reason (start/change) |
 | `traffic_deadlock` | lane, next, waited_s, reason, waiting_vehicles, resolution |
-| `cyclist_wait_start` / `_end` | intersection, approach, phase, time_in_phase_s, time_to_change_s, speed_mps, dist_to_line_m, stopped_before, wait_s |
+| `cyclist_wait_start` / `_end` | intersection, approach, phase, time_in_phase_s, time_to_change_s, speed_mps, dist_to_line_m, stopped_before, wait_s. En los pasos del camino por la vereda, además signal=pedestrian y crosswalk |
 | `cyclist_stopline_cross` | Ídem |
 | `cyclist_intersection_exit` | intersection, approach, movement, exit_path, phase_at_cross, time_in_intersection_s, speed_mps |
 | `route_resync`, `off_route_start` / `_end`, `route_finished` | Seguimiento del ciclista |
@@ -1592,6 +1615,8 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/trafficLight/StopLine.cs` | Línea de detención y eventos del ciclista |
 | `scripts/trafficLight/IntersectionLaneBuilder.cs` | Datos del generador de intersecciones |
 | `scripts/experiment/CyclistPath.cs`, `CyclistNetwork.cs`, `RiderRoute.cs` | Red del ciclista y seguimiento |
+| `scripts/experiment/SidewalkRoute.cs` | Camino por la vereda del experimento (tramos como polilíneas, E5) |
+| `scripts/Editor/SidewalkRouteEditor.cs` | `SimBici > Build Sidewalk Route`: suelo de las veredas, rebajes y camino por la vereda (E5) |
 | `scripts/experiment/ExperimentLogger.cs`, `EventBus.cs`, `CrashResetHandler.cs` | Registro y reinicio tras choque |
 | `scripts/Editor/IntersectionLaneBuilderEditor.cs` | Generación de intersecciones (conflictos, curvas) |
 | `scripts/Editor/CyclistNetworkEditor.cs` | Generación de la red del ciclista |
@@ -1826,6 +1851,14 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **`ParkedCarsController`** (en `Autos_Estacionados`, se ejecuta antes que `RiderRoute`): modo `All`, `None`, `List` (ids separados por coma) o `Fraction` (cada grupo con probabilidad *p*, `CreateRng(seed, 5200)`). Con `onlyBermaRoute` (por defecto), `List` y `Fraction` deciden solo los grupos de la ruta de berma y los demás quedan siempre. Publica `parked_layout` (modo, grupos y autos activos) y escribe en `_meta.txt` el modo y cada grupo (`parked_PG_XX = active;lane;s;cars;berma_route`).
 - **Ciclista:** el desvío se aplica en runtime según los grupos activos ([12.1](#121-generación-simbici--generate-cyclist-network)).
 - **Validación:** en Play con `All`, los 12 grupos activos y todos los desvíos aplicados; con `Fraction` 0.5 y la semilla 12345, los 6 grupos de la ruta salieron apagados (sorteos 0.60–0.81) y sus desvíos quedan en 0, mientras los otros 6 conservan el suyo. Holgura entre el eje del carril y el costado de los estacionados: mínimo 1.72 m (en la curva); un bus (media anchura ~1.25 m) pasa con ~0.5 m. 104 de 104 tests.
+
+
+### 2026-11-30: camino por la vereda (E5)
+
+- **Herramienta nueva:** `SimBici > Build Sidewalk Route`: capa 12 `Sidewalk`, colisión en las 42 veredas activas, 6 rebajes y el camino de 302 m de C2 a C3 por la vereda ([12.1](#121-generación-simbici--generate-cyclist-network)).
+- **Red del ciclista:** tipo `Sidewalk`, ramas a mitad de tramo, línea de detención ligada a la fase peatonal y giros que ceden en los pasos. `RiderRoute` cambia de rama sin saltar el odómetro y en la búsqueda global distingue vereda de calzada por la altura.
+- **Peatones:** no se detienen frente a la bici que va por la vereda; la esquivan. Nuevas columnas `ped_nearest_id`, `ped_nearest_m` y `ped_clearance_m`.
+- **Prueba corta en Play** (piloto automático a 3.5 m/s): `RiderRoute` reconoció los 9 tramos en orden (`Bike_Lane_North_01`, los 7 `Side_*` y `Bike_Lane_North_03`), el odómetro no retrocedió, la altura sube por los rebajes con pendiente ≤ 0.12 en la subida de C2, ningún peatón quedó en `yielding_bike` con la bici en la vereda y las líneas publicaron `signal=pedestrian`. La validación fina en el visor queda a cargo de Bernardo. 104 de 104 tests.
 
 ## 21. Referencias
 

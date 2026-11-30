@@ -10,7 +10,10 @@
 //     (a veces se detienen 2-8 s). Nunca aparecen ni desaparecen a la vista.
 //   - Pasos con semaforo: solo empiezan con "caminar" si alcanzan a terminar.
 //     Pasos cebra: empiezan si los autos que se acercan pueden detenerse.
-//   - Ceden al ciclista si lo tienen justo adelante (no los scriptados).
+//   - Ceden al ciclista si lo tienen justo adelante (no los scriptados), salvo
+//     que la bici vaya por la vereda (E5): ahi siguen caminando y la esquivan
+//     con la fuerza social (si no, quedarian todos detenidos frente a ella).
+//   - Registro continuo: peaton mas cercano al ciclista y holgura al manubrio.
 //   - Movimiento con el modelo de fuerza social (SocialForce): impulso hacia
 //     la esquina siguiente del camino + repulsion de los otros peatones, del
 //     ciclista y de los autos junto al cruce. La posicion se ajusta al NavMesh
@@ -58,6 +61,8 @@ public class PedestrianManager : MonoBehaviour
     [Header("Ciclista")]
     [SerializeField] private float yieldToBikeAheadM = 2.5f;
     [SerializeField] private float noSpawnNearBikeM = 25f;
+    [Tooltip("Medio ancho del manubrio (m): holgura peaton-manubrio del registro (ped_clearance_m).")]
+    [SerializeField] private float handlebarHalfWidthM = 0.3f;
 
     [Header("Fuerza social (Helbing & Molnar, 1995; eliptica II de Johansson et al., 2007)")]
     [SerializeField] private bool useSocialForce = true;
@@ -104,6 +109,8 @@ public class PedestrianManager : MonoBehaviour
     private readonly List<List<PedestrianAgent>> gridPool = new List<List<PedestrianAgent>>();
     private Vector3 bikePrevPos;
     private Vector2 bikeVel;
+    private int nearestId = -1;
+    private float nearestM = float.NaN, nearestClearanceM = float.NaN;
 
     private void Awake()
     {
@@ -112,6 +119,10 @@ public class PedestrianManager : MonoBehaviour
         crosswalks.AddRange(FindObjectsByType<Crosswalk>(FindObjectsSortMode.None));
         crosswalks.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
         path = new NavMeshPath();
+
+        var inv = CultureInfo.InvariantCulture;
+        ExperimentLogger.RegisterContinuousColumns("ped_nearest_id,ped_nearest_m,ped_clearance_m", sb =>
+            sb.Append(nearestId).Append(',').Append(nearestM.ToString("F3", inv)).Append(',').Append(nearestClearanceM.ToString("F3", inv)));
     }
 
     private void OnDestroy()
@@ -211,6 +222,28 @@ public class PedestrianManager : MonoBehaviour
         }
         for (int i = agents.Count - 1; i >= 0; i--)
             if (!agents[i].gameObject.activeSelf) agents.RemoveAt(i);
+        UpdateNearest();
+    }
+
+    /// <summary>Peaton mas cercano al ciclista (en planta) y holgura entre su cuerpo y el extremo del manubrio.</summary>
+    private void UpdateNearest()
+    {
+        nearestId = -1; nearestM = float.NaN; nearestClearanceM = float.NaN;
+        if (bike == null) return;
+        Vector3 bp = bike.RiderPosition;
+        float best = float.PositiveInfinity;
+        PedestrianAgent bestA = null;
+        foreach (var a in agents)
+        {
+            if (!a.gameObject.activeInHierarchy) continue;
+            Vector3 d = a.Position - bp; d.y = 0f;
+            float m = d.sqrMagnitude;
+            if (m < best) { best = m; bestA = a; }
+        }
+        if (bestA == null) return;
+        nearestId = bestA.Id;
+        nearestM = Mathf.Sqrt(best);
+        nearestClearanceM = nearestM - bestA.RadiusM - handlebarHalfWidthM;
     }
 
     /// <summary>Peaton fuera de las veredas: se desactiva cuando esta lejos y detras del ciclista.</summary>
@@ -276,8 +309,8 @@ public class PedestrianManager : MonoBehaviour
             }
         }
 
-        // Ceder al ciclista que tiene justo adelante
-        if (bike != null)
+        // Ceder al ciclista que tiene justo adelante (no si va por la vereda: ahi se esquiva con la fuerza social)
+        if (bike != null && !CyclistPath.IsOnSidewalkHeight(bike.transform.position))
         {
             Vector3 rel = bike.RiderPosition - pos; rel.y = 0f;
             float along = Vector3.Dot(rel, dir);

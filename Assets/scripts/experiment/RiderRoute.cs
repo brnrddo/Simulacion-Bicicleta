@@ -17,6 +17,11 @@
 //   3. Dentro de una interseccion todos los giros parten del mismo punto: si un
 //      giro "hermano" calza mejor que el elegido, se cambia a ese.
 //   4. Si queda lejos de la red demasiados ticks, vuelve a buscar (route_resync).
+//   5. Ramas a mitad de tramo (E5, subida a la vereda en C2): pasada la distancia
+//      de la rama, si el ciclista calza mejor en ella, pasa a ella. Si un sucesor
+//      empieza a mitad de tramo (bajada en C3), el odometro sigue continuo.
+//   En la busqueda global, un tramo de vereda pesa 2 m mas si el ciclista va por
+//   la calzada, y uno de calzada si va por la vereda (estan a 4-5 m).
 // ============================================================
 
 using System;
@@ -120,7 +125,7 @@ public class RiderRoute : MonoBehaviour
             }
 
             var prev = CurrentPath;
-            pathBaseM += prev.LengthM;
+            pathBaseM += prev.LengthM - EntryS(prev, best);
             previousPath = prev;
             SetPath(best);
             s = bs; lat = bl; nearest = bn; tangent = bt;
@@ -142,6 +147,23 @@ public class RiderRoute : MonoBehaviour
                     PathChanged?.Invoke(prev, sib, false);
                     break;
                 }
+            }
+        }
+
+        // Ramas a mitad de tramo: si el ciclista calza mejor en la rama, pasa a ella (el odometro sigue continuo)
+        foreach (var br in CurrentPath.Branches)
+        {
+            if (br.path == null || s < br.s) continue;
+            br.path.Project(rider, out float rs, out float rl, out Vector3 rn, out Vector3 rt);
+            if (rs > 0.01f && rs < br.path.LengthM - 0.01f && Mathf.Abs(rl) + siblingSwitchMarginM < Mathf.Abs(lat))
+            {
+                var prev = CurrentPath;
+                pathBaseM += br.s;
+                previousPath = null;
+                SetPath(br.path);
+                s = rs; lat = rl; nearest = rn; tangent = rt;
+                PathChanged?.Invoke(prev, br.path, false);
+                break;
             }
         }
 
@@ -184,6 +206,7 @@ public class RiderRoute : MonoBehaviour
         fwd.y = 0f;
         fwd.Normalize();
         bool moving = bike.CurrentSpeedMps > 0.5f;
+        bool onSidewalk = CyclistPath.IsOnSidewalkHeight(bike.transform.position);
 
         CyclistPath best = null;
         float bestScore = float.PositiveInfinity, bestS = 0f;
@@ -196,7 +219,8 @@ public class RiderRoute : MonoBehaviour
 
             float align = Vector3.Dot(fwd, tangent);
             float score = Mathf.Abs(lat) + (align < 0f ? (moving ? 20f : 2f) : 0f)
-                          + (p.PathKind == CyclistPath.Kind.Connector ? 0.5f : 0f);
+                          + (p.PathKind == CyclistPath.Kind.Connector ? 0.5f : 0f)
+                          + (p.PathKind != CyclistPath.Kind.Connector && (p.PathKind == CyclistPath.Kind.Sidewalk) != onSidewalk ? 2f : 0f);
             if (score < bestScore) { bestScore = score; best = p; bestS = s; }
         }
 
@@ -217,6 +241,18 @@ public class RiderRoute : MonoBehaviour
             EventBus.Publish("route_resync", "rider", string.Format(CultureInfo.InvariantCulture,
                 "from_path={0};to_path={1};s_m={2:F2}", from, best.name, bestS));
     }
+
+    /// <summary>
+    /// Donde entra el sucesor: 0 si empieza donde termina 'from' (lo normal); si empieza antes (union a mitad de
+    /// tramo), la distancia sobre el sucesor del final de 'from', para que el odometro no salte.
+    /// </summary>
+    private static float EntryS(CyclistPath from, CyclistPath to)
+    {
+        to.Project(from.GetPoint(from.LengthM, out _), out float e, out _, out _, out _);
+        return e > JoinMinS ? e : 0f;
+    }
+
+    private const float JoinMinS = 0.5f;
 
     private void SetPath(CyclistPath p)
     {
