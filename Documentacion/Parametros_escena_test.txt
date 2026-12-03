@@ -142,6 +142,8 @@
 
 ## Experimento — experiment
   configuracion = Assets/AssetsLab/Config/Config_Base.asset
+  archivoParticipante = ""
+  repeticion = 1
 
 ## IntersectionController — Signals/Interseccion_NO
   lightsNorth = [2 elementos]
@@ -706,6 +708,7 @@
   sesion.semilla = 12345
   sesion.carpetaRegistros = ""
   sesion.guardarRegistroContinuo = true
+  sesion.repeticiones = 1
   bicicleta.puertoUsb = "COM3"
   bicicleta.permitirTeclado = true
   bicicleta.velocidadMaxTecladoKmh = 21.6

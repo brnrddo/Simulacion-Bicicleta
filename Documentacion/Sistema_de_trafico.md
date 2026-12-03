@@ -1642,6 +1642,7 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/Editor/SidewalkRouteEditor.cs` | `SimBici > Build Sidewalk Route`: suelo de las veredas, rebajes y camino por la vereda (E5) |
 | `scripts/cyclists/CyclistManager.cs`, `NpcCyclist.cs`, `NpcCyclistRider.cs`, `NpcCyclistModel.cs` | Ciclistas NPC en la ciclovía exterior: circuito, IDM, obstáculos, registro, pose del avatar (E6) |
 | `scripts/Editor/NpcCyclistBuilder.cs` | `SimBici > Build NPC Cyclists`: prefabs de los ciclistas NPC y objeto `CiclistasNPC` (E6) |
+| `scripts/experiment/ParticipantFile.cs` | Lectura del CSV del participante y semilla por repetición (F3b) |
 | `scripts/experiment/ConfiguracionExperimento.cs`, `Experimento.cs` | Menú central del experimento (asset `AssetsLab/Config/Config_Base.asset`) y su elección en la escena |
 | `scripts/Editor/ParameterDumpEditor.cs` | `SimBici > Dump Scene Parameters`: vuelca los valores de todos los componentes de SimBici a `Documentacion/Parametros_escena_<escena>.txt` |
 | `scripts/experiment/ExperimentLogger.cs`, `EventBus.cs`, `CrashResetHandler.cs` | Registro y reinicio tras choque |
@@ -1917,6 +1918,12 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **`ConfiguracionExperimento`** (asset `AssetsLab/Config/Config_Base.asset`, elegido por `Experimento` en el objeto `experiment`): un solo lugar para lo que se ajusta en una sesión — participante, condición, semilla, registro, bici (puerto, teclado, dirección, manillar, inclinación, rueda, imanes, manubrio), tráfico (matriz, precalentamiento, buses, mezcla, perfil de conductores, adelantamiento, ceder al ciclista, demora de arranque), autos estacionados, tiempos de semáforo, peatones, ciclistas NPC, sonido, choques y punto de partida, y métricas.
 - Los componentes ya no tienen su copia de esos valores: leen del menú. Cambiar de condición = arrastrar otro asset a `Experimento`. Cada intersección puede usar sus propios tiempos (`useOwnTimings`).
 - `_meta.txt` registra la configuración completa (`cfg.<sección>.<campo>`).
+
+### 2026-12-03: archivo CSV del participante (F3b del plan de parámetros)
+
+- **Un archivo por participante** (fila de nombres + fila de valores; `,` o `;`): `participante`, `repeticiones`, medias de la matriz (`C2_C3`, `C2_C1`, `C4_C1`, `C4_C3`, veh/h), `de_matriz_pct`, `estacionados` (0–100), `ciclistas_por_100m` y `peatones_por_100m`. Ejemplo: `AssetsLab/Config/Participante_ejemplo.csv`.
+- Se asigna en `Experimento` junto con la repetición en curso. Sus valores reemplazan los del menú en la sesión; la semilla sale del participante y de la repetición (la misma combinación repite el mismo sorteo).
+- Los registros se llaman `<participante>_<condición>_rep<NN>_<fecha>_*` y `_meta.txt` guarda el archivo, sus columnas y la configuración resultante.
 
 ## 21. Referencias
 

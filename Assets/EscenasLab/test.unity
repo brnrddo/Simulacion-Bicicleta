@@ -298749,6 +298749,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SimBici::Experimento
   configuracion: {fileID: 11400000, guid: b1acafe5536ec1649a8a20d5b8bcedd9, type: 2}
+  archivoParticipante: 
+  repeticion: 1
 --- !u!1 &1333098523
 GameObject:
   m_ObjectHideFlags: 0

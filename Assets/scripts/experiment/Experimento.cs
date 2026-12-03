@@ -7,6 +7,12 @@
 //     participante, no toca el asset). En el Editor (fuera de Play) es el
 //     asset de la escena, para las herramientas. Sin Experimento en la
 //     escena: valores por defecto, con aviso.
+//   - Archivo del participante (F3b, CSV; ver ParticipantFile): si esta
+//     asignado, sus valores reemplazan los del menu en la copia de la sesion
+//     (participante, repeticiones, matriz OD, autos estacionados, ciclistas NPC
+//     y peatones), y la semilla sale del participante y de la repeticion. Si no
+//     se puede leer, se avisa (error en consola y en _meta.txt) y se usan los
+//     valores del menu.
 //   - Al empezar vuelca la configuracion completa a _meta.txt
 //     (config=<asset> y cfg.<seccion>.<campo>=<valor>).
 // ============================================================
@@ -22,6 +28,10 @@ public class Experimento : MonoBehaviour
 {
     [Tooltip("Configuracion de esta condicion (Config_Base, ...). Cambiar de condicion = arrastrar otro asset.")]
     [SerializeField] private ConfiguracionExperimento configuracion;
+    [Tooltip("Archivo CSV del participante (ruta absoluta o relativa a la carpeta del proyecto). Vacio = valores del menu.")]
+    [SerializeField] private string archivoParticipante = "";
+    [Tooltip("Repeticion en curso (1, 2, ...). Define la semilla junto con el participante y va en el nombre de los archivos.")]
+    [SerializeField, Min(1)] private int repeticion = 1;
 
     private static ConfiguracionExperimento activa;
     private static ConfiguracionExperimento porDefecto;
@@ -29,6 +39,16 @@ public class Experimento : MonoBehaviour
     private static bool buscadoEnSesion;
 
     public ConfiguracionExperimento Asset => configuracion;
+    public string ArchivoParticipante { get => archivoParticipante; set => archivoParticipante = value ?? ""; }
+    public int Repeticion { get => repeticion; set => repeticion = Mathf.Max(1, value); }
+
+    /// <summary>Archivo del participante leido en esta sesion (null si no hay o no se pudo leer).</summary>
+    public static ParticipantSettings Participante { get; private set; }
+
+    /// <summary>Ruta completa del archivo del participante (relativa = a la carpeta del proyecto).</summary>
+    public static string RutaCompleta(string ruta) =>
+        string.IsNullOrWhiteSpace(ruta) ? "" :
+        System.IO.Path.IsPathRooted(ruta) ? ruta : System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", ruta));
 
     /// <summary>Configuracion activa (nunca null).</summary>
     public static ConfiguracionExperimento Config
@@ -63,6 +83,7 @@ public class Experimento : MonoBehaviour
     private static void ResetStatics()
     {
         activa = null;
+        Participante = null;
         avisoSinConfig = false;
         buscadoEnSesion = false;
     }
@@ -78,11 +99,60 @@ public class Experimento : MonoBehaviour
         if (activa != null) Destroy(activa);
         activa = Instantiate(configuracion);
         activa.name = configuracion.name;
+        activa.sesion.repeticion = repeticion;
+        AplicarParticipante();
         ExperimentLogger.RegisterMeta("config", configuracion.name);
         foreach (var (key, value) in Volcar(activa)) ExperimentLogger.RegisterMeta(key, value);
     }
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    /// <summary>Lee el archivo del participante y pone sus valores en la copia de la sesion.</summary>
+    private void AplicarParticipante()
+    {
+        Participante = null;
+        if (string.IsNullOrWhiteSpace(archivoParticipante)) return;
+        string path = RutaCompleta(archivoParticipante);
+        ExperimentLogger.RegisterMeta("participant_file", path);
+        string text;
+        try { text = System.IO.File.ReadAllText(path); }
+        catch (Exception e)
+        {
+            Debug.LogError($"[Experimento] No se pudo leer el archivo del participante {path}: {e.Message}. Se usan los valores del menu.");
+            ExperimentLogger.RegisterMeta("participant_file_error", e.Message);
+            return;
+        }
+        var warnings = new System.Collections.Generic.List<string>();
+        var p = ParticipantFile.Parse(text, out string error, warnings);
+        if (p == null)
+        {
+            Debug.LogError($"[Experimento] Archivo del participante {path}: {error}. Se usan los valores del menu.");
+            ExperimentLogger.RegisterMeta("participant_file_error", error);
+            return;
+        }
+        foreach (var w in warnings)
+        {
+            Debug.LogWarning($"[Experimento] Archivo del participante: {w}.");
+            ExperimentLogger.RegisterMeta("participant_file_warning", w);
+        }
+        foreach (var (col, val) in p.raw) ExperimentLogger.RegisterMeta("csv." + col, val);
+
+        Participante = p;
+        var c = activa;
+        c.sesion.participante = p.participante;
+        if (p.repeticiones.HasValue) c.sesion.repeticiones = p.repeticiones.Value;
+        c.sesion.semilla = ParticipantFile.DeriveSeed(p.participante, repeticion);
+        if (p.estacionadosPct.HasValue)
+        {
+            c.estacionados.modo = ParkedCarsController.Mode.Fraction;
+            c.estacionados.fraccion = p.estacionadosPct.Value / 100f;
+        }
+        if (p.ciclistasPor100m.HasValue) c.ciclistasNpc.porCada100m = p.ciclistasPor100m.Value;
+        if (p.peatonesPor100m.HasValue) c.peatones.porCada100m = p.peatonesPor100m.Value;
+        if (repeticion > c.sesion.repeticiones)
+            Debug.LogWarning($"[Experimento] Repeticion {repeticion} de {c.sesion.repeticiones}: ya se hicieron todas las del archivo.");
+        Debug.Log($"[Experimento] Participante {p.participante}, repeticion {repeticion} de {c.sesion.repeticiones}, semilla {c.sesion.semilla}.");
+    }
 
     /// <summary>Todos los campos de la configuracion como (cfg.seccion.campo, valor).</summary>
     public static System.Collections.Generic.IEnumerable<(string, string)> Volcar(ConfiguracionExperimento c)

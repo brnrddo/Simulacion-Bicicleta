@@ -1,9 +1,9 @@
 // ============================================================
 // ExperimentLogger.cs
 // Escribe tres archivos por sesion en Documentos/SimBici/Logs:
-//   <participante>_<condicion>_<fecha>_meta.txt        parametros de la sesion
-//   <participante>_<condicion>_<fecha>_continuous.csv  estado del ciclista a 90 Hz
-//   <participante>_<condicion>_<fecha>_events.csv      todo lo que pase por EventBus
+//   <participante>_<condicion>_rep<NN>_<fecha>_meta.txt        parametros de la sesion
+//   <participante>_<condicion>_rep<NN>_<fecha>_continuous.csv  estado del ciclista a 90 Hz
+//   <participante>_<condicion>_rep<NN>_<fecha>_events.csv      todo lo que pase por EventBus
 // Punto decimal SIEMPRE con InvariantCulture: con configuracion regional
 // chilena Windows escribe "3,14" y el CSV queda con columnas corridas.
 // ============================================================
@@ -111,7 +111,9 @@ public class ExperimentLogger : MonoBehaviour
         Directory.CreateDirectory(folder);
 
         string stamp = SessionClock.StartUtc.ToLocalTime().ToString("yyyyMMdd_HHmmss", Inv);
-        SessionBasePath = Path.Combine(folder, $"{Sanitize(participantId)}_{Sanitize(conditionId)}_{stamp}");
+        // Participante, condicion y repeticion en el nombre: cada repeticion es un juego de archivos
+        var ses = Experimento.Config.sesion;
+        SessionBasePath = Path.Combine(folder, string.Format(Inv, "{0}_{1}_rep{2:D2}_{3}", Sanitize(participantId), Sanitize(conditionId), ses.repeticion, stamp));
 
         WriteMeta();
 
@@ -135,7 +137,8 @@ public class ExperimentLogger : MonoBehaviour
 
     private void Start()
     {
-        EventBus.Publish("session_start", "logger", $"participant={participantId};condition={conditionId}");
+        EventBus.Publish("session_start", "logger", string.Format(Inv, "participant={0};condition={1};repetition={2};repetitions={3}",
+            participantId, conditionId, Experimento.Config.sesion.repeticion, Experimento.Config.sesion.repeticiones));
     }
 
     private void FixedUpdate()
@@ -221,6 +224,8 @@ public class ExperimentLogger : MonoBehaviour
         {
             $"participant={participantId}",
             $"condition={conditionId}",
+            $"repetition={Experimento.Config.sesion.repeticion}",
+            $"repetitions={Experimento.Config.sesion.repeticiones}",
             $"scene={SceneManager.GetActiveScene().name}",
             $"start_utc={SessionClock.StartUtc.ToString("o", Inv)}",
             $"unity_version={Application.unityVersion}",

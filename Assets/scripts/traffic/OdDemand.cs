@@ -108,6 +108,15 @@ public class OdDemand : MonoBehaviour
 
     private bool Load(out string error)
     {
+        // Archivo del participante (F3b): sus medias reemplazan la matriz del menu
+        var fromParticipant = Experimento.Participante?.ToMatrix();
+        if (fromParticipant != null)
+        {
+            Source = "participante " + Experimento.Participante.participante;
+            File = fromParticipant;
+            return ValidateNodes(out error);
+        }
+
         string json;
         if (string.IsNullOrWhiteSpace(matrixPath))
         {
@@ -125,7 +134,11 @@ public class OdDemand : MonoBehaviour
 
         File = OdMatrix.Parse(json, out error);
         if (File == null) { error = Source + ": " + error; return false; }
+        return ValidateNodes(out error);
+    }
 
+    private bool ValidateNodes(out string error)
+    {
         var entries = nodes.Values.Where(n => n.Kind == OdNode.NodeKind.Entry).Select(n => n.NodeId).ToList();
         var exits = nodes.Values.Where(n => n.Kind == OdNode.NodeKind.Exit).Select(n => n.NodeId).ToList();
         if (!OdMatrix.Validate(File, entries, exits, out error)) { error = Source + ": " + error; return false; }

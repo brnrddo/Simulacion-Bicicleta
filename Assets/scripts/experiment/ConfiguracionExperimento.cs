@@ -32,6 +32,10 @@ public class ConfiguracionExperimento : ScriptableObject
         public string carpetaRegistros = "";
         [Tooltip("Guardar el registro continuo (_continuous.csv, 90 Hz).")]
         public bool guardarRegistroContinuo = true;
+        [Tooltip("Cuantas repeticiones hace el participante (sin archivo del participante). El archivo lo reemplaza.")]
+        [Min(1)] public int repeticiones = 1;
+        /// <summary>Repeticion en curso (1 a repeticiones). La pone Experimento al empezar; no se guarda en el asset.</summary>
+        [NonSerialized] public int repeticion = 1;
     }
 
     [Serializable]

@@ -18,6 +18,7 @@ MonoBehaviour:
     semilla: 12345
     carpetaRegistros: 
     guardarRegistroContinuo: 1
+    repeticiones: 1
   bicicleta:
     puertoUsb: COM3
     permitirTeclado: 1
