@@ -267,8 +267,8 @@ public class RiderRoute : MonoBehaviour
     // API para otros sistemas (reinicio tras choque, eventos)
     // ------------------------------------------------------------
 
-    /// <summary>Pose de reaparicion: inicio de la red + extraM metros sobre el tramo de inicio.</summary>
-    public Vector3 GetRespawnPose(float extraM, out Vector3 forwardWorld) => network.GetStartPose(extraM, out forwardWorld);
+    /// <summary>Pose de reaparicion: el punto de partida de la red (CyclistNetwork.startDistanceM).</summary>
+    public Vector3 GetRespawnPose(out Vector3 forwardWorld) => network.GetStartPose(out forwardWorld);
 
     /// <summary>
     /// Olvida la ultima posicion conocida. Llamar despues de teletransportar al

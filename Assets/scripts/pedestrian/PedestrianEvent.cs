@@ -198,7 +198,7 @@ public class PedestrianEvent : MonoBehaviour
     private float NearPassTargetLateral(float pedRadius)
     {
         float side = passOnRight ? 1f : -1f;
-        float half = TrafficManager.Instance != null ? TrafficManager.Instance.HandlebarHalfWidthM : 0.274f;
+        float half = TrafficManager.Instance != null ? TrafficManager.Instance.HandlebarHalfWidthM : BicycleController.DefaultHandlebarHalfWidthM;
         return route.LateralOffsetM + side * PedestrianRules.NearPassLateral(half, pedRadius, passingDistanceM);
     }
 
@@ -225,7 +225,7 @@ public class PedestrianEvent : MonoBehaviour
         Vector3 fwd = bike.transform.forward; fwd.y = 0f; fwd.Normalize();
         Vector3 bRight = Vector3.Cross(Vector3.up, fwd);
         Vector3 c = handlebar != null ? handlebar.bounds.center : bike.RiderPosition;
-        float half = TrafficManager.Instance != null ? TrafficManager.Instance.HandlebarHalfWidthM : 0.274f;
+        float half = TrafficManager.Instance != null ? TrafficManager.Instance.HandlebarHalfWidthM : BicycleController.DefaultHandlebarHalfWidthM;
         float dist = Mathf.Min(Flat(c - bRight * half - next).magnitude, Flat(c + bRight * half - next).magnitude) - ped.RadiusM;
         if (dist < minDist && !bike.IsFrozen)  // durante un reinicio tras choque no se mide
         {

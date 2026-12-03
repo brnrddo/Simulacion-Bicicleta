@@ -56,7 +56,7 @@ public static class SidewalkRouteEditor
         var net = Object.FindFirstObjectByType<CyclistNetwork>();
         if (net == null) return log + "  ERROR: no hay CyclistNetwork";
         var gen = net.transform.Find(CyclistNetwork.GeneratedRootName);
-        var north01 = gen != null ? gen.Find("Bike_Lane_North_01")?.GetComponent<CyclistPath>() : null;
+        var north01 = gen != null ? gen.Find("Bike_" + net.startLaneName)?.GetComponent<CyclistPath>() : null;
         var north03 = gen != null ? gen.Find("Bike_Lane_North_03")?.GetComponent<CyclistPath>() : null;
         if (north01 == null || north03 == null) return log + "  ERROR: genere primero la red del ciclista (faltan Bike_Lane_North_01/03)";
         var crosswalks = Object.FindObjectsByType<Crosswalk>(FindObjectsSortMode.None);

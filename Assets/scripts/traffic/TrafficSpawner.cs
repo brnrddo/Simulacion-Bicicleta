@@ -38,6 +38,7 @@ public class TrafficSpawner : MonoBehaviour
     [Header("Que")]
     [SerializeField] private List<VehicleOption> vehicles = new List<VehicleOption>();
     [SerializeField] private DriverProfile driverProfile;
+    public DriverProfile Profile => driverProfile;
 
     [Header("Reproducibilidad")]
     [Tooltip("Cada spawner debe tener un valor distinto. Se combina con la semilla maestra.")]

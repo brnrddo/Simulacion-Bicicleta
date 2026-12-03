@@ -39,7 +39,8 @@ public class CyclistNetwork : MonoBehaviour
     [Header("Inicio y reaparicion")]
     [Tooltip("Carril de trafico cuyo tramo de bici es el inicio (se re-resuelve al regenerar).")]
     public string startLaneName = "Lane_North_01";
-    [Tooltip("Metros desde el inicio de ese tramo.")]
+    [Tooltip("Punto de partida y de reaparicion tras un choque: metros desde el inicio del tramo de inicio (m). " +
+             "Unico valor desde F2 del plan de parametros (antes se sumaba CrashResetHandler.respawnDistanceM).")]
     [Min(0f)] public float startDistanceM = 46f;
     public CyclistPath startPath;
 
@@ -85,14 +86,14 @@ public class CyclistNetwork : MonoBehaviour
         return result;
     }
 
-    /// <summary>Pose de inicio / reaparicion (opcionalmente adelantada 'extraM' metros sobre el tramo de inicio).</summary>
-    public Vector3 GetStartPose(float extraM, out Vector3 forwardWorld)
+    /// <summary>Pose de partida y de reaparicion tras un choque: startDistanceM metros sobre el tramo de inicio.</summary>
+    public Vector3 GetStartPose(out Vector3 forwardWorld)
     {
         if (startPath == null)
         {
             forwardWorld = transform.forward;
             return transform.position;
         }
-        return startPath.GetPoint(startDistanceM + extraM, out forwardWorld);
+        return startPath.GetPoint(startDistanceM, out forwardWorld);
     }
 }

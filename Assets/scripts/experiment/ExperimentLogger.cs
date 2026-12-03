@@ -58,12 +58,23 @@ public class ExperimentLogger : MonoBehaviour
 
     private static readonly List<string> extraMeta = new List<string>();
 
+    // Ruta de _meta.txt una vez escrito: lo que se registre despues se agrega al final
+    private static string metaPath;
+
     /// <summary>
-    /// Agrega una linea "clave=valor" a _meta.txt. Llamar en Awake, igual que RegisterContinuousColumns.
+    /// Agrega una linea "clave=valor" a _meta.txt. En Awake queda junto al resto; si _meta.txt ya se escribio
+    /// (registros en Start o despues: matriz sorteada, eleccion de ruta, ciclistas NPC), se agrega al final.
     /// </summary>
     public static void RegisterMeta(string key, string value)
     {
-        if (!string.IsNullOrEmpty(key)) extraMeta.Add($"{key}={value}");
+        if (string.IsNullOrEmpty(key)) return;
+        string line = $"{key}={value}";
+        extraMeta.Add(line);
+        if (metaPath != null)
+        {
+            try { File.AppendAllText(metaPath, line + Environment.NewLine); }
+            catch (IOException e) { Debug.LogWarning("[ExperimentLogger] No se pudo agregar a _meta.txt: " + e.Message); }
+        }
     }
 
     // Con "Enter Play Mode" sin recarga de dominio, los estaticos sobreviven entre sesiones
@@ -72,6 +83,7 @@ public class ExperimentLogger : MonoBehaviour
     {
         extraColumns.Clear();
         extraMeta.Clear();
+        metaPath = null;
     }
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -219,6 +231,7 @@ public class ExperimentLogger : MonoBehaviour
         };
         lines.AddRange(extraMeta);
         File.WriteAllLines(SessionBasePath + "_meta.txt", lines);
+        metaPath = SessionBasePath + "_meta.txt";
     }
 
     // ------------------------------------------------------------
@@ -231,6 +244,7 @@ public class ExperimentLogger : MonoBehaviour
         EventBus.Publish("session_end", "logger", $"ticks={tick}");
         EventBus.OnEvent -= HandleEvent;
         closed = true;
+        metaPath = null;
 
         continuousWriter?.Flush(); continuousWriter?.Dispose(); continuousWriter = null;
         eventsWriter?.Flush(); eventsWriter?.Dispose(); eventsWriter = null;

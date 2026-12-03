@@ -50,10 +50,8 @@ public class BicycleAnimator : MonoBehaviour
              "desfase entre las manos y lo que se ve.")]
     [SerializeField, Range(0f, 0.06f)] private float handlebarSmoothTime = 0.015f;
 
-    [Header("Ruedas")]
-    [Tooltip("Radio en metros, coherente con wheelCircumferenceM del processor: " +
-             "r = circunferencia / (2*pi). Con 2.1 m -> 0.334 m.")]
-    [SerializeField] private float wheelRadiusM = 0.334f;
+    // Radio de rueda: sale de la circunferencia del sensor (r = C / 2 pi; 2.1 m -> 0.334 m)
+    private float wheelRadiusM = 0.334f;
 
     [Tooltip("Eje del EJE DE LA RUEDA en el espacio local del transform de la rueda. " +
              "Si la rueda gira en yaw en vez de rodar, cambiar de eje. " +
@@ -107,6 +105,10 @@ public class BicycleAnimator : MonoBehaviour
             enabled = false;
             return;
         }
+
+        var sensor = bikeController.GetComponentInParent<BikeSensorProcessor>();
+        if (sensor == null) sensor = FindFirstObjectByType<BikeSensorProcessor>();
+        if (sensor != null) wheelRadiusM = sensor.WheelCircumferenceM / (2f * Mathf.PI);
 
         if (handlebarTransform != null) handlebarBaseRot = handlebarTransform.localRotation;
         if (frontWheelTransform != null) frontWheelBaseRot = frontWheelTransform.localRotation;

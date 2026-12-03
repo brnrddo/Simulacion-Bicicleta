@@ -223,7 +223,7 @@ public class CyclistNetworkEditor : Editor
         var sidewalkCrossings = new List<CyclistPath>();
         var sidewalkRoute = Object.FindFirstObjectByType<SidewalkRoute>();
         int nSide = sidewalkRoute != null && sidewalkRoute.segments.Count > 0
-            ? BuildSidewalkPaths(sidewalkRoute, root.transform, road, bike, sidewalkCrossings, log) : 0;
+            ? BuildSidewalkPaths(sidewalkRoute, net.startLaneName, root.transform, road, bike, sidewalkCrossings, log) : 0;
 
         // 5) StopLines de ciclista (copian la senal del carril de autos)
         int nLines = 0;
@@ -269,10 +269,10 @@ public class CyclistNetworkEditor : Editor
 
     /// <summary>
     /// Tramos del camino por la vereda (SidewalkRoute), encadenados; rama de subida desde el tramo de bici de
-    /// branchFromLane, union con el de joinLane, y StopLine (fase peatonal) en el tramo que llega a cada paso con
+    /// partida (CyclistNetwork.startLaneName), union con el de joinLane, y StopLine (fase peatonal) en el tramo que llega a cada paso con
     /// semaforo. Devuelve cuantos tramos creo; agrega los cruces de pasos a 'crossings'.
     /// </summary>
-    private static int BuildSidewalkPaths(SidewalkRoute route, Transform root, List<TrafficLane> road,
+    private static int BuildSidewalkPaths(SidewalkRoute route, string branchFromLane, Transform root, List<TrafficLane> road,
                                           Dictionary<TrafficLane, CyclistPath> bike, List<CyclistPath> crossings, StringBuilder log)
     {
         var paths = new List<CyclistPath>();
@@ -293,14 +293,14 @@ public class CyclistNetworkEditor : Editor
         }
         for (int i = 0; i + 1 < paths.Count; i++) SetNext(paths[i], new List<CyclistPath> { paths[i + 1] });
 
-        var from = road.FirstOrDefault(l => l.name == route.branchFromLane);
+        var from = road.FirstOrDefault(l => l.name == branchFromLane);
         if (from != null && bike.TryGetValue(from, out var fromPath))
         {
             float s = ProjectS(fromPath, route.segments[0].points[0], out float lat);
             fromPath.SetBranches(new List<CyclistPath.Branch> { new CyclistPath.Branch { path = paths[0], s = s } });
             log.AppendLine($"  Vereda: rama de subida desde {fromPath.name} en s = {s:F1} m (a {Mathf.Abs(lat):F2} m del tramo)");
         }
-        else log.AppendLine($"  AVISO: no existe el carril de subida {route.branchFromLane}");
+        else log.AppendLine($"  AVISO: no existe el carril de subida {branchFromLane}");
 
         var to = road.FirstOrDefault(l => l.name == route.joinLane);
         if (to != null && bike.TryGetValue(to, out var toPath))

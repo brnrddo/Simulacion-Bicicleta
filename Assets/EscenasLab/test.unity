@@ -1860,7 +1860,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 324444559}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -1868,7 +1867,6 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 866880963}
     sSelf: 5.9717817
-    sSelfEnd: 11.69467
     sOther: 9.175997
     sOtherEnd: 15.128545
     mode: 1
@@ -4952,7 +4950,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: hatchback
   lengthM: 3.31
   widthM: 1.64
   paintBody: 0
@@ -5315,7 +5312,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: taxi
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -12647,7 +12643,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 680255712}
-    weight: 1
   opposingLane: {fileID: 1654345670}
   opposingOffsetM: 4.129422
   leftCurbM: 8.350014
@@ -13560,7 +13555,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: suv
   lengthM: 4.21
   widthM: 2.11
   paintBody: 0
@@ -14903,7 +14897,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1943762369}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -14911,7 +14904,6 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1137271037}
     sSelf: 12.653347
-    sSelfEnd: 24.563343
     sOther: 18.908798
     sOtherEnd: 31.099998
     mode: 1
@@ -46296,9 +46288,7 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 685564922}
-    weight: 5
   - lane: {fileID: 1946204330}
-    weight: 90
   opposingLane: {fileID: 1220207100}
   opposingOffsetM: 4.1731224
   leftCurbM: 8.350014
@@ -49511,7 +49501,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 528413826}
-    weight: 1
   opposingLane: {fileID: 393311990}
   opposingOffsetM: 4.1551733
   leftCurbM: 8.400014
@@ -60149,7 +60138,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 529387068}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 4.0499973
@@ -63225,7 +63213,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: hatchback
   lengthM: 3.31
   widthM: 1.64
   paintBody: 0
@@ -79700,7 +79687,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1227164217}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 5.4000025
@@ -80843,7 +80829,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 2004904926}
-    weight: 1
   opposingLane: {fileID: 729754773}
   opposingOffsetM: 4.1622314
   leftCurbM: 8.350014
@@ -81342,7 +81327,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 246580373}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -81350,13 +81334,11 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 580693490}
     sSelf: 16.946232
-    sSelfEnd: 24.921385
     sOther: 21.64288
     sOtherEnd: 30.101013
     mode: 1
   - other: {fileID: 1766131463}
     sSelf: 18.191984
-    sSelfEnd: 24.921385
     sOther: 17.139343
     sOtherEnd: 24.09433
     mode: 1
@@ -92087,7 +92069,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 940575507}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -92095,19 +92076,16 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1766131463}
     sSelf: 14.357355
-    sSelfEnd: 20.297346
     sOther: 3.7277677
     sOtherEnd: 9.687836
     mode: 1
   - other: {fileID: 1137271037}
     sSelf: 10.645021
-    sSelfEnd: 18.318104
     sOther: 4.7271996
     sOtherEnd: 12.440002
     mode: 1
   - other: {fileID: 1550731381}
     sSelf: 15.842798
-    sSelfEnd: 24.012333
     sOther: 22.640793
     sOtherEnd: 31.099998
     mode: 1
@@ -92990,7 +92968,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1999125011}
-    weight: 1
   opposingLane: {fileID: 205426407}
   opposingOffsetM: 4.1517935
   leftCurbM: 8.350014
@@ -104389,7 +104366,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1390334921}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 8.300014
@@ -109916,7 +109892,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: suv
   lengthM: 4.21
   widthM: 2.11
   paintBody: 0
@@ -110128,7 +110103,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 823454531}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 4.2999983
@@ -115779,9 +115753,7 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1766131463}
-    weight: 5
   - lane: {fileID: 1137271037}
-    weight: 90
   opposingLane: {fileID: 940575507}
   opposingOffsetM: 4.1187057
   leftCurbM: 8.350014
@@ -125731,7 +125703,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1569344089}
-    weight: 1
   opposingLane: {fileID: 1339943054}
   opposingOffsetM: 4.154356
   leftCurbM: 8.400014
@@ -127770,9 +127741,7 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 997053652}
-    weight: 90
   - lane: {fileID: 9257609}
-    weight: 5
   opposingLane: {fileID: 1389227634}
   opposingOffsetM: 4.1173553
   leftCurbM: 8.300014
@@ -128058,7 +128027,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1092520552}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 4.0999975
@@ -132045,9 +132013,7 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1427034811}
-    weight: 5
   - lane: {fileID: 1483597301}
-    weight: 90
   opposingLane: {fileID: 1020262992}
   opposingOffsetM: 4.1603546
   leftCurbM: 8.350014
@@ -132938,7 +132904,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1389227634}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -138118,7 +138083,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 436972547}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -138126,13 +138090,11 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1407017705}
     sSelf: 2.950884
-    sSelfEnd: 8.852652
     sOther: 6.4867268
     sOtherEnd: 12.723315
     mode: 1
   - other: {fileID: 999208151}
     sSelf: 8.360839
-    sSelfEnd: 15.000332
     sOther: 6.9292417
     sOtherEnd: 13.116293
     mode: 1
@@ -139013,7 +138975,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: hatchback
   lengthM: 3.31
   widthM: 1.64
   paintBody: 0
@@ -139225,7 +139186,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 246580373}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -139233,25 +139193,21 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1766131463}
     sSelf: 18.408886
-    sSelfEnd: 30.101013
     sOther: 12.668069
     sOtherEnd: 24.09433
     mode: 1
   - other: {fileID: 1137271037}
     sSelf: 10.199517
-    sSelfEnd: 15.423659
     sOther: 10.4496
     sOtherEnd: 15.9232025
     mode: 1
   - other: {fileID: 333824083}
     sSelf: 21.64288
-    sSelfEnd: 30.101013
     sOther: 16.946232
     sOtherEnd: 24.921385
     mode: 1
   - other: {fileID: 1550731381}
     sSelf: 14.428584
-    sSelfEnd: 19.652727
     sOther: 15.425602
     sOtherEnd: 20.650394
     mode: 1
@@ -140096,7 +140052,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1246171597}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -140104,7 +140059,6 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1407017705}
     sSelf: 8.606673
-    sSelfEnd: 15.000199
     sOther: 10.976731
     sOtherEnd: 16.965075
     mode: 1
@@ -155788,7 +155742,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 576019549}
-    weight: 90
   opposingLane: {fileID: 1246171597}
   opposingOffsetM: 4.110176
   leftCurbM: 8.400014
@@ -158256,7 +158209,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 459865350}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -158264,13 +158216,11 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1588858228}
     sSelf: 16.614876
-    sSelfEnd: 24.550865
     sOther: 21.39221
     sOtherEnd: 29.60084
     mode: 1
   - other: {fileID: 1427034811}
     sSelf: 17.854568
-    sSelfEnd: 24.550865
     sOther: 16.949043
     sOtherEnd: 23.927546
     mode: 1
@@ -167723,9 +167673,7 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 553012374}
-    weight: 90
   - lane: {fileID: 866880963}
-    weight: 5
   opposingLane: {fileID: 330356241}
   opposingOffsetM: 4.1622314
   leftCurbM: 8.400014
@@ -172361,7 +172309,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: sedan
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -187217,7 +187164,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: hatchback
   lengthM: 3.31
   widthM: 1.64
   paintBody: 0
@@ -191956,7 +191902,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: hatchback
   lengthM: 3.31
   widthM: 1.64
   paintBody: 0
@@ -197763,7 +197708,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 324444559}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -197771,13 +197715,11 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 997053652}
     sSelf: 4.4645987
-    sSelfEnd: 10.664571
     sOther: 6.14757
     sOtherEnd: 12.049234
     mode: 0
   - other: {fileID: 9257609}
     sSelf: 9.175997
-    sSelfEnd: 15.128545
     sOther: 5.9717817
     sOtherEnd: 11.69467
     mode: 0
@@ -203358,7 +203300,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: hatchback
   lengthM: 3.31
   widthM: 1.64
   paintBody: 0
@@ -209744,7 +209685,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 2118210487}
-    weight: 1
   opposingLane: {fileID: 484939615}
   opposingOffsetM: 4.1187057
   leftCurbM: 8.300014
@@ -213188,7 +213128,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1220207100}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -213196,7 +213135,6 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1483597301}
     sSelf: 12.1606865
-    sSelfEnd: 24.568075
     sOther: 18.191124
     sOtherEnd: 30.900002
     mode: 1
@@ -214286,7 +214224,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: taxi
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -214961,7 +214898,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: hatchback
   lengthM: 3.31
   widthM: 1.64
   paintBody: 0
@@ -221429,7 +221365,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 330356241}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -221437,7 +221372,6 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 866880963}
     sSelf: 6.14757
-    sSelfEnd: 12.049234
     sOther: 4.4645987
     sOtherEnd: 10.664571
     mode: 1
@@ -222018,7 +221952,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 436972547}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -222026,7 +221959,6 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 576019549}
     sSelf: 6.9292417
-    sSelfEnd: 13.116293
     sOther: 8.360839
     sOtherEnd: 15.000332
     mode: 0
@@ -226432,7 +226364,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 52974180}
-    weight: 1
   opposingLane: {fileID: 548728367}
   opposingOffsetM: 4.1603546
   leftCurbM: 8.350014
@@ -236142,9 +236073,7 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1407017705}
-    weight: 40
   - lane: {fileID: 999208151}
-    weight: 40
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 4.6499996
@@ -241609,7 +241538,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: coupe
   lengthM: 3.93
   widthM: 1.87
   paintBody: 0
@@ -243750,11 +243678,8 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1588858228}
-    weight: 20
   - lane: {fileID: 1979855431}
-    weight: 40
   - lane: {fileID: 957271478}
-    weight: 40
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 4.0999975
@@ -249237,7 +249162,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: sedan
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -252382,7 +252306,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1943762369}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -252390,19 +252313,16 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 580693490}
     sSelf: 10.4496
-    sSelfEnd: 15.9232025
     sOther: 10.199517
     sOtherEnd: 15.423659
     mode: 1
   - other: {fileID: 392450249}
     sSelf: 4.7271996
-    sSelfEnd: 12.440002
     sOther: 10.645021
     sOtherEnd: 18.318104
     mode: 1
   - other: {fileID: 61076021}
     sSelf: 18.908798
-    sSelfEnd: 31.099998
     sOther: 12.653347
     sOtherEnd: 24.563343
     mode: 1
@@ -260320,7 +260240,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: sedan
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -267049,7 +266968,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: suv
   lengthM: 4.21
   widthM: 2.11
   paintBody: 0
@@ -272388,7 +272306,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 527631574}
-    weight: 1
   opposingLane: {fileID: 191135579}
   opposingOffsetM: 4.1731224
   leftCurbM: 8.350014
@@ -279704,7 +279621,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1654345670}
-    weight: 1
   opposingLane: {fileID: 680255712}
   opposingOffsetM: 4.110176
   leftCurbM: 9.750019
@@ -287333,7 +287249,6 @@ MonoBehaviour:
   passingMedianM: 1.73
   passingIqrM: {x: 1.37, y: 2.24}
   passingClampM: {x: 0.5, y: 3}
-  handlebarHalfWidthM: 0.2845
   maxLateralAccelMps2: 1
   maneuverDurationS: {x: 2, y: 4}
   maxOvertakeHeadingDeg: 15
@@ -287395,8 +287310,6 @@ MonoBehaviour:
   saturationVehPerHour: 1800
   flowWindowS: 120
   stopDelayS: 3
-  criticalGapS: 4.5
-  minorExtraGapS: 2
   followUpMajorS: 2.2
   followUpMinorS: 3.3
   shareLogIntervalS: 60
@@ -289364,7 +289277,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1056635487}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 4.499999
@@ -298861,7 +298773,6 @@ MonoBehaviour:
   bike: {fileID: 8292103883197300141}
   route: {fileID: 1386841849}
   fader: {fileID: 948840395}
-  respawnDistanceM: 120
   fadeOutSec: 0.4
   holdBlackSec: 1.5
   fadeInSec: 0.6
@@ -300460,7 +300371,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 191135579}
-    weight: 1
   opposingLane: {fileID: 527631574}
   opposingOffsetM: 4.162378
   leftCurbM: 8.350014
@@ -313481,7 +313391,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 393311990}
-    weight: 1
   opposingLane: {fileID: 528413826}
   opposingOffsetM: 4.1173553
   leftCurbM: 8.700015
@@ -314188,7 +314097,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 205426407}
-    weight: 1
   opposingLane: {fileID: 1999125011}
   opposingOffsetM: 4.1464868
   leftCurbM: 8.350014
@@ -315196,7 +315104,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: suv
   lengthM: 4.21
   widthM: 2.11
   paintBody: 0
@@ -316427,7 +316334,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1246171597}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -316435,13 +316341,11 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 576019549}
     sSelf: 6.4867268
-    sSelfEnd: 12.723315
     sOther: 2.950884
     sOtherEnd: 8.852652
     mode: 0
   - other: {fileID: 586493690}
     sSelf: 10.976731
-    sSelfEnd: 16.965075
     sOther: 8.606673
     sOtherEnd: 15.000199
     mode: 0
@@ -321302,7 +321206,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 459865350}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -321310,25 +321213,21 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1588858228}
     sSelf: 12.461892
-    sSelfEnd: 23.927546
     sOther: 17.909756
     sOtherEnd: 29.60084
     mode: 1
   - other: {fileID: 1979855431}
     sSelf: 3.7404833
-    sSelfEnd: 9.720736
     sOther: 13.868459
     sOtherEnd: 19.563326
     mode: 1
   - other: {fileID: 685564922}
     sSelf: 16.949043
-    sSelfEnd: 23.927546
     sOther: 17.854568
     sOtherEnd: 24.550865
     mode: 0
   - other: {fileID: 1946204330}
     sSelf: 5.733124
-    sSelfEnd: 13.459269
     sOther: 18.689514
     sOtherEnd: 26.165321
     mode: 0
@@ -321481,7 +321380,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 586493690}
-    weight: 90
   opposingLane: {fileID: 1390334921}
   opposingOffsetM: 4.09
   leftCurbM: 8.700015
@@ -325599,7 +325497,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: taxi
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -332376,7 +332273,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1220207100}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -332384,19 +332280,16 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1588858228}
     sSelf: 10.216934
-    sSelfEnd: 15.699196
     sOther: 9.949863
     sOtherEnd: 15.17354
     mode: 1
   - other: {fileID: 1979855431}
     sSelf: 4.7346764
-    sSelfEnd: 12.210484
     sOther: 10.153171
     sOtherEnd: 17.83025
     mode: 1
   - other: {fileID: 957271478}
     sSelf: 18.191124
-    sSelfEnd: 30.900002
     sOther: 12.1606865
     sOtherEnd: 24.568075
     mode: 1
@@ -334987,7 +334880,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: taxi
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -342395,7 +342287,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: sedan
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -344841,7 +344732,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 940575507}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -344849,19 +344739,16 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 580693490}
     sSelf: 15.425602
-    sSelfEnd: 20.650394
     sOther: 14.428584
     sOtherEnd: 19.652727
     mode: 1
   - other: {fileID: 392450249}
     sSelf: 22.640793
-    sSelfEnd: 31.099998
     sOther: 15.842798
     sOtherEnd: 24.012333
     mode: 1
   - other: {fileID: 1766131463}
     sSelf: 18.908798
-    sSelfEnd: 26.372795
     sOther: 5.7136436
     sOtherEnd: 13.413021
     mode: 1
@@ -349427,9 +349314,7 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 333824083}
-    weight: 5
   - lane: {fileID: 1550731381}
-    weight: 90
   opposingLane: {fileID: 1943762369}
   opposingOffsetM: 4.15464
   leftCurbM: 8.350014
@@ -353016,7 +352901,7 @@ MonoBehaviour:
   markingLateralRangeM: {x: 0.8, y: 6}
   sampleSpacingM: 2
   startLaneName: Lane_North_01
-  startDistanceM: 46
+  startDistanceM: 166
   startPath: {fileID: 559819940}
 --- !u!4 &1588519405
 Transform:
@@ -353046,7 +352931,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5681a7a2c2e5d734fad981137151238e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::SidewalkRoute
-  branchFromLane: Lane_North_01
   joinLane: Lane_North_03
   segments:
   - name: Subida_C2
@@ -353550,7 +353434,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 459865350}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -353558,25 +353441,21 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1427034811}
     sSelf: 17.909756
-    sSelfEnd: 29.60084
     sOther: 12.461892
     sOtherEnd: 23.927546
     mode: 1
   - other: {fileID: 1483597301}
     sSelf: 9.949863
-    sSelfEnd: 15.17354
     sOther: 10.216934
     sOtherEnd: 15.699196
     mode: 1
   - other: {fileID: 685564922}
     sSelf: 21.39221
-    sSelfEnd: 29.60084
     sOther: 16.614876
     sOtherEnd: 24.550865
     mode: 1
   - other: {fileID: 1946204330}
     sSelf: 14.178556
-    sSelfEnd: 19.402233
     sOther: 15.200806
     sOtherEnd: 20.683064
     mode: 1
@@ -360332,7 +360211,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: suv
   lengthM: 4.21
   widthM: 2.11
   paintBody: 0
@@ -368531,7 +368409,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 548728367}
-    weight: 1
   opposingLane: {fileID: 52974180}
   opposingOffsetM: 4.12359
   leftCurbM: 8.300014
@@ -375371,9 +375248,6 @@ MonoBehaviour:
   speedLimitKmh: 50
   lateralAccelMps2: 2
   minConnectorSpeedKmh: 10
-  straightWeight: 70
-  rightWeight: 20
-  leftWeight: 10
   placeSignals: 1
   paintStopLines: 1
   stopLinePaintWidthM: 0.4
@@ -375387,10 +375261,6 @@ MonoBehaviour:
     stopLineDistanceM: 14.7
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 20
-    rightWeight: 40
-    leftWeight: 40
     curbDistanceM: 4.45
     leftCurbDistanceM: 4.15
     crosswalkWidthM: 3
@@ -375404,10 +375274,6 @@ MonoBehaviour:
     stopLineDistanceM: 15.4
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 0
-    straightWeight: 70
-    rightWeight: 20
-    leftWeight: 10
     curbDistanceM: 4.65
     leftCurbDistanceM: 4.8
     crosswalkWidthM: 3
@@ -375421,10 +375287,6 @@ MonoBehaviour:
     stopLineDistanceM: 13.1
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 90
-    rightWeight: 5
-    leftWeight: 5
     curbDistanceM: 6.15
     leftCurbDistanceM: 6.45
     crosswalkWidthM: 3
@@ -375438,10 +375300,6 @@ MonoBehaviour:
     stopLineDistanceM: 18
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 90
-    rightWeight: 5
-    leftWeight: 5
     curbDistanceM: 6.45
     leftCurbDistanceM: 6.15
     crosswalkWidthM: 3
@@ -380579,7 +380437,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: suv
   lengthM: 4.21
   widthM: 2.11
   paintBody: 0
@@ -388504,7 +388361,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: coupe
   lengthM: 3.93
   widthM: 1.87
   paintBody: 0
@@ -389316,10 +389172,8 @@ MonoBehaviour:
   crossingProbability: 0.35
   idleDurationS: {x: 2, y: 8}
   zebraPedestrianGapS: 4
-  carComfortDecelMps2: 2.5
   yieldToBikeAheadM: 2.5
   noSpawnNearBikeM: 25
-  handlebarHalfWidthM: 0.3
   useSocialForce: 1
   sfmTauS: 0.5
   sfmA: 3
@@ -392109,7 +391963,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: hatchback
   lengthM: 3.31
   widthM: 1.64
   paintBody: 0
@@ -393484,7 +393337,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 246580373}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -393492,25 +393344,21 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 580693490}
     sSelf: 12.668069
-    sSelfEnd: 24.09433
     sOther: 18.408886
     sOtherEnd: 30.101013
     mode: 1
   - other: {fileID: 392450249}
     sSelf: 3.7277677
-    sSelfEnd: 9.687836
     sOther: 14.357355
     sOtherEnd: 20.297346
     mode: 1
   - other: {fileID: 333824083}
     sSelf: 17.139343
-    sSelfEnd: 24.09433
     sOther: 18.191984
     sOtherEnd: 24.921385
     mode: 0
   - other: {fileID: 1550731381}
     sSelf: 5.7136436
-    sSelfEnd: 13.413021
     sOther: 18.908798
     sOtherEnd: 26.372795
     mode: 0
@@ -397816,7 +397664,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: sedan
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -399545,7 +399392,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: sedan
   lengthM: 4.22
   widthM: 1.81
   paintBody: 0
@@ -415359,9 +415205,6 @@ MonoBehaviour:
   speedLimitKmh: 50
   lateralAccelMps2: 2
   minConnectorSpeedKmh: 10
-  straightWeight: 70
-  rightWeight: 20
-  leftWeight: 10
   placeSignals: 1
   paintStopLines: 1
   stopLinePaintWidthM: 0.4
@@ -415375,10 +415218,6 @@ MonoBehaviour:
     stopLineDistanceM: 14.9
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 20
-    rightWeight: 40
-    leftWeight: 40
     curbDistanceM: 4.8
     leftCurbDistanceM: 4.65
     crosswalkWidthM: 3
@@ -415392,10 +415231,6 @@ MonoBehaviour:
     stopLineDistanceM: 14.7
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 0
-    straightWeight: 70
-    rightWeight: 20
-    leftWeight: 10
     curbDistanceM: 4.65
     leftCurbDistanceM: 4.8
     crosswalkWidthM: 3
@@ -415409,10 +415244,6 @@ MonoBehaviour:
     stopLineDistanceM: 12.9
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 90
-    rightWeight: 5
-    leftWeight: 5
     curbDistanceM: 6.45
     leftCurbDistanceM: 6.15
     crosswalkWidthM: 3
@@ -415426,10 +415257,6 @@ MonoBehaviour:
     stopLineDistanceM: 18
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 90
-    rightWeight: 5
-    leftWeight: 5
     curbDistanceM: 6.15
     leftCurbDistanceM: 6.45
     crosswalkWidthM: 3
@@ -416624,9 +416451,6 @@ MonoBehaviour:
   speedLimitKmh: 50
   lateralAccelMps2: 2
   minConnectorSpeedKmh: 10
-  straightWeight: 70
-  rightWeight: 20
-  leftWeight: 10
   placeSignals: 0
   paintStopLines: 1
   stopLinePaintWidthM: 0.4
@@ -416640,10 +416464,6 @@ MonoBehaviour:
     stopLineDistanceM: 7.5
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 90
-    rightWeight: 5
-    leftWeight: 5
     curbDistanceM: 6
     leftCurbDistanceM: 0
     crosswalkWidthM: 3
@@ -416657,10 +416477,6 @@ MonoBehaviour:
     stopLineDistanceM: 7.5
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 90
-    rightWeight: 5
-    leftWeight: 5
     curbDistanceM: 6
     leftCurbDistanceM: 0
     crosswalkWidthM: 3
@@ -416674,10 +416490,6 @@ MonoBehaviour:
     stopLineDistanceM: 9
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 0
-    straightWeight: 70
-    rightWeight: 20
-    leftWeight: 10
     curbDistanceM: 4.5
     leftCurbDistanceM: 0
     crosswalkWidthM: 3
@@ -424020,7 +423832,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889ddd90f6744e4f9b4d98b09a6b380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedVehicle
-  modelType: suv
   lengthM: 4.21
   widthM: 2.11
   paintBody: 0
@@ -429082,7 +428893,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1339943054}
-    weight: 1
   opposingLane: {fileID: 1569344089}
   opposingOffsetM: 4.15464
   leftCurbM: 8.350014
@@ -429572,7 +429382,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 2044082734}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 4.199998
@@ -430469,7 +430278,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1020262992}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -430477,19 +430285,16 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1588858228}
     sSelf: 15.200806
-    sSelfEnd: 20.683064
     sOther: 14.178556
     sOtherEnd: 19.402233
     mode: 1
   - other: {fileID: 1979855431}
     sSelf: 22.676613
-    sSelfEnd: 30.900002
     sOther: 15.601473
     sOtherEnd: 23.526785
     mode: 1
   - other: {fileID: 1427034811}
     sSelf: 18.689514
-    sSelfEnd: 26.165321
     sOther: 5.733124
     sOtherEnd: 13.459269
     mode: 1
@@ -437436,7 +437241,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1020262992}
-    weight: 1
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 0
@@ -437444,19 +437248,16 @@ MonoBehaviour:
   conflicts:
   - other: {fileID: 1427034811}
     sSelf: 13.868459
-    sSelfEnd: 19.563326
     sOther: 3.7404833
     sOtherEnd: 9.720736
     mode: 1
   - other: {fileID: 1483597301}
     sSelf: 10.153171
-    sSelfEnd: 17.83025
     sOther: 4.7346764
     sOtherEnd: 12.210484
     mode: 1
   - other: {fileID: 1946204330}
     sSelf: 15.601473
-    sSelfEnd: 23.526785
     sOther: 22.676613
     sOtherEnd: 30.900002
     mode: 1
@@ -441904,7 +441705,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 1427091297}
-    weight: 1
   opposingLane: {fileID: 1390334921}
   opposingOffsetM: 4.150111
   leftCurbM: 8.350014
@@ -443689,7 +443489,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 484939615}
-    weight: 1
   opposingLane: {fileID: 2118210487}
   opposingOffsetM: 4.1644855
   leftCurbM: 8.350014
@@ -445788,9 +445587,6 @@ MonoBehaviour:
   speedLimitKmh: 50
   lateralAccelMps2: 2
   minConnectorSpeedKmh: 10
-  straightWeight: 70
-  rightWeight: 20
-  leftWeight: 10
   placeSignals: 0
   paintStopLines: 1
   stopLinePaintWidthM: 0.4
@@ -445804,10 +445600,6 @@ MonoBehaviour:
     stopLineDistanceM: 7.5
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 90
-    rightWeight: 5
-    leftWeight: 5
     curbDistanceM: 6
     leftCurbDistanceM: 0
     crosswalkWidthM: 3
@@ -445821,10 +445613,6 @@ MonoBehaviour:
     stopLineDistanceM: 7.5
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 90
-    rightWeight: 5
-    leftWeight: 5
     curbDistanceM: 6
     leftCurbDistanceM: 0
     crosswalkWidthM: 3
@@ -445838,10 +445626,6 @@ MonoBehaviour:
     stopLineDistanceM: 10.9
     approachLengthM: 30
     departureLengthM: 30
-    customWeights: 1
-    straightWeight: 20
-    rightWeight: 40
-    leftWeight: 40
     curbDistanceM: 4.45
     leftCurbDistanceM: 4.8
     crosswalkWidthM: 3
@@ -454197,11 +453981,8 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 580693490}
-    weight: 20
   - lane: {fileID: 392450249}
-    weight: 40
   - lane: {fileID: 61076021}
-    weight: 40
   opposingLane: {fileID: 0}
   opposingOffsetM: 0
   leftCurbM: 4.2999983
@@ -472675,7 +472456,6 @@ MonoBehaviour:
   laneWidthM: 3.5
   nextLanes:
   - lane: {fileID: 729754773}
-    weight: 1
   opposingLane: {fileID: 2004904926}
   opposingOffsetM: 4.1647058
   leftCurbM: 8.350014

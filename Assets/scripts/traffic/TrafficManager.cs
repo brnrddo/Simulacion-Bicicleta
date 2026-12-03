@@ -77,8 +77,6 @@ public class TrafficManager : MonoBehaviour
     [Tooltip("Rango intercuartil de la distancia (m). Beck et al. (2019): 1.37-2.24 m. Define sigma de la lognormal.")]
     [SerializeField] private Vector2 passingIqrM = new Vector2(1.37f, 2.24f);
     [SerializeField] private Vector2 passingClampM = new Vector2(0.5f, 3.0f);
-    [Tooltip("Medio ancho del manubrio (m). Modelo 3D: 0.548 m de ancho. Ajustar a la bici real.")]
-    [SerializeField] private float handlebarHalfWidthM = 0.274f;
     [Tooltip("Aceleracion lateral maxima de la maniobra (m/s2).")]
     [SerializeField] private float maxLateralAccelMps2 = 1.0f;
     [SerializeField] private Vector2 maneuverDurationS = new Vector2(2f, 4f);
@@ -100,7 +98,8 @@ public class TrafficManager : MonoBehaviour
     [SerializeField] private float returnMarginM = 3f;
 
     public static TrafficManager Instance { get; private set; }
-    public float HandlebarHalfWidthM => handlebarHalfWidthM;
+    /// <summary>Medio ancho del manubrio (m): el de la bici (BicycleController).</summary>
+    public float HandlebarHalfWidthM => bike != null ? bike.HandlebarHalfWidthM : BicycleController.DefaultHandlebarHalfWidthM;
     public int MasterSeed => masterSeed;
     public AmbientOvertakingMode OvertakingMode { get => overtakingMode; set => overtakingMode = value; }
 
@@ -1043,8 +1042,8 @@ public class TrafficManager : MonoBehaviour
             // Lo que ocupa la bici a lo ancho del carril: con la bici atravesada, su largo (antes solo se miraba
             // el punto del ciclista y una rueda podia quedar dentro del carril sin que el auto la viera)
             float cos = Mathf.Abs(Vector3.Dot(bikeFwd, laneFwd));
-            float halfAcross = Mathf.Max(handlebarHalfWidthM, BikeHalfLengthM * Mathf.Sqrt(Mathf.Max(0f, 1f - cos * cos)) + handlebarHalfWidthM * cos);
-            bool inBand = Mathf.Abs(lateral) - halfAcross <= lane.LaneWidthM * 0.5f + bikeLaneMarginM - handlebarHalfWidthM;
+            float halfAcross = Mathf.Max(HandlebarHalfWidthM, BikeHalfLengthM * Mathf.Sqrt(Mathf.Max(0f, 1f - cos * cos)) + HandlebarHalfWidthM * cos);
+            bool inBand = Mathf.Abs(lateral) - halfAcross <= lane.LaneWidthM * 0.5f + bikeLaneMarginM - HandlebarHalfWidthM;
             bikeOnLane[lane] = new BikeOnLane { S = s, SpeedAlongMps = along, Lateral = lateral, InBand = inBand, HalfAcrossM = halfAcross };
         }
     }
@@ -1215,7 +1214,7 @@ public class TrafficManager : MonoBehaviour
     private float WaitGapBehindStoppedBike(TrafficVehicle v, BikeOnLane bk)
     {
         float planned = float.IsNaN(v.PlannedPassingDistanceM) ? passingMedianM : v.PlannedPassingDistanceM;
-        float target = OvertakeRules.RequiredCarLateral(bk.Lateral, Mathf.Max(handlebarHalfWidthM, bk.HalfAcrossM),
+        float target = OvertakeRules.RequiredCarLateral(bk.Lateral, Mathf.Max(HandlebarHalfWidthM, bk.HalfAcrossM),
                                                         v.WidthM * 0.5f, planned);
         float delta = Mathf.Abs(Mathf.Min(target, 0f) - v.LateralOffset);
         return Mathf.Min(OvertakeRules.MinManeuverLength(delta, SlopeMax(0f)), MaxWaitBehindStoppedBikeM);
@@ -1312,7 +1311,7 @@ public class TrafficManager : MonoBehaviour
     private float SideClearance(TrafficVehicle v, BikeOnLane bk, float carLateral)
     {
         float carHalf = v.WidthM * 0.5f;
-        float half = Mathf.Max(handlebarHalfWidthM, bk.HalfAcrossM);
+        float half = Mathf.Max(HandlebarHalfWidthM, bk.HalfAcrossM);
         return bk.Lateral >= carLateral
             ? OvertakeRules.Clearance(bk.Lateral, carLateral, half, carHalf)
             : (carLateral - carHalf) - (bk.Lateral + half);
@@ -1465,7 +1464,7 @@ public class TrafficManager : MonoBehaviour
         }
 
         float carHalfW = v.WidthM * 0.5f;
-        float target = OvertakeRules.RequiredCarLateral(bk.Lateral, handlebarHalfWidthM, carHalfW, v.PlannedPassingDistanceM);
+        float target = OvertakeRules.RequiredCarLateral(bk.Lateral, HandlebarHalfWidthM, carHalfW, v.PlannedPassingDistanceM);
         if (target >= 0f) { v.OvertakeManeuver = "none"; return; }  // la geometria ya da la distancia
 
         // Si la bici va dentro del carril, primero la sigue t_follow y solo adelanta si es mas rapido
@@ -1537,7 +1536,7 @@ public class TrafficManager : MonoBehaviour
     {
         v.OvertakeManeuver = maneuver;
         StartLateral(v, target, TrafficVehicle.OvertakePhase.Shifting);
-        float expected = OvertakeRules.Clearance(bk.Lateral, target, handlebarHalfWidthM, v.WidthM * 0.5f);
+        float expected = OvertakeRules.Clearance(bk.Lateral, target, HandlebarHalfWidthM, v.WidthM * 0.5f);
         EventBus.Publish("overtake_start", v.Label, string.Format(CultureInfo.InvariantCulture,
             "source=ambient;maneuver={0};planned_m={1:F2};expected_m={2:F2};target_lateral_m={3:F2};bike_lateral_m={4:F2};" +
             "bike_in_lane={5};gap_ahead_m={6:F1};car_speed_mps={7:F2};bike_speed_mps={8:F2};oncoming_ttc_s={9:F2};" +

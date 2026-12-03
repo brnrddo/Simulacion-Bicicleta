@@ -20,7 +20,8 @@ public class BicycleController : MonoBehaviour
 
     [Tooltip("APAGAR en sesiones con participantes. Con esto activo, una caida del USB " +
              "a mitad de trial hace que el sistema pase a teclado en silencio: el " +
-             "participante ve la bici frenar y el log queda con datos que parecen validos.")]
+             "participante ve la bici frenar y el log queda con datos que parecen validos. " +
+             "Es el unico interruptor del teclado (desde F2 del plan de parametros).")]
     [SerializeField] private bool allowKeyboardFallback = true;
 
     [Header("Geometria de la bici")]
@@ -32,6 +33,9 @@ public class BicycleController : MonoBehaviour
              "GameObject no coincide con el eje trasero, la posicion que loguees para el " +
              "offset lateral tiene un error de hasta este valor durante los giros.")]
     [SerializeField] private float rearAxleToRiderM = 0.55f;
+    [Tooltip("Medio ancho del manubrio (m): del eje de la bici al extremo del puno. Unico valor para el " +
+             "adelantamiento de los autos, los eventos de peatones y la holgura peaton-manubrio.")]
+    [SerializeField, Min(0.1f)] private float handlebarHalfWidthM = DefaultHandlebarHalfWidthM;
 
     public enum SteeringMode { Kinematic, CurvatureMapped }
 
@@ -119,6 +123,12 @@ public class BicycleController : MonoBehaviour
     /// <summary>Posicion del ciclista, no del pivot. Es lo que hay que loguear para offset lateral.</summary>
     public Vector3 RiderPosition => transform.position + transform.forward * rearAxleToRiderM;
 
+    public const float DefaultHandlebarHalfWidthM = 0.30f;
+    /// <summary>Medio ancho del manubrio (m). Unica fuente (TrafficManager, PedestrianManager, PedestrianEvent).</summary>
+    public float HandlebarHalfWidthM => handlebarHalfWidthM;
+    /// <summary>Angulo maximo del manillar (grados). Unica fuente: el sensor y el teclado lo toman de aqui.</summary>
+    public float MaxSteeringAngleDeg => maxSteeringAngleDeg;
+
     /// <summary>Fuente activa este frame. Loguear su cambio como evento.</summary>
     public string ActiveSourceName { get; private set; } = "none";
 
@@ -154,6 +164,10 @@ public class BicycleController : MonoBehaviour
             Debug.LogWarning("[BicycleController] groundLayerMask sin asignar: " +
                              "el seguimiento de terreno esta desactivado.");
 
+        // Un solo angulo maximo de manillar: el sensor y el teclado mapean a este mismo rango
+        if (sensorProcessor != null) sensorProcessor.MaxSteeringDeg = maxSteeringAngleDeg;
+        if (keyboardInput != null) keyboardInput.MaxSteeringDeg = maxSteeringAngleDeg;
+
         // Los parametros de la direccion son parte del metodo: quedan en el log de cada sesion
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         ExperimentLogger.RegisterContinuousColumns("steer_mode,yaw_accel_dps2", sb =>
@@ -164,6 +178,7 @@ public class BicycleController : MonoBehaviour
         ExperimentLogger.RegisterMeta("comfort_max_yaw_rate_dps", comfortMaxYawRateDegPerSec.ToString("F1", inv));
         ExperimentLogger.RegisterMeta("max_lean_deg", maxLeanAngleDeg.ToString("F1", inv));
         ExperimentLogger.RegisterMeta("max_steering_deg", maxSteeringAngleDeg.ToString("F1", inv));
+        ExperimentLogger.RegisterMeta("handlebar_half_width_m", handlebarHalfWidthM.ToString("F3", inv));
         ExperimentLogger.RegisterMeta("wheelbase_m", wheelbase.ToString("F3", inv));
         ExperimentLogger.RegisterMeta("controller_steering_smooth_s", steeringSmoothTime.ToString("F3", inv));
     }

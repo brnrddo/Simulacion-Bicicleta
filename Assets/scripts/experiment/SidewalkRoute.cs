@@ -12,7 +12,7 @@
 //   - Sidewalk  : por la vereda (Kind.Sidewalk)
 //   - Crossing  : por un paso peatonal (Connector); el tramo anterior lleva
 //                 la linea de detencion del ciclista ligada a la fase peatonal
-// El primer tramo sale a mitad del tramo de bici de 'branchFromLane' y el
+// El primer tramo sale a mitad del tramo de bici de partida (CyclistNetwork.startLaneName) y el
 // ultimo entra a mitad del de 'joinLane'. Se puede retocar en el Inspector y
 // regenerar la red.
 // ============================================================
@@ -35,8 +35,6 @@ public class SidewalkRoute : MonoBehaviour
         public List<Vector3> points = new List<Vector3>();
     }
 
-    [Tooltip("Carril cuyo tramo de bici da la rama de subida a la vereda.")]
-    public string branchFromLane = "Lane_North_01";
     [Tooltip("Carril cuyo tramo de bici recibe la bajada de la vereda.")]
     public string joinLane = "Lane_North_03";
     public List<Segment> segments = new List<Segment>();

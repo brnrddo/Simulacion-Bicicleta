@@ -1906,6 +1906,11 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **Inspector:** `TrafficVehicle.Params` oculto, `RiderRoute.debug*` de solo lectura, diagnóstico de `ScreenFader` apagado y tooltips con unidad en 90 parámetros.
 - **`_meta.txt`:** agrega `master_seed`, `apply_lean` y `lean_visual_gain`.
 
+### 2026-12-03: un solo valor por parámetro duplicado (F2 del plan de parámetros)
+
+- **Fuentes únicas:** manubrio (`BicycleController`, 0.30 m: antes el tráfico usaba 0.2845), ángulo de manillar (`BicycleController`), tamaño de rueda (`BikeSensorProcessor`), interruptor del teclado (`BicycleController`), brecha crítica de la elección de ruta (`DriverProfile`), partida y reaparición (`CyclistNetwork.startDistanceM` = 166 m, mismo lugar), carril de partida (`CyclistNetwork.startLaneName`) y frenado ante el paso cebra (el de cada auto).
+- **Registro:** `_meta.txt` perdía lo registrado después de empezar (matriz OD sorteada, elección de ruta, ciclistas NPC); ahora se agrega al final.
+
 ## 21. Referencias
 
 - Beck, B., Chong, D., Olivier, J., Perkins, M., Tsay, A., Rushford, A., Li, L., Cameron, P., Fry, R., & Johnson, M. (2019). How much space do drivers provide when passing cyclists? Understanding the impact of motor vehicle and infrastructure characteristics on passing distance. *Accident Analysis & Prevention, 128*, 253–260. https://doi.org/10.1016/j.aap.2019.03.007

@@ -44,8 +44,11 @@ public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
     [Tooltip("Tope derecho. Capturar con el boton del menu contextual.")]
     [SerializeField] private int potRawMax = 710;
 
-    [Tooltip("Parametro de diseno, no medicion de hardware.")]
-    [SerializeField] private float maxSteeringDeg = 45f;
+    // Angulo de manillar en los topes del potenciometro: lo fija BicycleController (maxSteeringAngleDeg)
+    private float maxSteeringDeg = 45f;
+    public float MaxSteeringDeg { get => maxSteeringDeg; set => maxSteeringDeg = Mathf.Max(1f, value); }
+    /// <summary>Circunferencia de la rueda (m). Unica fuente: el radio visual de BicycleAnimator sale de aqui.</summary>
+    public float WheelCircumferenceM => wheelCircumferenceM;
 
     [Tooltip("Zona muerta en cuentas ADC alrededor del centro. Sin esto, una deriva " +
              "mecanica de 3-4 cuentas produce un giro constante minimo y el participante " +

@@ -26,10 +26,6 @@ public class CrashResetHandler : MonoBehaviour
     [SerializeField] private RiderRoute route;
     [SerializeField] private ScreenFader fader;
 
-    [Header("Punto de reaparicion")]
-    [Tooltip("Metros adelante del punto de inicio de la red del ciclista (CyclistNetwork). 0 = el inicio.")]
-    [SerializeField] private float respawnDistanceM = 0f;
-
     [Header("Tiempos (s)")]
     [Tooltip("Duracion del fundido a negro despues de un choque (s).")]
     [SerializeField] private float fadeOutSec = 0.4f;
@@ -111,7 +107,7 @@ public class CrashResetHandler : MonoBehaviour
             : "[CrashResetHandler] ScreenFader esta desactivado (revisa errores de ScreenFader en consola).");
 
         // 3. Reposicionar con la pantalla en negro
-        Vector3 point = route.GetRespawnPose(respawnDistanceM, out Vector3 forward);
+        Vector3 point = route.GetRespawnPose(out Vector3 forward);   // CyclistNetwork.startDistanceM
         float yaw = Quaternion.LookRotation(forward, Vector3.up).eulerAngles.y;
         bike.TeleportRider(point, yaw);
         route.ForceResync();

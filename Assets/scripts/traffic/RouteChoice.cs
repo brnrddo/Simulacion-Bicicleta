@@ -49,10 +49,10 @@ public class RouteChoice : MonoBehaviour
     [Header("Demora por control")]
     [Tooltip("Demora fija de un acceso con PARE (detencion y arranque, s).")]
     [SerializeField, Min(0f)] private float stopDelayS = 3f;
-    [Tooltip("Brecha critica de un giro que cede desde una via principal (s), para la capacidad HCM.")]
-    [SerializeField, Min(0.5f)] private float criticalGapS = 4.5f;
-    [Tooltip("Brecha critica extra si el giro sale de un PARE o CEDA (s).")]
-    [SerializeField, Min(0f)] private float minorExtraGapS = 2f;
+    // Brecha critica (s) y extra desde un PARE/CEDA: las del DriverProfile de los autos (criticalGapMean,
+    // minorStreetExtraGapS), para que la eleccion de ruta y el comportamiento real usen lo mismo (F2)
+    private float criticalGapS = 4.5f;
+    private float minorExtraGapS = 2f;
     [Tooltip("Tiempo de seguimiento (follow-up) del HCM (s): 2.2 desde la principal, 3.3 desde un PARE.")]
     [SerializeField, Min(0.5f)] private float followUpMajorS = 2.2f;
     [SerializeField, Min(0.5f)] private float followUpMinorS = 3.3f;
@@ -101,6 +101,11 @@ public class RouteChoice : MonoBehaviour
     {
         rng = tm.CreateRng(RngOffset);
         this.longVehicleAllowed = longVehicleAllowed;
+        var profile = System.Linq.Enumerable.FirstOrDefault(
+            System.Linq.Enumerable.OrderBy(FindObjectsByType<TrafficSpawner>(FindObjectsSortMode.None), sp => sp.name, System.StringComparer.Ordinal),
+            sp => sp.Profile != null)?.Profile;
+        if (profile != null) { criticalGapS = profile.criticalGapMean; minorExtraGapS = profile.minorStreetExtraGapS; }
+        else Debug.LogWarning("[RouteChoice] Ningun spawner tiene DriverProfile: brecha critica por defecto (4.5 s + 2 s).");
         info.Clear();
         foreach (var l in lanes) info[l] = Describe(l);
 

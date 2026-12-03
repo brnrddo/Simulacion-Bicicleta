@@ -12,7 +12,6 @@
   visualRoot = VintageBike (Transform)
   invertHandlebar = false
   handlebarSmoothTime = 0.015
-  wheelRadiusM = 0.334
   wheelSpinAxis = X
   invertWheelSpin = false
   showAxisGizmos = true
@@ -29,6 +28,7 @@
   allowKeyboardFallback = true
   wheelbase = 1
   rearAxleToRiderM = 0.55
+  handlebarHalfWidthM = 0.3
   steeringMode = CurvatureMapped
   steeringExpo = 0.3
   maxYawAccelDegPerSec2 = 300
@@ -60,7 +60,6 @@
   potRawMin = 190
   potRawCenter = 450
   potRawMax = 710
-  maxSteeringDeg = 45
   potCenterDeadbandRaw = 2
   steeringFilter = OneEuro
   steeringSmoothTime = 0.02
@@ -93,7 +92,6 @@
   bike = playerBike (BicycleController)
   route = RiderRoute (RiderRoute)
   fader = Main Camera (ScreenFader)
-  respawnDistanceM = 120
   fadeOutSec = 0.4
   holdBlackSec = 1.5
   fadeInSec = 0.6
@@ -144,7 +142,7 @@
   markingLateralRangeM = (0.8, 6)
   sampleSpacingM = 2
   startLaneName = "Lane_North_01"
-  startDistanceM = 46
+  startDistanceM = 166
   startPath = Bike_Lane_North_01 (CyclistPath)
 
 ## CyclistPath — 66 instancias (resumen por campo)
@@ -444,13 +442,11 @@
   arms[3].crosswalkSetbackM = 1.2
 
 ## KeyboardBikeInput — playerBike
-  enableKeyboardInput = true
   maxSpeedMps = 6
   accelMps2 = 3
   brakeMps2 = 5
   steeringRateDegPerSec = 90
   steeringReturnDegPerSec = 120
-  maxSteeringDeg = 45
 
 ## OdDemand — Traffic
   matrixPath = ""
@@ -547,10 +543,8 @@
   crossingProbability = 0.35
   idleDurationS = (2, 8)
   zebraPedestrianGapS = 4
-  carComfortDecelMps2 = 2.5
   yieldToBikeAheadM = 2.5
   noSpawnNearBikeM = 25
-  handlebarHalfWidthM = 0.3
   useSocialForce = true
   sfmTauS = 0.5
   sfmA = 3
@@ -611,8 +605,6 @@
   saturationVehPerHour = 1800
   flowWindowS = 120
   stopDelayS = 3
-  criticalGapS = 4.5
-  minorExtraGapS = 2
   followUpMajorS = 2.2
   followUpMinorS = 3.3
   shareLogIntervalS = 60
@@ -634,7 +626,6 @@
   logRawLines = false
 
 ## SidewalkRoute — CyclistNetwork
-  branchFromLane = "Lane_North_01"
   joinLane = "Lane_North_03"
   segments = [7 elementos]
   segments[0].name = "Subida_C2"
@@ -732,7 +723,6 @@
   passingMedianM = 1.73
   passingIqrM = (1.37, 2.24)
   passingClampM = (0.5, 3)
-  handlebarHalfWidthM = 0.2845
   maxLateralAccelMps2 = 1
   maneuverDurationS = (2, 4)
   maxOvertakeHeadingDeg = 15

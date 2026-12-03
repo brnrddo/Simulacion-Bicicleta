@@ -60,16 +60,12 @@ public class PedestrianManager : MonoBehaviour
     [Header("Cruces")]
     [Tooltip("Paso cebra: el peaton no cruza frente a un auto que llega antes de esto (s) y no alcanza a frenar.")]
     [SerializeField] private float zebraPedestrianGapS = 4f;
-    [Tooltip("Desaceleracion comoda con la que un auto puede detenerse ante un paso cebra (m/s2).")]
-    [SerializeField] private float carComfortDecelMps2 = 2.5f;
 
     [Header("Ciclista")]
     [Tooltip("El peaton se detiene si tiene al ciclista a menos de esto adelante (m). No en la vereda: ahi lo esquiva.")]
     [SerializeField] private float yieldToBikeAheadM = 2.5f;
     [Tooltip("Ningun peaton aparece a menos de esto del ciclista (m).")]
     [SerializeField] private float noSpawnNearBikeM = 25f;
-    [Tooltip("Medio ancho del manubrio (m): holgura peaton-manubrio del registro (ped_clearance_m).")]
-    [SerializeField] private float handlebarHalfWidthM = 0.3f;
 
     [Header("Fuerza social (Helbing & Molnar, 1995; eliptica II de Johansson et al., 2007)")]
     [Tooltip("Movimiento con fuerza social (se esquivan); si no, siguen su camino sin esquivarse.")]
@@ -253,7 +249,7 @@ public class PedestrianManager : MonoBehaviour
         if (bestA == null) return;
         nearestId = bestA.Id;
         nearestM = Mathf.Sqrt(best);
-        nearestClearanceM = nearestM - bestA.RadiusM - handlebarHalfWidthM;
+        nearestClearanceM = nearestM - bestA.RadiusM - bike.HandlebarHalfWidthM;
     }
 
     /// <summary>Peaton fuera de las veredas: se desactiva cuando esta lejos y detras del ciclista.</summary>
@@ -539,7 +535,8 @@ public class PedestrianManager : MonoBehaviour
                 else if (v.NextLane == lane) d = v.Lane.LengthM - front + sLane - cw.WidthM * 0.5f;
                 else continue;
                 // El auto se detiene 1.5 m antes del borde (punto de detencion 1 m antes + 0.5 m): debe alcanzar a frenar ahi
-                if (!PedestrianRules.ZebraSafeFromCar(d - CarStopBeforeEdgeM, v.Speed, carComfortDecelMps2, 0.5f, zebraPedestrianGapS))
+                // Con la desaceleracion comoda de ESE auto (la misma con que decide ceder, TrafficManager)
+                if (!PedestrianRules.ZebraSafeFromCar(d - CarStopBeforeEdgeM, v.Speed, v.Params.comfortDecelMps2, 0.5f, zebraPedestrianGapS))
                     return false;
             }
         }
