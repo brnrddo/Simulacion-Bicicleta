@@ -1642,6 +1642,7 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/Editor/SidewalkRouteEditor.cs` | `SimBici > Build Sidewalk Route`: suelo de las veredas, rebajes y camino por la vereda (E5) |
 | `scripts/cyclists/CyclistManager.cs`, `NpcCyclist.cs`, `NpcCyclistRider.cs`, `NpcCyclistModel.cs` | Ciclistas NPC en la ciclovía exterior: circuito, IDM, obstáculos, registro, pose del avatar (E6) |
 | `scripts/Editor/NpcCyclistBuilder.cs` | `SimBici > Build NPC Cyclists`: prefabs de los ciclistas NPC y objeto `CiclistasNPC` (E6) |
+| `scripts/Editor/ParameterDumpEditor.cs` | `SimBici > Dump Scene Parameters`: vuelca los valores de todos los componentes de SimBici a `Documentacion/Parametros_escena_<escena>.txt` |
 | `scripts/experiment/ExperimentLogger.cs`, `EventBus.cs`, `CrashResetHandler.cs` | Registro y reinicio tras choque |
 | `scripts/Editor/IntersectionLaneBuilderEditor.cs` | Generación de intersecciones (conflictos, curvas) |
 | `scripts/Editor/CyclistNetworkEditor.cs` | Generación de la red del ciclista |
@@ -1892,6 +1893,12 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **Decisiones de Bernardo:** los NPC nunca adelantan al participante; bici con avatar y piernas por código; parámetros del plan; cantidad por 100 m de ciclovía.
 - **Tráfico:** los giros que cruzan la ciclovía ceden también a los NPC. **Peatones:** los esquivan.
 - **Validación:** revisión corta en Play (4 min simulados, matriz por defecto): 17 NPC; se formaron pelotones (velocidad máxima de 5.6 a 4.2 m/s); se detuvieron ante el semáforo, un peatón en el paso y un auto en el cruce de un giro; distancia mínima entre NPC 0.79 m (s₀ = 0.8 m), sin choques ni bloqueos del tráfico. 111 de 111 tests (7 nuevos: circuito sin solapes en 10 min, pelotón detrás de uno lento, determinismo, posiciones iniciales, integración y velocidades).
+
+
+### 2026-12-03: escena en texto y volcado de parámetros (F0 del plan de parámetros)
+
+- **Escena en texto:** `test.unity` se guardaba en binario porque el `TerrainData` del terreno iba dentro de la escena (Unity guarda ese tipo siempre en binario). Se movió a `AssetsLab/Generated/Terreno_test.asset` y la escena quedó en YAML (13.8 MB); git la trata como texto y muestra sus diffs.
+- **Volcado:** `SimBici > Dump Scene Parameters` escribe `Documentacion/Parametros_escena_test.txt` con todos los valores de los 265 componentes de SimBici, de referencia para la limpieza de parámetros.
 
 ## 21. Referencias
 
