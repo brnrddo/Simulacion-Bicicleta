@@ -41,7 +41,9 @@ public class ExperimentoEditor : Editor
 
         if (string.IsNullOrWhiteSpace(exp.ArchivoParticipante))
         {
-            EditorGUILayout.HelpBox("Sin archivo del participante: se usan los valores del menu (modo pruebas).", MessageType.Info);
+            bool reg = exp.Asset != null && exp.Asset.sesion.registrarPruebas;
+            EditorGUILayout.HelpBox($"Modo pruebas: sin archivo del participante, el id es {ConfiguracionExperimento.Sesion.IdPruebas}, se usan los valores del menu" +
+                                    (reg ? " y se registra (registrarPruebas esta activo)." : " y NO se registra nada."), MessageType.Info);
             return;
         }
         string full = Experimento.RutaCompleta(exp.ArchivoParticipante);
@@ -49,10 +51,14 @@ public class ExperimentoEditor : Editor
         var warnings = new List<string>();
         var p = ParticipantFile.Parse(File.ReadAllText(full), out string error, warnings);
         if (p == null) { EditorGUILayout.HelpBox(error, MessageType.Error); return; }
+        var ses = exp.Asset != null ? exp.Asset.sesion : new ConfiguracionExperimento.Sesion();
+        int total = p.repeticiones ?? ses.repeticiones;
+        int rep = Experimento.RepeticionRetomada(p.participante, ses.condicion, ses.carpetaRegistros);
         var lines = new List<string>
         {
-            $"Participante {p.participante}, repeticion {exp.Repeticion} de {(p.repeticiones.HasValue ? p.repeticiones.Value.ToString() : "?")}, " +
-            $"semilla {ParticipantFile.DeriveSeed(p.participante, exp.Repeticion)}",
+            rep > total
+                ? $"Participante {p.participante}: ya hizo sus {total} repeticiones (segun los registros de la condicion {ses.condicion}). No hay nada que correr."
+                : $"Participante {p.participante}: empieza en la repeticion {rep} de {total} ({rep - 1} hechas en los registros), semilla {ParticipantFile.DeriveSeed(p.participante, rep)}",
         };
         if (p.od.Count > 0) lines.Add("Matriz: " + string.Join(", ", p.od.ConvertAll(o => $"{o.from}->{o.to} {o.mean:0.#}")) +
                                       $" veh/h (DE {p.deMatrizPct ?? ParticipantSettings.DefaultSdPct:0.#} %)");

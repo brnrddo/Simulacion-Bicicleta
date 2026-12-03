@@ -1644,6 +1644,7 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/Editor/SidewalkRouteEditor.cs` | `SimBici > Build Sidewalk Route`: suelo de las veredas, rebajes y camino por la vereda (E5) |
 | `scripts/cyclists/CyclistManager.cs`, `NpcCyclist.cs`, `NpcCyclistRider.cs`, `NpcCyclistModel.cs` | Ciclistas NPC en la ciclovía exterior: circuito, IDM, obstáculos, registro, pose del avatar (E6) |
 | `scripts/Editor/NpcCyclistBuilder.cs` | `SimBici > Build NPC Cyclists`: prefabs de los ciclistas NPC y objeto `CiclistasNPC` (E6) |
+| `scripts/experiment/RepetitionResume.cs` | Desde qué repetición retomar a un participante, según sus registros |
 | `scripts/experiment/TrialManager.cs`, `scripts/Editor/TrialFinishEditor.cs` | Repeticiones: inicio, meta en C3, fin manual, camino tomado, repetición siguiente (E7) |
 | `scripts/experiment/ParticipantFile.cs` | Lectura del CSV del participante y semilla por repetición (F3b) |
 | `scripts/experiment/ConfiguracionExperimento.cs`, `Experimento.cs` | Menú central del experimento (asset `AssetsLab/Config/Config_Base.asset`) y su elección en la escena |
@@ -1933,6 +1934,11 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **`TrialManager`**: cada repetición empieza al cargar la escena y termina al cruzar la meta de C3 (`Meta_C3`) o con la tecla del experimentador (T). Entonces la bici se congela, la pantalla funde a negro y se publica `trial_end` con el camino tomado (vereda, berma, ciclovía o mixto), tiempos, distancias, detenciones y choques.
 - **Repetición siguiente:** la lanza el experimentador (Espacio): la escena se recarga con la repetición siguiente, su semilla y un juego de archivos nuevo. Después de la última, "Sesión terminada".
 - **Registro:** el logger deja de arrastrar columnas y líneas de `_meta.txt` de una repetición a la siguiente.
+
+### 2026-12-03: retomar al participante y modo pruebas sin registro
+
+- **Retomar:** con archivo del participante, la repetición sale de sus registros (la mayor terminada + 1, en la misma condición). Si una quedó a medias se repite; si ya hizo todas, no corre nada. Ya no hay un campo de repetición que editar.
+- **Modo pruebas:** sin archivo, el participante es `PRUEBA` y no se escribe ningún registro (`sesion.registrarPruebas` lo activa para desarrollo). El monitor lo indica con "SIN REGISTRO".
 
 ## 21. Referencias
 

@@ -70,6 +70,15 @@ public class TrialManager : MonoBehaviour
         startS = Time.timeAsDouble;
         EventBus.OnEvent += OnEvent;
         var ses = Experimento.Config.sesion;
+        if (Experimento.SesionCompleta)
+        {
+            // El participante ya hizo todas sus repeticiones: nada que correr
+            Current = State.Ended;
+            endReason = "completa";
+            if (bike != null) bike.SetFrozen(true);
+            if (fader != null && fader.isActiveAndEnabled) fader.FadeOut(0f);
+            return;
+        }
         EventBus.Publish("trial_start", "trial", string.Format(Inv, "participant={0};repetition={1};repetitions={2};seed={3}",
             ses.participante, ses.repeticion, ses.repeticiones, ses.semilla));
         if (finishLine == null) Debug.LogWarning("[TrialManager] Sin meta en C3: la repeticion solo termina con la tecla.");
@@ -211,11 +220,14 @@ public class TrialManager : MonoBehaviour
         var ses = Experimento.Config.sesion;
         if (Current == State.Running)
         {
-            GUI.Label(new Rect(10, 10, 700, 24), $"{ses.participante} · repeticion {ses.repeticion} de {ses.repeticiones} · {ses.teclaTerminarRepeticion}: terminar la repeticion");
+            string reg = Experimento.Registrar ? "" : " · SIN REGISTRO (" + Experimento.MotivoSinRegistro + ")";
+            GUI.Label(new Rect(10, 10, 900, 24), $"{ses.participante} · repeticion {ses.repeticion} de {ses.repeticiones} · {ses.teclaTerminarRepeticion}: terminar la repeticion{reg}");
             return;
         }
         if (big == null) big = new GUIStyle(GUI.skin.box) { fontSize = 22, alignment = TextAnchor.MiddleCenter, wordWrap = true };
-        string msg = ses.repeticion < ses.repeticiones
+        string msg = Experimento.SesionCompleta
+            ? $"{ses.participante} ya hizo sus {ses.repeticiones} repeticiones (segun los registros). Para otra sesion, usar otro archivo o id."
+            : ses.repeticion < ses.repeticiones
             ? $"Repeticion {ses.repeticion} de {ses.repeticiones} terminada ({endReason}).\n{ses.teclaSiguienteRepeticion}: empezar la repeticion {ses.repeticion + 1}"
             : $"Sesion terminada: {ses.repeticiones} repeticiones de {ses.participante}.";
         GUI.Box(new Rect(Screen.width * 0.5f - 300, Screen.height * 0.5f - 60, 600, 120), msg, big);

@@ -22,8 +22,9 @@ public class ConfiguracionExperimento : ScriptableObject
     [Serializable]
     public class Sesion
     {
-        [Tooltip("Id del participante: va en el nombre de los archivos y en _meta.txt.")]
-        public string participante = "P000";
+        public const string IdPruebas = "PRUEBA";
+        /// <summary>Id del participante: el del archivo CSV, o PRUEBA sin archivo (modo pruebas). No se guarda en el asset.</summary>
+        [NonSerialized] public string participante = IdPruebas;
         [Tooltip("Condicion o bloque: va en el nombre de los archivos y en _meta.txt.")]
         public string condicion = "sandbox";
         [Tooltip("Semilla de la repeticion: con la misma semilla se repite todo el azar (trafico, peatones, NPC, estacionados).")]
@@ -32,6 +33,9 @@ public class ConfiguracionExperimento : ScriptableObject
         public string carpetaRegistros = "";
         [Tooltip("Guardar el registro continuo (_continuous.csv, 90 Hz).")]
         public bool guardarRegistroContinuo = true;
+        [Tooltip("Modo pruebas (sin archivo del participante): normalmente no se registra nada. Activar solo para revisar " +
+                 "los registros durante el desarrollo (quedan como PRUEBA_...).")]
+        public bool registrarPruebas = false;
         [Tooltip("Cuantas repeticiones hace el participante (sin archivo del participante). El archivo lo reemplaza.")]
         [Min(1)] public int repeticiones = 1;
         [Tooltip("Tecla con que el experimentador empieza la repeticion siguiente (despues del fin de una).")]

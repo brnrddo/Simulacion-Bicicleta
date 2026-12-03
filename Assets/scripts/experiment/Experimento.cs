@@ -13,6 +13,12 @@
 //     y peatones), y la semilla sale del participante y de la repeticion. Si no
 //     se puede leer, se avisa (error en consola y en _meta.txt) y se usan los
 //     valores del menu.
+//   - Repeticion: con archivo del participante, se RETOMA sola desde los
+//     registros (RepetitionResume: la mayor repeticion terminada de ese
+//     participante y condicion + 1). Si ya hizo todas, no se registra nada y
+//     TrialManager avisa. Sin archivo (modo pruebas) el participante es PRUEBA,
+//     se empieza en 1 y no se registra nada (salvo sesion.registrarPruebas).
+//     Dentro de una misma sesion de Play, TrialManager pasa la siguiente.
 //   - Al empezar vuelca la configuracion completa a _meta.txt
 //     (config=<asset> y cfg.<seccion>.<campo>=<valor>).
 // ============================================================
@@ -30,8 +36,8 @@ public class Experimento : MonoBehaviour
     [SerializeField] private ConfiguracionExperimento configuracion;
     [Tooltip("Archivo CSV del participante (ruta absoluta o relativa a la carpeta del proyecto). Vacio = valores del menu.")]
     [SerializeField] private string archivoParticipante = "";
-    [Tooltip("Repeticion en curso (1, 2, ...). Define la semilla junto con el participante y va en el nombre de los archivos.")]
-    [SerializeField, Min(1)] private int repeticion = 1;
+    // Repeticion en curso: se calcula al empezar (ver arriba); no se edita
+    private int repeticion = 1;
 
     private static ConfiguracionExperimento activa;
     private static ConfiguracionExperimento porDefecto;
@@ -40,7 +46,19 @@ public class Experimento : MonoBehaviour
 
     public ConfiguracionExperimento Asset => configuracion;
     public string ArchivoParticipante { get => archivoParticipante; set => archivoParticipante = value ?? ""; }
-    public int Repeticion { get => repeticion; set => repeticion = Mathf.Max(1, value); }
+    public int Repeticion => repeticion;
+
+    /// <summary>True si esta sesion escribe registros (participante real con repeticiones pendientes, o pruebas con registro).</summary>
+    public static bool Registrar { get; private set; } = true;
+    /// <summary>Por que no se registra (para la consola y el monitor).</summary>
+    public static string MotivoSinRegistro { get; private set; } = "";
+    /// <summary>True si el participante ya hizo todas sus repeticiones.</summary>
+    public static bool SesionCompleta { get; private set; }
+
+    /// <summary>Repeticion con que se retoma a un participante (la mayor terminada en los registros + 1).</summary>
+    public static int RepeticionRetomada(string participante, string condicion, string carpetaRegistros) =>
+        RepetitionResume.Next(RepetitionResume.Scan(ExperimentLogger.Folder(carpetaRegistros),
+                                                    ExperimentLogger.Sanitize(participante), ExperimentLogger.Sanitize(condicion)));
 
     /// <summary>Repeticion con que debe empezar la escena que se carga (la pone TrialManager antes de recargarla).</summary>
     public static int? RepeticionSiguiente { get; set; }
@@ -88,6 +106,9 @@ public class Experimento : MonoBehaviour
         activa = null;
         Participante = null;
         RepeticionSiguiente = null;
+        Registrar = true;
+        MotivoSinRegistro = "";
+        SesionCompleta = false;
         avisoSinConfig = false;
         buscadoEnSesion = false;
     }
@@ -97,15 +118,29 @@ public class Experimento : MonoBehaviour
         if (configuracion == null)
         {
             Debug.LogWarning("[Experimento] Falta asignar la configuracion del experimento: se usan los valores por defecto.");
+            Registrar = false;
+            MotivoSinRegistro = "Sin configuracion del experimento";
             return;
         }
         // La copia vive hasta la sesion siguiente (no se suelta en OnDestroy: al cerrar, otros componentes aun la leen)
         if (activa != null) Destroy(activa);
         activa = Instantiate(configuracion);
         activa.name = configuracion.name;
-        if (RepeticionSiguiente.HasValue) { repeticion = RepeticionSiguiente.Value; RepeticionSiguiente = null; }
-        activa.sesion.repeticion = repeticion;
         AplicarParticipante();
+        var ses = activa.sesion;
+        if (RepeticionSiguiente.HasValue) { repeticion = RepeticionSiguiente.Value; RepeticionSiguiente = null; }
+        else repeticion = Participante != null ? RepeticionRetomada(ses.participante, ses.condicion, ses.carpetaRegistros) : 1;
+        ses.repeticion = repeticion;
+        if (Participante != null) ses.semilla = ParticipantFile.DeriveSeed(Participante.participante, repeticion);
+
+        SesionCompleta = Participante != null && repeticion > ses.repeticiones;
+        Registrar = !SesionCompleta && (Participante != null || ses.registrarPruebas);
+        MotivoSinRegistro = SesionCompleta ? $"{ses.participante} ya hizo sus {ses.repeticiones} repeticiones"
+                          : Participante == null ? "Modo pruebas (sin archivo del participante)" : "";
+        if (Participante != null)
+            Debug.Log(SesionCompleta
+                ? $"[Experimento] {ses.participante} ya hizo sus {ses.repeticiones} repeticiones: no hay nada que correr."
+                : $"[Experimento] Participante {ses.participante}, repeticion {repeticion} de {ses.repeticiones} (retomada de los registros), semilla {ses.semilla}.");
         ExperimentLogger.RegisterMeta("config", configuracion.name);
         foreach (var (key, value) in Volcar(activa)) ExperimentLogger.RegisterMeta(key, value);
     }
@@ -146,7 +181,6 @@ public class Experimento : MonoBehaviour
         var c = activa;
         c.sesion.participante = p.participante;
         if (p.repeticiones.HasValue) c.sesion.repeticiones = p.repeticiones.Value;
-        c.sesion.semilla = ParticipantFile.DeriveSeed(p.participante, repeticion);
         if (p.estacionadosPct.HasValue)
         {
             c.estacionados.modo = ParkedCarsController.Mode.Fraction;
@@ -154,9 +188,6 @@ public class Experimento : MonoBehaviour
         }
         if (p.ciclistasPor100m.HasValue) c.ciclistasNpc.porCada100m = p.ciclistasPor100m.Value;
         if (p.peatonesPor100m.HasValue) c.peatones.porCada100m = p.peatonesPor100m.Value;
-        if (repeticion > c.sesion.repeticiones)
-            Debug.LogWarning($"[Experimento] Repeticion {repeticion} de {c.sesion.repeticiones}: ya se hicieron todas las del archivo.");
-        Debug.Log($"[Experimento] Participante {p.participante}, repeticion {repeticion} de {c.sesion.repeticiones}, semilla {c.sesion.semilla}.");
     }
 
     /// <summary>Todos los campos de la configuracion como (cfg.seccion.campo, valor).</summary>

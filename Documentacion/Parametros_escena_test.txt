@@ -143,7 +143,6 @@
 ## Experimento — experiment
   configuracion = Assets/AssetsLab/Config/Config_Base.asset
   archivoParticipante = ""
-  repeticion = 1
 
 ## IntersectionController — Signals/Interseccion_NO
   lightsNorth = [2 elementos]
@@ -710,11 +709,11 @@
   stopMinS = 1
 
 ## ConfiguracionExperimento — Assets/AssetsLab/Config/Config_Base.asset
-  sesion.participante = "P000"
   sesion.condicion = "sandbox"
   sesion.semilla = 12345
   sesion.carpetaRegistros = ""
   sesion.guardarRegistroContinuo = true
+  sesion.registrarPruebas = false
   sesion.repeticiones = 1
   sesion.teclaSiguienteRepeticion = Space
   sesion.teclaTerminarRepeticion = T

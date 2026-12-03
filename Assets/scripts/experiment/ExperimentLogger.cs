@@ -108,9 +108,17 @@ public class ExperimentLogger : MonoBehaviour
         sessionColumns.AddRange(extraColumns);
         extraColumns.Clear();
 
-        string folder = string.IsNullOrWhiteSpace(outputFolder)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimBici", "Logs")
-            : outputFolder;
+        // Modo pruebas (sin archivo del participante) o participante que ya termino: no se escribe ningun archivo
+        if (!Experimento.Registrar)
+        {
+            extraMeta.Clear();
+            closed = true;
+            enabled = false;
+            Debug.Log("[ExperimentLogger] " + Experimento.MotivoSinRegistro + ": no se registra nada.");
+            return;
+        }
+
+        string folder = Folder(outputFolder);
         Directory.CreateDirectory(folder);
 
         string stamp = SessionClock.StartUtc.ToLocalTime().ToString("yyyyMMdd_HHmmss", Inv);
@@ -279,7 +287,13 @@ public class ExperimentLogger : MonoBehaviour
         return "\"" + s.Replace("\"", "\"\"") + "\"";
     }
 
-    private static string Sanitize(string s)
+    /// <summary>Carpeta de los registros: la del menu, o Documentos/SimBici/Logs si esta vacia.</summary>
+    public static string Folder(string configured) => string.IsNullOrWhiteSpace(configured)
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimBici", "Logs")
+        : configured;
+
+    /// <summary>Texto apto para nombre de archivo (como queda en el nombre de los registros).</summary>
+    public static string Sanitize(string s)
     {
         foreach (char c in Path.GetInvalidFileNameChars()) s = s.Replace(c, '_');
         return s.Trim();
