@@ -192322,6 +192322,37 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.12, y: 3, z: 0.12}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &845564617
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 845564618}
+  m_Layer: 0
+  m_Name: Meta_C3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &845564618
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 845564617}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.0014540575, z: -0, w: 0.999999}
+  m_LocalPosition: {x: 4.061363, y: 0, z: 115.263885}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1500018175}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &846157487
 GameObject:
   m_ObjectHideFlags: 0
@@ -298679,6 +298710,7 @@ GameObject:
   - component: {fileID: 1333075308}
   - component: {fileID: 1333075310}
   - component: {fileID: 1333075311}
+  - component: {fileID: 1333075312}
   m_Layer: 0
   m_Name: experiment
   m_TagString: Untagged
@@ -298751,6 +298783,23 @@ MonoBehaviour:
   configuracion: {fileID: 11400000, guid: b1acafe5536ec1649a8a20d5b8bcedd9, type: 2}
   archivoParticipante: 
   repeticion: 1
+--- !u!114 &1333075312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1333075307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50fb70eb924b19f498fac377765f7afb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SimBici::TrialManager
+  finishLine: {fileID: 845564618}
+  finishHalfWidthM: 12
+  routeShare: 0.8
+  firstRouteM: 20
+  stopMinS: 1
 --- !u!1 &1333098523
 GameObject:
   m_ObjectHideFlags: 0
@@ -335226,6 +335275,7 @@ Transform:
   - {fileID: 1833780863}
   - {fileID: 170019538}
   - {fileID: 2098161}
+  - {fileID: 845564618}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1500329005

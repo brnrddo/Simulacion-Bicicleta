@@ -42,6 +42,9 @@ public class Experimento : MonoBehaviour
     public string ArchivoParticipante { get => archivoParticipante; set => archivoParticipante = value ?? ""; }
     public int Repeticion { get => repeticion; set => repeticion = Mathf.Max(1, value); }
 
+    /// <summary>Repeticion con que debe empezar la escena que se carga (la pone TrialManager antes de recargarla).</summary>
+    public static int? RepeticionSiguiente { get; set; }
+
     /// <summary>Archivo del participante leido en esta sesion (null si no hay o no se pudo leer).</summary>
     public static ParticipantSettings Participante { get; private set; }
 
@@ -84,6 +87,7 @@ public class Experimento : MonoBehaviour
     {
         activa = null;
         Participante = null;
+        RepeticionSiguiente = null;
         avisoSinConfig = false;
         buscadoEnSesion = false;
     }
@@ -99,6 +103,7 @@ public class Experimento : MonoBehaviour
         if (activa != null) Destroy(activa);
         activa = Instantiate(configuracion);
         activa.name = configuracion.name;
+        if (RepeticionSiguiente.HasValue) { repeticion = RepeticionSiguiente.Value; RepeticionSiguiente = null; }
         activa.sesion.repeticion = repeticion;
         AplicarParticipante();
         ExperimentLogger.RegisterMeta("config", configuracion.name);

@@ -1383,6 +1383,8 @@ con *D*p = 0.5, 1.0 o 2.0 m (zonas proxémicas) y *r*p = 0.25 m. Mientras está 
 | `cyclist_stopline_cross` | Ídem |
 | `cyclist_intersection_exit` | intersection, approach, movement, exit_path, phase_at_cross, time_in_intersection_s, speed_mps |
 | `cyclists_start`, `cyclist_npc_pass`, `cyclist_npc_follow` | Ciclistas NPC ([12.4](#124-ciclistas-npc-en-la-ciclovía-e6)) |
+| `trial_start` | participant, repetition, repetitions, seed |
+| `trial_end` | reason (meta/manual), completed, repetition, repetitions, route (vereda/berma/ciclovia/mixto/ninguno), first_route, travel_time_s, total_time_s, distance_m, dist_vereda_m, dist_berma_m, dist_ciclovia_m, mean_speed_mps, stops, crashes |
 | `route_resync`, `off_route_start` / `_end`, `route_finished` | Seguimiento del ciclista |
 | `overtake_start`, `overtake_abort`, `overtake_pass` | Ver [13.6](#136-medición-overtakemonitor) |
 | `pedestrians_start`, `pedestrian_event_start`, `pedestrian_event_pass` | Ver [14.6](#146-eventos-de-peatones-manipulación-experimental) |
@@ -1642,6 +1644,7 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/Editor/SidewalkRouteEditor.cs` | `SimBici > Build Sidewalk Route`: suelo de las veredas, rebajes y camino por la vereda (E5) |
 | `scripts/cyclists/CyclistManager.cs`, `NpcCyclist.cs`, `NpcCyclistRider.cs`, `NpcCyclistModel.cs` | Ciclistas NPC en la ciclovía exterior: circuito, IDM, obstáculos, registro, pose del avatar (E6) |
 | `scripts/Editor/NpcCyclistBuilder.cs` | `SimBici > Build NPC Cyclists`: prefabs de los ciclistas NPC y objeto `CiclistasNPC` (E6) |
+| `scripts/experiment/TrialManager.cs`, `scripts/Editor/TrialFinishEditor.cs` | Repeticiones: inicio, meta en C3, fin manual, camino tomado, repetición siguiente (E7) |
 | `scripts/experiment/ParticipantFile.cs` | Lectura del CSV del participante y semilla por repetición (F3b) |
 | `scripts/experiment/ConfiguracionExperimento.cs`, `Experimento.cs` | Menú central del experimento (asset `AssetsLab/Config/Config_Base.asset`) y su elección en la escena |
 | `scripts/Editor/ParameterDumpEditor.cs` | `SimBici > Dump Scene Parameters`: vuelca los valores de todos los componentes de SimBici a `Documentacion/Parametros_escena_<escena>.txt` |
@@ -1924,6 +1927,12 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **Un archivo por participante** (fila de nombres + fila de valores; `,` o `;`): `participante`, `repeticiones`, medias de la matriz (`C2_C3`, `C2_C1`, `C4_C1`, `C4_C3`, veh/h), `de_matriz_pct`, `estacionados` (0–100), `ciclistas_por_100m` y `peatones_por_100m`. Ejemplo: `AssetsLab/Config/Participante_ejemplo.csv`.
 - Se asigna en `Experimento` junto con la repetición en curso. Sus valores reemplazan los del menú en la sesión; la semilla sale del participante y de la repetición (la misma combinación repite el mismo sorteo).
 - Los registros se llaman `<participante>_<condición>_rep<NN>_<fecha>_*` y `_meta.txt` guarda el archivo, sus columnas y la configuración resultante.
+
+### 2026-12-03: repeticiones (E7)
+
+- **`TrialManager`**: cada repetición empieza al cargar la escena y termina al cruzar la meta de C3 (`Meta_C3`) o con la tecla del experimentador (T). Entonces la bici se congela, la pantalla funde a negro y se publica `trial_end` con el camino tomado (vereda, berma, ciclovía o mixto), tiempos, distancias, detenciones y choques.
+- **Repetición siguiente:** la lanza el experimentador (Espacio): la escena se recarga con la repetición siguiente, su semilla y un juego de archivos nuevo. Después de la última, "Sesión terminada".
+- **Registro:** el logger deja de arrastrar columnas y líneas de `_meta.txt` de una repetición a la siguiente.
 
 ## 21. Referencias
 

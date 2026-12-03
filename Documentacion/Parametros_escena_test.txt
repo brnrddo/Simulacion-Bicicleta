@@ -1,8 +1,8 @@
 # Parametros de SimBici en Assets/EscenasLab/test.unity
 # Generado por SimBici > Dump Scene Parameters. No editar a mano.
-# 266 componentes de 35 tipos.
+# 267 componentes de 36 tipos.
 #
-# Tipos (instancias): BicycleAnimator (1), BicycleController (1), BikeConflictZone (12), BikeSensorProcessor (1), CollisionDetector (1), CrashResetHandler (1), Crosswalk (8), CyclistManager (1), CyclistNetwork (1), CyclistPath (66), ExperimentLogger (1), Experimento (1), IntersectionController (2), IntersectionLaneBuilder (4), KeyboardBikeInput (1), OdDemand (1), OdNode (4), OvertakeMonitor (1), ParkedCarGroup (12), ParkedCarsController (1), ParkedVehicle (27), PedestrianEvent (2), PedestrianManager (1), PedestrianSignalLight (16), ResearchTrafficLight (16), RiderRoute (1), RouteChoice (1), ScreenFader (1), SerialBikeInput (1), SidewalkRoute (1), StopLine (15), TrafficAudio (1), TrafficLane (59), TrafficManager (1), TrafficSpawner (2)
+# Tipos (instancias): BicycleAnimator (1), BicycleController (1), BikeConflictZone (12), BikeSensorProcessor (1), CollisionDetector (1), CrashResetHandler (1), Crosswalk (8), CyclistManager (1), CyclistNetwork (1), CyclistPath (66), ExperimentLogger (1), Experimento (1), IntersectionController (2), IntersectionLaneBuilder (4), KeyboardBikeInput (1), OdDemand (1), OdNode (4), OvertakeMonitor (1), ParkedCarGroup (12), ParkedCarsController (1), ParkedVehicle (27), PedestrianEvent (2), PedestrianManager (1), PedestrianSignalLight (16), ResearchTrafficLight (16), RiderRoute (1), RouteChoice (1), ScreenFader (1), SerialBikeInput (1), SidewalkRoute (1), StopLine (15), TrafficAudio (1), TrafficLane (59), TrafficManager (1), TrafficSpawner (2), TrialManager (1)
 
 ## BicycleAnimator — playerBike
   bikeController = playerBike (BicycleController)
@@ -702,6 +702,13 @@
   driverProfile = null
   seedOffset = 2
 
+## TrialManager — experiment
+  finishLine = Meta_C3 (Transform)
+  finishHalfWidthM = 12
+  routeShare = 0.8
+  firstRouteM = 20
+  stopMinS = 1
+
 ## ConfiguracionExperimento — Assets/AssetsLab/Config/Config_Base.asset
   sesion.participante = "P000"
   sesion.condicion = "sandbox"
@@ -709,6 +716,8 @@
   sesion.carpetaRegistros = ""
   sesion.guardarRegistroContinuo = true
   sesion.repeticiones = 1
+  sesion.teclaSiguienteRepeticion = Space
+  sesion.teclaTerminarRepeticion = T
   bicicleta.puertoUsb = "COM3"
   bicicleta.permitirTeclado = true
   bicicleta.velocidadMaxTecladoKmh = 21.6

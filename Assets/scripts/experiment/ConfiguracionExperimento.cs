@@ -34,6 +34,10 @@ public class ConfiguracionExperimento : ScriptableObject
         public bool guardarRegistroContinuo = true;
         [Tooltip("Cuantas repeticiones hace el participante (sin archivo del participante). El archivo lo reemplaza.")]
         [Min(1)] public int repeticiones = 1;
+        [Tooltip("Tecla con que el experimentador empieza la repeticion siguiente (despues del fin de una).")]
+        public Key teclaSiguienteRepeticion = Key.Space;
+        [Tooltip("Tecla con que el experimentador termina la repeticion en curso (p. ej. si el participante se pierde).")]
+        public Key teclaTerminarRepeticion = Key.T;
         /// <summary>Repeticion en curso (1 a repeticiones). La pone Experimento al empezar; no se guarda en el asset.</summary>
         [NonSerialized] public int repeticion = 1;
     }

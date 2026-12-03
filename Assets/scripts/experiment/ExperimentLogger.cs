@@ -59,6 +59,10 @@ public class ExperimentLogger : MonoBehaviour
 
     // Ruta de _meta.txt una vez escrito: lo que se registre despues se agrega al final
     private static string metaPath;
+    private string ownMetaPath;
+    // Columnas extra de ESTA sesion (copia de la lista estatica al empezar)
+    private readonly List<(string header, Action<StringBuilder> append)> sessionColumns =
+        new List<(string header, Action<StringBuilder> append)>();
 
     /// <summary>
     /// Agrega una linea "clave=valor" a _meta.txt. En Awake queda junto al resto; si _meta.txt ya se escribio
@@ -68,12 +72,9 @@ public class ExperimentLogger : MonoBehaviour
     {
         if (string.IsNullOrEmpty(key)) return;
         string line = $"{key}={value}";
-        extraMeta.Add(line);
-        if (metaPath != null)
-        {
-            try { File.AppendAllText(metaPath, line + Environment.NewLine); }
-            catch (IOException e) { Debug.LogWarning("[ExperimentLogger] No se pudo agregar a _meta.txt: " + e.Message); }
-        }
+        if (metaPath == null) { extraMeta.Add(line); return; }   // antes de escribir _meta.txt
+        try { File.AppendAllText(metaPath, line + Environment.NewLine); }                // despues: al final del archivo
+        catch (IOException e) { Debug.LogWarning("[ExperimentLogger] No se pudo agregar a _meta.txt: " + e.Message); }
     }
 
     // Con "Enter Play Mode" sin recarga de dominio, los estaticos sobreviven entre sesiones
@@ -104,6 +105,8 @@ public class ExperimentLogger : MonoBehaviour
         }
 
         SessionClock.Start();
+        sessionColumns.AddRange(extraColumns);
+        extraColumns.Clear();
 
         string folder = string.IsNullOrWhiteSpace(outputFolder)
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimBici", "Logs")
@@ -127,7 +130,7 @@ public class ExperimentLogger : MonoBehaviour
             string header = "t_session,t_unity,tick,pos_x,pos_y,pos_z,yaw_deg,speed_mps," +
                             "steer_phys_deg,steer_eff_deg,yaw_rate_dps," +
                             "route_dist_m,lateral_offset_m,off_route,input_source,route_path";
-            foreach (var extra in extraColumns) header += "," + extra.header;
+            foreach (var extra in sessionColumns) header += "," + extra.header;
             continuousWriter.WriteLine(header);
         }
 
@@ -173,7 +176,7 @@ public class ExperimentLogger : MonoBehaviour
             sb.Append(',');
             if (hasRoute) sb.Append(route.CurrentPath.name);
 
-            foreach (var extra in extraColumns)
+            foreach (var extra in sessionColumns)
             {
                 sb.Append(',');
                 extra.append(sb);
@@ -234,8 +237,12 @@ public class ExperimentLogger : MonoBehaviour
             $"cyclist_network_length_m={(route != null ? route.LengthM.ToString("F2", Inv) : "")}",
         };
         lines.AddRange(extraMeta);
+        // Lo registrado hasta aqui es de esta sesion: con varias repeticiones (la escena se recarga) la siguiente
+        // empieza con las listas vacias. Lo que se registre despues se agrega al final de _meta.txt.
+        extraMeta.Clear();
         File.WriteAllLines(SessionBasePath + "_meta.txt", lines);
         metaPath = SessionBasePath + "_meta.txt";
+        ownMetaPath = metaPath;
     }
 
     // ------------------------------------------------------------
@@ -248,7 +255,7 @@ public class ExperimentLogger : MonoBehaviour
         EventBus.Publish("session_end", "logger", $"ticks={tick}");
         EventBus.OnEvent -= HandleEvent;
         closed = true;
-        metaPath = null;
+        if (metaPath == ownMetaPath) metaPath = null;
 
         continuousWriter?.Flush(); continuousWriter?.Dispose(); continuousWriter = null;
         eventsWriter?.Flush(); eventsWriter?.Dispose(); eventsWriter = null;
