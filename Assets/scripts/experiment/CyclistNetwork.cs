@@ -16,6 +16,9 @@ using UnityEngine;
 
 public class CyclistNetwork : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    public float startDistanceM => Experimento.Config.choques.puntoPartidaM;
+
     public const string GeneratedRootName = "Generated";
 
     [Header("Generacion")]
@@ -39,9 +42,6 @@ public class CyclistNetwork : MonoBehaviour
     [Header("Inicio y reaparicion")]
     [Tooltip("Carril de trafico cuyo tramo de bici es el inicio (se re-resuelve al regenerar).")]
     public string startLaneName = "Lane_North_01";
-    [Tooltip("Punto de partida y de reaparicion tras un choque: metros desde el inicio del tramo de inicio (m). " +
-             "Unico valor desde F2 del plan de parametros (antes se sumaba CrashResetHandler.respawnDistanceM).")]
-    [Min(0f)] public float startDistanceM = 46f;
     public CyclistPath startPath;
 
     private readonly List<CyclistPath> paths = new List<CyclistPath>();

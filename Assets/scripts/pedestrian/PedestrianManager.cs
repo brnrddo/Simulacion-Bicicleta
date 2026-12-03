@@ -31,9 +31,11 @@ using UnityEngine.AI;
 [DefaultExecutionOrder(15)]  // antes de TrafficManager (20): los autos ven a los peatones ya movidos
 public class PedestrianManager : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float pedestriansPer100m { get => Experimento.Config.peatones.porCada100m; set => Experimento.Config.peatones.porCada100m = value; }
+    private float crossingProbability => Experimento.Config.peatones.probabilidadCruzarPct / 100f;
+
     [Header("Densidad (configurable por condicion)")]
-    [Tooltip("Peatones por cada 100 m de vereda.")]
-    [SerializeField, Min(0f)] private float pedestriansPer100m = 2f;
     [Tooltip("Largo total de vereda (m). Lo calcula SimBici > Build Pedestrian Setup.")]
     [SerializeField] private float sidewalkLengthM = 0f;
     [Tooltip("Zonas de vereda donde aparecer y elegir destinos (las calcula el setup).")]
@@ -52,9 +54,6 @@ public class PedestrianManager : MonoBehaviour
     [Tooltip("Distancia minima y maxima a la que se elige cada destino nuevo (m).")]
     [SerializeField] private Vector2 destinationDistanceM = new Vector2(30f, 200f);
     [SerializeField, Range(0f, 1f)] private float idleProbability = 0.3f;
-    [Tooltip("Probabilidad de aceptar un destino que obliga a cruzar la calzada (1 = cualquier destino). Con valores " +
-             "bajos los peatones pasean mas por su lado de la calle y no se acumulan en los pocos pasos peatonales. [VERIFICAR]")]
-    [SerializeField, Range(0f, 1f)] private float crossingProbability = 0.35f;
     [SerializeField] private Vector2 idleDurationS = new Vector2(2f, 8f);
 
     [Header("Cruces")]

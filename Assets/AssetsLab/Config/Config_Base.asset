@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2133dfa41e3d8af45ac0e1b4019c94e6, type: 3}
+  m_Name: Config_Base
+  m_EditorClassIdentifier: SimBici::ConfiguracionExperimento
+  sesion:
+    participante: P000
+    condicion: sandbox
+    semilla: 12345
+    carpetaRegistros: 
+    guardarRegistroContinuo: 1
+  bicicleta:
+    puertoUsb: COM3
+    permitirTeclado: 1
+    velocidadMaxTecladoKmh: 21.599998
+    modoDireccion: 1
+    anguloMaxManillarDeg: 45
+    giroMaxVistaDegS: 90
+    inclinacionMaxDeg: 40
+    inclinacionVisual: 1
+    inclinacionVisualPct: 11.900001
+    circunferenciaRuedaM: 2.1
+    imanes: 3
+    medioAnchoManubrioM: 0.3
+  trafico:
+    matrizOD: {fileID: 4900000, guid: 411d2fb5004655648ae650043e1ac978, type: 3}
+    archivoMatriz: 
+    precalentamientoS: 180
+    maxBuses: 2
+    mezcla:
+    - prefab: {fileID: 3455431326411817432, guid: 923c678e73f1a2c4eb13fec26c42ab01, type: 3}
+      weight: 30
+    - prefab: {fileID: 4635559528312520245, guid: 8c7d1584b284efa418f0dbaa9101121c, type: 3}
+      weight: 26
+    - prefab: {fileID: 87826253293644106, guid: 3a7cee36dcbef264b84803cf6e0b72bb, type: 3}
+      weight: 20
+    - prefab: {fileID: 4086274336454536578, guid: 0ed72ad7fd88012448c81b9a33977b3d, type: 3}
+      weight: 5
+    - prefab: {fileID: 5603680783277500183, guid: c521cedcf715a5040844335aa594395d, type: 3}
+      weight: 8
+    - prefab: {fileID: 7746706815351208167, guid: 2d8091de78f61594da253635ba095f6c, type: 3}
+      weight: 6
+    perfilConductores: {fileID: 11400000, guid: 1005db7df7a16e84dad2245719e6ef88, type: 2}
+    adelantamiento: 0
+    distanciaAdelantamientoMedianaM: 1.73
+    distanciaAdelantamientoIqrM: {x: 1.37, y: 2.24}
+    margenTraficoFrenteS: 5
+    cedenAlCiclistaS: 4
+    demoraArranque: 0
+    demoraArranqueMediaS: 1
+  estacionados:
+    modo: 0
+    grupos: 
+    fraccion: 0.5
+    soloRutaBerma: 1
+  semaforos:
+    verdeNorteSurS: 25
+    verdeEsteOesteS: 25
+    amarilloS: 3
+    todoRojoS: 2
+    peatonalIntermitenteS: 5
+  peatones:
+    porCada100m: 8
+    probabilidadCruzarPct: 35
+  ciclistasNpc:
+    porCada100m: 2
+  sonido:
+    ambientePct: 35
+    autosPct: 100
+    busesPct: 100
+    vehiculosQueSuenan: 10
+    distanciaMaxOirM: 60
+    doppler: 1
+  choques:
+    reinicioManual: 1
+    teclaReinicio: 32
+    fundidoSalidaS: 0.4
+    enNegroS: 1.5
+    fundidoEntradaS: 0.6
+    puntoPartidaM: 166
+  metricas:
+    zonaEsperaM: 30
+    velocidadDetenidoMps: 0.3
+    fueraDeRutaM: 6
+    radioAdelantamientoM: 25
+    limiteLateralAdelantamientoM: 5

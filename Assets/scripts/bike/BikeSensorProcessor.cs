@@ -16,17 +16,16 @@ using UnityEngine;
 [DefaultExecutionOrder(-100)]  // debe correr ANTES que BicycleController
 public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float wheelCircumferenceM => Experimento.Config.bicicleta.circunferenciaRuedaM;
+    private int magnetCount => Mathf.Max(1, Experimento.Config.bicicleta.imanes);
+
     [Header("Referencia")]
     [SerializeField] private SerialBikeInput serialInput;
 
     // ------------------------------------------------------------
     [Header("Calibracion - Rueda / Hall")]
-    [Tooltip("Circunferencia de la rueda en metros. Medir rodando una vuelta completa " +
-             "con el peso del participante encima -- el radio bajo carga es menor que 2*pi*r nominal.")]
-    [SerializeField] private float wheelCircumferenceM = 2.1f;
 
-    [Tooltip("Cantidad de imanes N-S-N-S montados en la rueda.")]
-    [SerializeField, Min(1)] private int magnetCount = 4;
 
     [Tooltip("Factor de correccion por iman. Los imanes pegados a mano rara vez quedan " +
              "equiespaciados; un error del 10% produce un rizo de velocidad de 4 ciclos " +

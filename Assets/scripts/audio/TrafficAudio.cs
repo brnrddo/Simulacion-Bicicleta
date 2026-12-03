@@ -22,24 +22,25 @@ using UnityEngine;
 [DefaultExecutionOrder(200)]   // despues del trafico (las posiciones del frame ya estan)
 public class TrafficAudio : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float ambientVolume { get => Experimento.Config.sonido.ambientePct / 100f; set => Experimento.Config.sonido.ambientePct = value * 100f; }
+    private float carVolume { get => Experimento.Config.sonido.autosPct / 100f; set => Experimento.Config.sonido.autosPct = value * 100f; }
+    private float busVolume { get => Experimento.Config.sonido.busesPct / 100f; set => Experimento.Config.sonido.busesPct = value * 100f; }
+    private int voiceCount => Mathf.Max(1, Experimento.Config.sonido.vehiculosQueSuenan);
+    private float maxDistanceM => Experimento.Config.sonido.distanciaMaxOirM;
+    private float dopplerLevel => Experimento.Config.sonido.doppler;
+
     [Header("Grabaciones")]
     [SerializeField] private AudioClip ambientClip;
     [SerializeField] private AudioClip engineClip;
 
     [Header("Volumen por categoria (0-1)")]
-    [SerializeField, Range(0f, 1f)] private float ambientVolume = 0.35f;
-    [SerializeField, Range(0f, 1f)] private float carVolume = 1f;
-    [SerializeField, Range(0f, 1f)] private float busVolume = 1f;
 
     [Header("Voces 3D")]
-    [Tooltip("Vehiculos que suenan a la vez (los mas cercanos al oyente).")]
-    [SerializeField, Min(1)] private int voiceCount = 10;
     [Tooltip("Mas alla de esta distancia un vehiculo no recibe voz (m).")]
     [SerializeField] private float assignDistanceM = 45f;
     [SerializeField] private float minDistanceM = 2f;
-    [SerializeField] private float maxDistanceM = 60f;
     [SerializeField] private float fadeS = 0.35f;
-    [SerializeField, Range(0f, 2f)] private float dopplerLevel = 1f;
 
     [Header("Autos [VERIFICAR] en el visor")]
     [Tooltip("Tono del motor detenido (1 = tono original del clip).")]

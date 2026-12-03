@@ -13,6 +13,7 @@
 //     cada uno; de las listas solo el largo.
 //   - Listas de mas de 12 elementos: solo el largo.
 // Referencias: nombre del objeto o ruta del asset.
+// Al final, el menu central (ConfiguracionExperimento) que usa la escena.
 // ============================================================
 
 using System.Collections.Generic;
@@ -89,6 +90,15 @@ public static class ParameterDumpEditor
                 }
             }
 
+            // Menu central (ConfiguracionExperimento) que usa la escena: desde F3 muchos valores viven ahi
+            var exp = comps.OfType<Experimento>().FirstOrDefault();
+            if (exp != null && exp.Asset != null)
+            {
+                sb.AppendLine($"## ConfiguracionExperimento — {AssetDatabase.GetAssetPath(exp.Asset)}");
+                foreach (var (path, value) in Fields(exp.Asset, summary: false)) sb.AppendLine($"  {path} = {value}");
+                sb.AppendLine();
+            }
+
             string name = string.IsNullOrEmpty(scene.name) ? "sin_nombre" : scene.name;
             string dir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Documentacion");
             Directory.CreateDirectory(dir);
@@ -100,7 +110,7 @@ public static class ParameterDumpEditor
     }
 
     /// <summary>Campos visibles de un componente como (ruta, valor). En resumen, sin los elementos de las listas.</summary>
-    private static IEnumerable<(string path, string value)> Fields(MonoBehaviour c, bool summary)
+    private static IEnumerable<(string path, string value)> Fields(Object c, bool summary)
     {
         var so = new SerializedObject(c);
         var it = so.GetIterator();

@@ -23,14 +23,13 @@ using UnityEngine;
 [DefaultExecutionOrder(15)]  // antes de TrafficManager (20) y de ExperimentLogger (100)
 public class OdDemand : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private string matrixPath => Experimento.Config.trafico.archivoMatriz;
+    private TextAsset defaultMatrix => Experimento.Config.trafico.matrizOD;
+
     public const int RngOffset = 7000;
 
     [Header("Matriz origen-destino")]
-    [Tooltip("Archivo JSON de la matriz. Ruta absoluta o relativa a Documentos/SimBici/Config. " +
-             "Vacio = la matriz por defecto del proyecto (abajo).")]
-    [SerializeField] private string matrixPath = "";
-    [Tooltip("Matriz por defecto, dentro del proyecto.")]
-    [SerializeField] private TextAsset defaultMatrix;
 
     [Header("Registro")]
     [SerializeField, Min(5f)] private float flowLogIntervalS = 60f;

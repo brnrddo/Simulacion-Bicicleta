@@ -19,11 +19,13 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(100)]  // despues de BicycleController (0) y RiderRoute (50)
 public class ExperimentLogger : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private string participantId => Experimento.Config.sesion.participante;
+    private string conditionId => Experimento.Config.sesion.condicion;
+    private string outputFolder => Experimento.Config.sesion.carpetaRegistros;
+    private bool logContinuous => Experimento.Config.sesion.guardarRegistroContinuo;
+
     [Header("Identificacion de la sesion")]
-    [Tooltip("Id del participante: va en el nombre de los archivos y en _meta.txt.")]
-    [SerializeField] private string participantId = "P000";
-    [Tooltip("Condicion o bloque: va en el nombre de los archivos y en _meta.txt.")]
-    [SerializeField] private string conditionId = "sandbox";
 
     [Header("Referencias")]
     [SerializeField] private BicycleController bike;
@@ -31,9 +33,6 @@ public class ExperimentLogger : MonoBehaviour
     [SerializeField] private RiderRoute route;
 
     [Header("Salida")]
-    [Tooltip("Vacio = Documentos/SimBici/Logs")]
-    [SerializeField] private string outputFolder = "";
-    [SerializeField] private bool logContinuous = true;
     [SerializeField] private float flushIntervalSec = 1f;
 
     public string SessionBasePath { get; private set; }

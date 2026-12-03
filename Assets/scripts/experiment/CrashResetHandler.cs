@@ -20,6 +20,13 @@ using UnityEngine.InputSystem;
 
 public class CrashResetHandler : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float fadeOutSec => Experimento.Config.choques.fundidoSalidaS;
+    private float holdBlackSec => Experimento.Config.choques.enNegroS;
+    private float fadeInSec => Experimento.Config.choques.fundidoEntradaS;
+    private bool allowManualReset => Experimento.Config.choques.reinicioManual;
+    private Key manualResetKey => Experimento.Config.choques.teclaReinicio;
+
     [Header("Referencias")]
     [SerializeField] private CollisionDetector collisionDetector;
     [SerializeField] private BicycleController bike;
@@ -27,11 +34,6 @@ public class CrashResetHandler : MonoBehaviour
     [SerializeField] private ScreenFader fader;
 
     [Header("Tiempos (s)")]
-    [Tooltip("Duracion del fundido a negro despues de un choque (s).")]
-    [SerializeField] private float fadeOutSec = 0.4f;
-    [Tooltip("Tiempo en negro despues de reposicionar.")]
-    [SerializeField] private float holdBlackSec = 1.5f;
-    [SerializeField] private float fadeInSec = 0.6f;
 
     [Header("Liberacion de la bici")]
     [Tooltip("La bici se libera cuando la velocidad de entrada (rueda o teclado) " +
@@ -43,10 +45,6 @@ public class CrashResetHandler : MonoBehaviour
     [SerializeField] private float releaseTimeoutSec = 15f;
 
     [Header("Reinicio manual (experimentador)")]
-    [Tooltip("Permite reiniciar al ciclista con una tecla (pruebas).")]
-    [SerializeField] private bool allowManualReset = true;
-    [Tooltip("Tecla del reinicio manual.")]
-    [SerializeField] private Key manualResetKey = Key.R;
 
     public bool IsResetting { get; private set; }
     public int ResetCount { get; private set; }

@@ -1,8 +1,8 @@
 # Parametros de SimBici en Assets/EscenasLab/test.unity
 # Generado por SimBici > Dump Scene Parameters. No editar a mano.
-# 265 componentes de 34 tipos.
+# 266 componentes de 35 tipos.
 #
-# Tipos (instancias): BicycleAnimator (1), BicycleController (1), BikeConflictZone (12), BikeSensorProcessor (1), CollisionDetector (1), CrashResetHandler (1), Crosswalk (8), CyclistManager (1), CyclistNetwork (1), CyclistPath (66), ExperimentLogger (1), IntersectionController (2), IntersectionLaneBuilder (4), KeyboardBikeInput (1), OdDemand (1), OdNode (4), OvertakeMonitor (1), ParkedCarGroup (12), ParkedCarsController (1), ParkedVehicle (27), PedestrianEvent (2), PedestrianManager (1), PedestrianSignalLight (16), ResearchTrafficLight (16), RiderRoute (1), RouteChoice (1), ScreenFader (1), SerialBikeInput (1), SidewalkRoute (1), StopLine (15), TrafficAudio (1), TrafficLane (59), TrafficManager (1), TrafficSpawner (2)
+# Tipos (instancias): BicycleAnimator (1), BicycleController (1), BikeConflictZone (12), BikeSensorProcessor (1), CollisionDetector (1), CrashResetHandler (1), Crosswalk (8), CyclistManager (1), CyclistNetwork (1), CyclistPath (66), ExperimentLogger (1), Experimento (1), IntersectionController (2), IntersectionLaneBuilder (4), KeyboardBikeInput (1), OdDemand (1), OdNode (4), OvertakeMonitor (1), ParkedCarGroup (12), ParkedCarsController (1), ParkedVehicle (27), PedestrianEvent (2), PedestrianManager (1), PedestrianSignalLight (16), ResearchTrafficLight (16), RiderRoute (1), RouteChoice (1), ScreenFader (1), SerialBikeInput (1), SidewalkRoute (1), StopLine (15), TrafficAudio (1), TrafficLane (59), TrafficManager (1), TrafficSpawner (2)
 
 ## BicycleAnimator — playerBike
   bikeController = playerBike (BicycleController)
@@ -15,8 +15,6 @@
   wheelSpinAxis = X
   invertWheelSpin = false
   showAxisGizmos = true
-  applyLean = true
-  leanVisualGain = 0.119
   invertLean = false
   leanSmoothTime = 0.15
   alignToGroundSlope = true
@@ -25,16 +23,10 @@
 ## BicycleController — playerBike
   sensorProcessor = playerBike (BikeSensorProcessor)
   keyboardInput = playerBike (KeyboardBikeInput)
-  allowKeyboardFallback = true
   wheelbase = 1
   rearAxleToRiderM = 0.55
-  handlebarHalfWidthM = 0.3
-  steeringMode = CurvatureMapped
   steeringExpo = 0.3
   maxYawAccelDegPerSec2 = 300
-  maxSteeringAngleDeg = 45
-  maxLeanAngleDeg = 40
-  comfortMaxYawRateDegPerSec = 90
   lowSpeedThresholdMps = 0.5
   steeringSmoothTime = 0.05
   speedSmoothTime = 0
@@ -50,8 +42,6 @@
 
 ## BikeSensorProcessor — playerBike
   serialInput = bikeHardware (SerialBikeInput)
-  wheelCircumferenceM = 2.1
-  magnetCount = 3
   magnetSpacingScale = [4 elementos]
   magnetSpacingScale[0] = 1
   magnetSpacingScale[1] = 1
@@ -92,14 +82,9 @@
   bike = playerBike (BicycleController)
   route = RiderRoute (RiderRoute)
   fader = Main Camera (ScreenFader)
-  fadeOutSec = 0.4
-  holdBlackSec = 1.5
-  fadeInSec = 0.6
   releaseSpeedThresholdMps = 0.3
   releaseStableSec = 0.3
   releaseTimeoutSec = 15
-  allowManualReset = true
-  manualResetKey = R
 
 ## Crosswalk — 8 instancias (resumen por campo)
   kind = Signalized
@@ -110,7 +95,6 @@
   widthM = 3
 
 ## CyclistManager — CiclistasNPC
-  npcPer100m = 2
   loopStartPath = "Bike_Lane_Main_01"
   sampleSpacingM = 0.5
   speedMeanMps = 4.5
@@ -142,7 +126,6 @@
   markingLateralRangeM = (0.8, 6)
   sampleSpacingM = 2
   startLaneName = "Lane_North_01"
-  startDistanceM = 166
   startPath = Bike_Lane_North_01 (CyclistPath)
 
 ## CyclistPath — 66 instancias (resumen por campo)
@@ -153,13 +136,12 @@
   branches = [0 elementos] (x65) | [1 elementos] (x1)
 
 ## ExperimentLogger — experiment
-  participantId = "P000"
-  conditionId = "sandbox"
   bike = playerBike (BicycleController)
   route = RiderRoute (RiderRoute)
-  outputFolder = ""
-  logContinuous = true
   flushIntervalSec = 1
+
+## Experimento — experiment
+  configuracion = Assets/AssetsLab/Config/Config_Base.asset
 
 ## IntersectionController — Signals/Interseccion_NO
   lightsNorth = [2 elementos]
@@ -178,6 +160,7 @@
   activeApproaches[0] = North
   activeApproaches[1] = East
   activeApproaches[2] = West
+  useOwnTimings = false
   timing.greenNorthSouthS = 25
   timing.greenEastWestS = 25
   timing.yellowS = 3
@@ -203,6 +186,7 @@
   activeApproaches[0] = North
   activeApproaches[1] = East
   activeApproaches[2] = West
+  useOwnTimings = false
   timing.greenNorthSouthS = 25
   timing.greenEastWestS = 25
   timing.yellowS = 3
@@ -442,15 +426,12 @@
   arms[3].crosswalkSetbackM = 1.2
 
 ## KeyboardBikeInput — playerBike
-  maxSpeedMps = 6
   accelMps2 = 3
   brakeMps2 = 5
   steeringRateDegPerSec = 90
   steeringReturnDegPerSec = 120
 
 ## OdDemand — Traffic
-  matrixPath = ""
-  defaultMatrix = Assets/AssetsLab/Config/od_matriz_base.json
   flowLogIntervalS = 60
 
 ## OdNode — Nodos_OD/C1
@@ -477,8 +458,6 @@
   bike = null
   handlebar = null
   route = null
-  trackRadiusM = 25
-  lateralLimitM = 5
 
 ## ParkedCarGroup — 12 instancias (resumen por campo)
   groupId = "PG_01" (x1) | "PG_02" (x1) | "PG_03" (x1) | "PG_04" (x1) | "PG_05" (x1) | "PG_06" (x1) | "PG_07" (x1) | "PG_08" (x1) | ... (12 valores distintos)
@@ -488,10 +467,6 @@
   onBermaRoute = false (x6) | true (x6)
 
 ## ParkedCarsController — Autos_Estacionados
-  mode = All
-  groupIds = ""
-  fraction = 0.5
-  onlyBermaRoute = true
 
 ## ParkedVehicle — 27 instancias (resumen por campo)
   lengthM = 4.22 (x10) | 3.31 (x8) | 4.21 (x7) | 3.93 (x2)
@@ -531,7 +506,6 @@
   seedOffset = 3100
 
 ## PedestrianManager — Pedestrians/PedestrianManager
-  pedestriansPer100m = 8
   sidewalkLengthM = 2074.68
   sidewalkAreas = [42 elementos]
   prefabs = [16 elementos]
@@ -540,7 +514,6 @@
   speedRangeMps = (0.9, 1.8)
   destinationDistanceM = (30, 200)
   idleProbability = 0.3
-  crossingProbability = 0.35
   idleDurationS = (2, 8)
   zebraPedestrianGapS = 4
   yieldToBikeAheadM = 2.5
@@ -589,7 +562,6 @@
   bike = playerBike (BicycleController)
   acquireMaxLateralM = 6
   siblingSwitchMarginM = 0.5
-  offRouteThresholdM = 6
   resyncAfterTicks = 45
   debugPath = "Bike_Lane_Main_05"
   debugPathS = 29.34678
@@ -617,7 +589,6 @@
   hardBlackoutAtFullAlpha = true
 
 ## SerialBikeInput — bikeHardware
-  portName = "COM3"
   baudRate = 115200
   readTimeoutMs = 100
   assertDtrOnOpen = false
@@ -663,21 +634,13 @@
   approach = East (x6) | North (x4) | West (x4) | South (x1)
   isCyclistApproach = true (x8) | false (x7)
   crosswalk = null (x13) | Paso_I_NO_E (Crosswalk) (x1) | Paso_I_SO_E (Crosswalk) (x1)
-  approachZoneM = 30
-  stoppedSpeedMps = 0.3
 
 ## TrafficAudio — Audio
   ambientClip = Assets/ThirdParty/Audio/AmbienteCiudad/ambiente_ciudad_loop.wav
   engineClip = Assets/ThirdParty/Audio/MotorAuto/motor_auto_ralenti_loop.wav
-  ambientVolume = 0.35
-  carVolume = 1
-  busVolume = 1
-  voiceCount = 10
   assignDistanceM = 45
   minDistanceM = 2
-  maxDistanceM = 60
   fadeS = 0.35
-  dopplerLevel = 1
   engineIdlePitch = 0.9
   enginePitchPerMps = 0.035
   engineIdleVolume = 0.35
@@ -703,31 +666,21 @@
   conflicts = [0 elementos] (x38) | [1 elementos] (x6) | [3 elementos] (x6) | [2 elementos] (x5) | [4 elementos] (x4)
 
 ## TrafficManager — Traffic
-  masterSeed = 12345
-  maxBuses = 2
   bike = playerBike (BicycleController)
   bikeLengthM = 1.8
   bikeLaneMarginM = 0.3
   lookAheadM = 150
-  warmUpSeconds = 180
   clearRadiusAroundBikeM = 20
   yellowSafeDecelMps2 = 4
-  startUpDelayEnabled = false
-  startUpDelayMeanS = 1
   startUpDelaySdS = 0.3
   anticipateSpeedLimits = true
   entryCheckDistanceM = 50
-  cyclistYieldTimeS = 4
   deadlockAfterS = 20
-  overtakingMode = Free
-  passingMedianM = 1.73
-  passingIqrM = (1.37, 2.24)
   passingClampM = (0.5, 3)
   maxLateralAccelMps2 = 1
   maneuverDurationS = (2, 4)
   maxOvertakeHeadingDeg = 15
   lowSpeedOvertakeHeadingDeg = 30
-  minOncomingTtcS = 5
   oncomingTtcMarginS = 2
   abortOncomingTtcS = 2.5
   overtakeSpeedDiffMps = 1.5
@@ -737,39 +690,86 @@
   lane = Lane_North_01 (TrafficLane)
   minHeadwayS = 1.2
   maxPending = 30
-  vehicles = [6 elementos]
-  vehicles[0].prefab = Assets/AssetsLab/Vehicles/Veh_Sedan.prefab
-  vehicles[0].weight = 30
-  vehicles[1].prefab = Assets/AssetsLab/Vehicles/Veh_Hatchback.prefab
-  vehicles[1].weight = 26
-  vehicles[2].prefab = Assets/AssetsLab/Vehicles/Veh_SUV.prefab
-  vehicles[2].weight = 20
-  vehicles[3].prefab = Assets/AssetsLab/Vehicles/Veh_Coupe.prefab
-  vehicles[3].weight = 5
-  vehicles[4].prefab = Assets/AssetsLab/Vehicles/Veh_Taxi.prefab
-  vehicles[4].weight = 8
-  vehicles[5].prefab = Assets/AssetsLab/Vehicles/Veh_BusRed.prefab
-  vehicles[5].weight = 6
-  driverProfile = Assets/scripts/traffic/Profiles/DriverProfile.asset
+  driverProfile = null
   seedOffset = 1
 
 ## TrafficSpawner — Traffic/Spawner_02
   lane = Lane_South_01 (TrafficLane)
   minHeadwayS = 1.2
   maxPending = 30
-  vehicles = [6 elementos]
-  vehicles[0].prefab = Assets/AssetsLab/Vehicles/Veh_Sedan.prefab
-  vehicles[0].weight = 30
-  vehicles[1].prefab = Assets/AssetsLab/Vehicles/Veh_Hatchback.prefab
-  vehicles[1].weight = 26
-  vehicles[2].prefab = Assets/AssetsLab/Vehicles/Veh_SUV.prefab
-  vehicles[2].weight = 20
-  vehicles[3].prefab = Assets/AssetsLab/Vehicles/Veh_Coupe.prefab
-  vehicles[3].weight = 5
-  vehicles[4].prefab = Assets/AssetsLab/Vehicles/Veh_Taxi.prefab
-  vehicles[4].weight = 8
-  vehicles[5].prefab = Assets/AssetsLab/Vehicles/Veh_BusRed.prefab
-  vehicles[5].weight = 6
-  driverProfile = Assets/scripts/traffic/Profiles/DriverProfile.asset
+  driverProfile = null
   seedOffset = 2
+
+## ConfiguracionExperimento — Assets/AssetsLab/Config/Config_Base.asset
+  sesion.participante = "P000"
+  sesion.condicion = "sandbox"
+  sesion.semilla = 12345
+  sesion.carpetaRegistros = ""
+  sesion.guardarRegistroContinuo = true
+  bicicleta.puertoUsb = "COM3"
+  bicicleta.permitirTeclado = true
+  bicicleta.velocidadMaxTecladoKmh = 21.6
+  bicicleta.modoDireccion = CurvatureMapped
+  bicicleta.anguloMaxManillarDeg = 45
+  bicicleta.giroMaxVistaDegS = 90
+  bicicleta.inclinacionMaxDeg = 40
+  bicicleta.inclinacionVisual = true
+  bicicleta.inclinacionVisualPct = 11.9
+  bicicleta.circunferenciaRuedaM = 2.1
+  bicicleta.imanes = 3
+  bicicleta.medioAnchoManubrioM = 0.3
+  trafico.matrizOD = Assets/AssetsLab/Config/od_matriz_base.json
+  trafico.archivoMatriz = ""
+  trafico.precalentamientoS = 180
+  trafico.maxBuses = 2
+  trafico.mezcla = [6 elementos]
+  trafico.mezcla[0].prefab = Assets/AssetsLab/Vehicles/Veh_Sedan.prefab
+  trafico.mezcla[0].weight = 30
+  trafico.mezcla[1].prefab = Assets/AssetsLab/Vehicles/Veh_Hatchback.prefab
+  trafico.mezcla[1].weight = 26
+  trafico.mezcla[2].prefab = Assets/AssetsLab/Vehicles/Veh_SUV.prefab
+  trafico.mezcla[2].weight = 20
+  trafico.mezcla[3].prefab = Assets/AssetsLab/Vehicles/Veh_Coupe.prefab
+  trafico.mezcla[3].weight = 5
+  trafico.mezcla[4].prefab = Assets/AssetsLab/Vehicles/Veh_Taxi.prefab
+  trafico.mezcla[4].weight = 8
+  trafico.mezcla[5].prefab = Assets/AssetsLab/Vehicles/Veh_BusRed.prefab
+  trafico.mezcla[5].weight = 6
+  trafico.perfilConductores = Assets/scripts/traffic/Profiles/DriverProfile.asset
+  trafico.adelantamiento = Free
+  trafico.distanciaAdelantamientoMedianaM = 1.73
+  trafico.distanciaAdelantamientoIqrM = (1.37, 2.24)
+  trafico.margenTraficoFrenteS = 5
+  trafico.cedenAlCiclistaS = 4
+  trafico.demoraArranque = false
+  trafico.demoraArranqueMediaS = 1
+  estacionados.modo = All
+  estacionados.grupos = ""
+  estacionados.fraccion = 0.5
+  estacionados.soloRutaBerma = true
+  semaforos.verdeNorteSurS = 25
+  semaforos.verdeEsteOesteS = 25
+  semaforos.amarilloS = 3
+  semaforos.todoRojoS = 2
+  semaforos.peatonalIntermitenteS = 5
+  peatones.porCada100m = 8
+  peatones.probabilidadCruzarPct = 35
+  ciclistasNpc.porCada100m = 2
+  sonido.ambientePct = 35
+  sonido.autosPct = 100
+  sonido.busesPct = 100
+  sonido.vehiculosQueSuenan = 10
+  sonido.distanciaMaxOirM = 60
+  sonido.doppler = 1
+  choques.reinicioManual = true
+  choques.teclaReinicio = R
+  choques.fundidoSalidaS = 0.4
+  choques.enNegroS = 1.5
+  choques.fundidoEntradaS = 0.6
+  choques.puntoPartidaM = 166
+  metricas.zonaEsperaM = 30
+  metricas.velocidadDetenidoMps = 0.3
+  metricas.fueraDeRutaM = 6
+  metricas.radioAdelantamientoM = 25
+  metricas.limiteLateralAdelantamientoM = 5
 

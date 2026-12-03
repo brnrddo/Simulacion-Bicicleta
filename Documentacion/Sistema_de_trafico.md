@@ -1642,6 +1642,7 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/Editor/SidewalkRouteEditor.cs` | `SimBici > Build Sidewalk Route`: suelo de las veredas, rebajes y camino por la vereda (E5) |
 | `scripts/cyclists/CyclistManager.cs`, `NpcCyclist.cs`, `NpcCyclistRider.cs`, `NpcCyclistModel.cs` | Ciclistas NPC en la ciclovía exterior: circuito, IDM, obstáculos, registro, pose del avatar (E6) |
 | `scripts/Editor/NpcCyclistBuilder.cs` | `SimBici > Build NPC Cyclists`: prefabs de los ciclistas NPC y objeto `CiclistasNPC` (E6) |
+| `scripts/experiment/ConfiguracionExperimento.cs`, `Experimento.cs` | Menú central del experimento (asset `AssetsLab/Config/Config_Base.asset`) y su elección en la escena |
 | `scripts/Editor/ParameterDumpEditor.cs` | `SimBici > Dump Scene Parameters`: vuelca los valores de todos los componentes de SimBici a `Documentacion/Parametros_escena_<escena>.txt` |
 | `scripts/experiment/ExperimentLogger.cs`, `EventBus.cs`, `CrashResetHandler.cs` | Registro y reinicio tras choque |
 | `scripts/Editor/IntersectionLaneBuilderEditor.cs` | Generación de intersecciones (conflictos, curvas) |
@@ -1910,6 +1911,12 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 
 - **Fuentes únicas:** manubrio (`BicycleController`, 0.30 m: antes el tráfico usaba 0.2845), ángulo de manillar (`BicycleController`), tamaño de rueda (`BikeSensorProcessor`), interruptor del teclado (`BicycleController`), brecha crítica de la elección de ruta (`DriverProfile`), partida y reaparición (`CyclistNetwork.startDistanceM` = 166 m, mismo lugar), carril de partida (`CyclistNetwork.startLaneName`) y frenado ante el paso cebra (el de cada auto).
 - **Registro:** `_meta.txt` perdía lo registrado después de empezar (matriz OD sorteada, elección de ruta, ciclistas NPC); ahora se agrega al final.
+
+### 2026-12-03: menú central del experimento (F3 del plan de parámetros)
+
+- **`ConfiguracionExperimento`** (asset `AssetsLab/Config/Config_Base.asset`, elegido por `Experimento` en el objeto `experiment`): un solo lugar para lo que se ajusta en una sesión — participante, condición, semilla, registro, bici (puerto, teclado, dirección, manillar, inclinación, rueda, imanes, manubrio), tráfico (matriz, precalentamiento, buses, mezcla, perfil de conductores, adelantamiento, ceder al ciclista, demora de arranque), autos estacionados, tiempos de semáforo, peatones, ciclistas NPC, sonido, choques y punto de partida, y métricas.
+- Los componentes ya no tienen su copia de esos valores: leen del menú. Cambiar de condición = arrastrar otro asset a `Experimento`. Cada intersección puede usar sus propios tiempos (`useOwnTimings`).
+- `_meta.txt` registra la configuración completa (`cfg.<sección>.<campo>`).
 
 ## 21. Referencias
 

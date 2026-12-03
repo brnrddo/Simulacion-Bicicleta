@@ -24,6 +24,9 @@ public class VehicleOption
 
 public class TrafficSpawner : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private List<VehicleOption> vehicles => Experimento.Config.trafico.mezcla;
+
     [Header("Donde")]
     [SerializeField] private TrafficLane lane;
 
@@ -36,9 +39,10 @@ public class TrafficSpawner : MonoBehaviour
     [SerializeField] private int maxPending = 30;
 
     [Header("Que")]
-    [SerializeField] private List<VehicleOption> vehicles = new List<VehicleOption>();
+    [Tooltip("Opcional: perfil de conductores propio de esta entrada. Vacio = el del menu central.")]
     [SerializeField] private DriverProfile driverProfile;
-    public DriverProfile Profile => driverProfile;
+    /// <summary>Perfil en uso: el propio de la entrada o el del menu central.</summary>
+    public DriverProfile Profile => driverProfile != null ? driverProfile : Experimento.Config.trafico.perfilConductores;
 
     [Header("Reproducibilidad")]
     [Tooltip("Cada spawner debe tener un valor distinto. Se combina con la semilla maestra.")]
@@ -74,7 +78,7 @@ public class TrafficSpawner : MonoBehaviour
     {
         error = null;
         if (lane == null) error = "sin carril asignado";
-        else if (driverProfile == null) error = "sin DriverProfile";
+        else if (Profile == null) error = "sin DriverProfile";
         else if (vehicles.Count == 0 || vehicles.TrueForAll(v => v.prefab == null)) error = "sin prefabs de autos";
         return error == null;
     }
@@ -155,7 +159,7 @@ public class TrafficSpawner : MonoBehaviour
                 pending = Mathf.Max(0, pending - 1);
                 return false;
             }
-            nextProfile = nextPrefab.ProfileOverride != null ? nextPrefab.ProfileOverride : driverProfile;  // p. ej. bus
+            nextProfile = nextPrefab.ProfileOverride != null ? nextPrefab.ProfileOverride : Profile;  // p. ej. bus
             nextParams = nextProfile.Sample(rng, out nextSpeedFactor);
         }
         TrafficVehicle prefab = nextPrefab;

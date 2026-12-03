@@ -467,25 +467,17 @@ public static class VehiclePrefabBuilder
         return prof;
     }
 
+    /// <summary>La mezcla vive en el menu central (ConfiguracionExperimento.trafico.mezcla) desde F3.</summary>
     private static void AssignSpawners(List<(TrafficVehicle prefab, float weight)> built, StringBuilder log)
     {
-        var spawners = Object.FindObjectsByType<TrafficSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                             .OrderBy(s => s.name, System.StringComparer.Ordinal).ToList();
-        foreach (var sp in spawners)
-        {
-            var so = new SerializedObject(sp);
-            var list = so.FindProperty("vehicles");
-            list.arraySize = built.Count;
-            for (int i = 0; i < built.Count; i++)
-            {
-                var e = list.GetArrayElementAtIndex(i);
-                e.FindPropertyRelative("prefab").objectReferenceValue = built[i].prefab;
-                e.FindPropertyRelative("weight").floatValue = built[i].weight;
-            }
-            so.ApplyModifiedProperties();
-        }
-        if (spawners.Count > 0) EditorSceneManager.MarkSceneDirty(spawners[0].gameObject.scene);
-        log.AppendLine($"  {spawners.Count} spawners con la mezcla nueva ({string.Join(", ", built.Select(b => $"{b.prefab.name} {b.weight}"))})");
+        var exp = Object.FindFirstObjectByType<Experimento>(FindObjectsInactive.Include);
+        var cfg = exp != null ? exp.Asset : null;
+        if (cfg == null) { log.AppendLine("  AVISO: no hay Experimento con configuracion en la escena; la mezcla no se guardo"); return; }
+        Undo.RecordObject(cfg, "Mezcla de vehiculos");
+        cfg.trafico.mezcla = built.Select(b => new VehicleOption { prefab = b.prefab, weight = b.weight }).ToList();
+        EditorUtility.SetDirty(cfg);
+        AssetDatabase.SaveAssets();
+        log.AppendLine($"  Mezcla nueva en {cfg.name} ({string.Join(", ", built.Select(b => $"{b.prefab.name} {b.weight}"))})");
     }
 
     private static void SetArray(SerializedProperty prop, List<Object> items)

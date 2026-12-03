@@ -29,6 +29,10 @@ using UnityEngine;
 [DefaultExecutionOrder(60)]  // despues de RiderRoute (50)
 public class StopLine : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float approachZoneM => Experimento.Config.metricas.zonaEsperaM;
+    private float stoppedSpeedMps => Experimento.Config.metricas.velocidadDetenidoMps;
+
     [Header("Senal")]
     [Tooltip("Signal = semaforo (requiere controller). Stop = PARE (detencion obligatoria y brecha). Yield = CEDA EL PASO.")]
     [SerializeField] private ApproachControl control = ApproachControl.Signal;
@@ -40,10 +44,6 @@ public class StopLine : MonoBehaviour
     [SerializeField] private bool isCyclistApproach;
     [Tooltip("Solo ciclista por la vereda: paso peatonal que cruza. La linea sigue su fase peatonal.")]
     [SerializeField] private Crosswalk crosswalk;
-    [Tooltip("Distancia antes de la linea en que una detencion cuenta como 'espera' en este acceso (m).")]
-    [SerializeField] private float approachZoneM = 30f;
-    [Tooltip("Bajo esta velocidad se considera que el ciclista esta detenido (m/s).")]
-    [SerializeField] private float stoppedSpeedMps = 0.3f;
 
     public ApproachControl Control => control;
     public bool IsSignalized => control == ApproachControl.Signal && controller != null;

@@ -2620,8 +2620,6 @@ MonoBehaviour:
   approach: 2
   isCyclistApproach: 1
   crosswalk: {fileID: 1109098095}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &13309963
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15594,7 +15592,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51768459b27f80b4facc93eeae9e77b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::CyclistManager
-  npcPer100m: 2
   loopStartPath: Bike_Lane_Main_01
   sampleSpacingM: 0.5
   speedMeanMps: 4.5
@@ -46311,8 +46308,6 @@ MonoBehaviour:
   approach: 3
   isCyclistApproach: 0
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &191135581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115776,8 +115771,6 @@ MonoBehaviour:
   approach: 2
   isCyclistApproach: 0
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &484939617
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132036,8 +132029,6 @@ MonoBehaviour:
   approach: 2
   isCyclistApproach: 0
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &548728369
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -181948,8 +181939,6 @@ MonoBehaviour:
   approach: 2
   isCyclistApproach: 1
   crosswalk: {fileID: 970973416}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &808047419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -189125,10 +189114,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4e72d6a1600ac64791bc36fa5a10ed2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::ParkedCarsController
-  mode: 0
-  groupIds: 
-  fraction: 0.5
-  onlyBermaRoute: 1
 --- !u!4 &829116025
 Transform:
   m_ObjectHideFlags: 0
@@ -219888,8 +219873,6 @@ MonoBehaviour:
   approach: 3
   isCyclistApproach: 1
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &987208262
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -227850,8 +227833,6 @@ MonoBehaviour:
   approach: 3
   isCyclistApproach: 1
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &1027771031
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -236111,8 +236092,6 @@ MonoBehaviour:
   approach: 1
   isCyclistApproach: 0
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &1056635490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -243702,8 +243681,6 @@ MonoBehaviour:
   approach: 0
   isCyclistApproach: 0
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &1092520554
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -271167,8 +271144,6 @@ MonoBehaviour:
   approach: 2
   isCyclistApproach: 1
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &1217860409
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -287229,31 +287204,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ebefe0e3f2771f4581194e20c1ab089, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrafficManager
-  masterSeed: 12345
-  maxBuses: 2
   bike: {fileID: 8292103883197300141}
   bikeLengthM: 1.8
   bikeLaneMarginM: 0.3
   lookAheadM: 150
-  warmUpSeconds: 180
   clearRadiusAroundBikeM: 20
   yellowSafeDecelMps2: 4
-  startUpDelayEnabled: 0
-  startUpDelayMeanS: 1
   startUpDelaySdS: 0.3
   anticipateSpeedLimits: 1
   entryCheckDistanceM: 50
-  cyclistYieldTimeS: 4
   deadlockAfterS: 20
-  overtakingMode: 0
-  passingMedianM: 1.73
-  passingIqrM: {x: 1.37, y: 2.24}
   passingClampM: {x: 0.5, y: 3}
   maxLateralAccelMps2: 1
   maneuverDurationS: {x: 2, y: 4}
   maxOvertakeHeadingDeg: 15
   lowSpeedOvertakeHeadingDeg: 30
-  minOncomingTtcS: 5
   oncomingTtcMarginS: 2
   abortOncomingTtcS: 2.5
   overtakeSpeedDiffMps: 1.5
@@ -287287,8 +287252,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2702b39fc0b520649bdbb1ac505ce91b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::OdDemand
-  matrixPath: 
-  defaultMatrix: {fileID: 4900000, guid: 411d2fb5004655648ae650043e1ac978, type: 3}
   flowLogIntervalS: 60
 --- !u!114 &1269492317
 MonoBehaviour:
@@ -298715,6 +298678,7 @@ GameObject:
   - component: {fileID: 1333075309}
   - component: {fileID: 1333075308}
   - component: {fileID: 1333075310}
+  - component: {fileID: 1333075311}
   m_Layer: 0
   m_Name: experiment
   m_TagString: Untagged
@@ -298734,12 +298698,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ab7eb5093e92d6489618f7eab7a9ee5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExperimentLogger
-  participantId: P000
-  conditionId: sandbox
   bike: {fileID: 8292103883197300141}
   route: {fileID: 1386841849}
-  outputFolder: 
-  logContinuous: 1
   flushIntervalSec: 1
 --- !u!4 &1333075309
 Transform:
@@ -298773,14 +298733,22 @@ MonoBehaviour:
   bike: {fileID: 8292103883197300141}
   route: {fileID: 1386841849}
   fader: {fileID: 948840395}
-  fadeOutSec: 0.4
-  holdBlackSec: 1.5
-  fadeInSec: 0.6
   releaseSpeedThresholdMps: 0.3
   releaseStableSec: 0.3
   releaseTimeoutSec: 15
-  allowManualReset: 1
-  manualResetKey: 32
+--- !u!114 &1333075311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1333075307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a407f2186d82153419a3a4e138f603f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SimBici::Experimento
+  configuracion: {fileID: 11400000, guid: b1acafe5536ec1649a8a20d5b8bcedd9, type: 2}
 --- !u!1 &1333098523
 GameObject:
   m_ObjectHideFlags: 0
@@ -312214,7 +312182,6 @@ MonoBehaviour:
   bike: {fileID: 8292103883197300141}
   acquireMaxLateralM: 6
   siblingSwitchMarginM: 0.5
-  offRouteThresholdM: 6
   resyncAfterTicks: 45
   debugPath: Bike_Lane_Main_05
   debugPathS: 29.346777
@@ -334820,20 +334787,7 @@ MonoBehaviour:
   lane: {fileID: 1946081132}
   minHeadwayS: 1.2
   maxPending: 30
-  vehicles:
-  - prefab: {fileID: 3455431326411817432, guid: 923c678e73f1a2c4eb13fec26c42ab01, type: 3}
-    weight: 30
-  - prefab: {fileID: 4635559528312520245, guid: 8c7d1584b284efa418f0dbaa9101121c, type: 3}
-    weight: 26
-  - prefab: {fileID: 87826253293644106, guid: 3a7cee36dcbef264b84803cf6e0b72bb, type: 3}
-    weight: 20
-  - prefab: {fileID: 4086274336454536578, guid: 0ed72ad7fd88012448c81b9a33977b3d, type: 3}
-    weight: 5
-  - prefab: {fileID: 5603680783277500183, guid: c521cedcf715a5040844335aa594395d, type: 3}
-    weight: 8
-  - prefab: {fileID: 7746706815351208167, guid: 2d8091de78f61594da253635ba095f6c, type: 3}
-    weight: 6
-  driverProfile: {fileID: 11400000, guid: 1005db7df7a16e84dad2245719e6ef88, type: 2}
+  driverProfile: {fileID: 0}
   seedOffset: 2
 --- !u!1 &1496124728
 GameObject:
@@ -335319,20 +335273,7 @@ MonoBehaviour:
   lane: {fileID: 1290131961}
   minHeadwayS: 1.2
   maxPending: 30
-  vehicles:
-  - prefab: {fileID: 3455431326411817432, guid: 923c678e73f1a2c4eb13fec26c42ab01, type: 3}
-    weight: 30
-  - prefab: {fileID: 4635559528312520245, guid: 8c7d1584b284efa418f0dbaa9101121c, type: 3}
-    weight: 26
-  - prefab: {fileID: 87826253293644106, guid: 3a7cee36dcbef264b84803cf6e0b72bb, type: 3}
-    weight: 20
-  - prefab: {fileID: 4086274336454536578, guid: 0ed72ad7fd88012448c81b9a33977b3d, type: 3}
-    weight: 5
-  - prefab: {fileID: 5603680783277500183, guid: c521cedcf715a5040844335aa594395d, type: 3}
-    weight: 8
-  - prefab: {fileID: 7746706815351208167, guid: 2d8091de78f61594da253635ba095f6c, type: 3}
-    weight: 6
-  driverProfile: {fileID: 11400000, guid: 1005db7df7a16e84dad2245719e6ef88, type: 2}
+  driverProfile: {fileID: 0}
   seedOffset: 1
 --- !u!1 &1500800246
 GameObject:
@@ -337339,8 +337280,6 @@ MonoBehaviour:
   approach: 0
   isCyclistApproach: 1
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &1513135465
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -349337,8 +349276,6 @@ MonoBehaviour:
   approach: 3
   isCyclistApproach: 0
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &1569344091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -352901,7 +352838,6 @@ MonoBehaviour:
   markingLateralRangeM: {x: 0.8, y: 6}
   sampleSpacingM: 2
   startLaneName: Lane_North_01
-  startDistanceM: 166
   startPath: {fileID: 559819940}
 --- !u!4 &1588519405
 Transform:
@@ -358984,8 +358920,6 @@ MonoBehaviour:
   approach: 2
   isCyclistApproach: 1
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &1611090919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -389060,7 +388994,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55db47bc899c7cb40a519dffc920e8da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SimBici::PedestrianManager
-  pedestriansPer100m: 8
   sidewalkLengthM: 2074.6797
   sidewalkAreas:
   - m_Center: {x: -94.54378, y: 0.1, z: -40.85842}
@@ -389169,7 +389102,6 @@ MonoBehaviour:
   speedRangeMps: {x: 0.9, y: 1.8}
   destinationDistanceM: {x: 30, y: 200}
   idleProbability: 0.3
-  crossingProbability: 0.35
   idleDurationS: {x: 2, y: 8}
   zebraPedestrianGapS: 4
   yieldToBikeAheadM: 2.5
@@ -419437,15 +419369,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: SimBici::TrafficAudio
   ambientClip: {fileID: 8300000, guid: 6151a0e29969b6247b3958d7ccb613c9, type: 3}
   engineClip: {fileID: 8300000, guid: 155b5cc86412be94093f6d24dc6121fe, type: 3}
-  ambientVolume: 0.35
-  carVolume: 1
-  busVolume: 1
-  voiceCount: 10
   assignDistanceM: 45
   minDistanceM: 2
-  maxDistanceM: 60
   fadeS: 0.35
-  dopplerLevel: 1
   engineIdlePitch: 0.9
   enginePitchPerMps: 0.035
   engineIdleVolume: 0.35
@@ -454005,8 +453931,6 @@ MonoBehaviour:
   approach: 0
   isCyclistApproach: 0
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &2044082736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454621,8 +454545,6 @@ MonoBehaviour:
   approach: 0
   isCyclistApproach: 1
   crosswalk: {fileID: 0}
-  approachZoneM: 30
-  stoppedSpeedMps: 0.3
 --- !u!114 &2046910183
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -486192,6 +486114,7 @@ MonoBehaviour:
   - {fileID: 6336765720860973856}
   - {fileID: 8282625136723835138}
   activeApproaches: 000000000200000003000000
+  useOwnTimings: 0
   timing:
     greenNorthSouthS: 25
     greenEastWestS: 25
@@ -486225,6 +486148,7 @@ MonoBehaviour:
   - {fileID: 6336765720779854121}
   - {fileID: 8282625136572232459}
   activeApproaches: 000000000200000003000000
+  useOwnTimings: 0
   timing:
     greenNorthSouthS: 25
     greenEastWestS: 25
@@ -486353,8 +486277,6 @@ MonoBehaviour:
   bike: {fileID: 0}
   handlebar: {fileID: 0}
   route: {fileID: 0}
-  trackRadiusM: 25
-  lateralLimitM: 5
 --- !u!4 &9151074986633491076
 Transform:
   m_ObjectHideFlags: 0

@@ -31,6 +31,9 @@ using UnityEngine;
 [DefaultExecutionOrder(50)]  // despues de BicycleController (0), antes del logger (100)
 public class RiderRoute : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float offRouteThresholdM => Experimento.Config.metricas.fueraDeRutaM;
+
     [Header("Referencias")]
     [SerializeField] private CyclistNetwork network;
     [SerializeField] private BicycleController bike;
@@ -40,8 +43,6 @@ public class RiderRoute : MonoBehaviour
     [SerializeField] private float acquireMaxLateralM = 6f;
     [Tooltip("Un giro hermano reemplaza al actual si calza al menos esto mejor (m).")]
     [SerializeField] private float siblingSwitchMarginM = 0.5f;
-    [Tooltip("Desviacion lateral a partir de la cual se considera fuera de la red.")]
-    [SerializeField] private float offRouteThresholdM = 4f;
     [Tooltip("Ticks seguidos fuera de la red antes de volver a buscar en toda la red.")]
     [SerializeField] private int resyncAfterTicks = 45;
 

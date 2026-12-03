@@ -11,9 +11,10 @@ using UnityEngine;
 [DefaultExecutionOrder(-200)]  // abre el puerto antes que nadie lo consulte
 public class SerialBikeInput : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private string portName => Experimento.Config.bicicleta.puertoUsb;
+
     [Header("Configuracion del puerto")]
-    [Tooltip("Puerto serie del Arduino de la bici (p. ej. COM3).")]
-    [SerializeField] private string portName = "COM3";
     [Tooltip("Velocidad del puerto (baudios); debe ser la del firmware (115200).")]
     [SerializeField] private int baudRate = 115200;
     [Tooltip("Espera maxima de cada lectura del puerto (ms).")]

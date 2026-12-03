@@ -32,10 +32,12 @@ using UnityEngine;
 [DefaultExecutionOrder(25)]  // despues del trafico (20) y los peatones (15), antes de RiderRoute (50)
 public class CyclistManager : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float npcPer100m { get => Experimento.Config.ciclistasNpc.porCada100m; set => Experimento.Config.ciclistasNpc.porCada100m = value; }
+
     public const int RngOffset = 8000;
 
     [Header("Cantidad (configurable por repeticion)")]
-    [SerializeField, Min(0f)] private float npcPer100m = 2f;
 
     [Header("Circuito")]
     [Tooltip("Tramo de la red del ciclista donde empieza el circuito de la ciclovia exterior.")]

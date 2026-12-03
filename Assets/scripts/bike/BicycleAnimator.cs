@@ -25,6 +25,10 @@ using UnityEngine;
 [DefaultExecutionOrder(100)]  // despues del controller
 public class BicycleAnimator : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private bool applyLean => Experimento.Config.bicicleta.inclinacionVisual;
+    private float leanVisualGain => Experimento.Config.bicicleta.inclinacionVisualPct / 100f;
+
     public enum SpinAxis { X, Y, Z }
 
     [Header("Fuente de datos")]
@@ -64,12 +68,7 @@ public class BicycleAnimator : MonoBehaviour
     [SerializeField] private bool showAxisGizmos = true;
 
     [Header("Inclinacion (solo modelo, nunca camara)")]
-    [Tooltip("Inclina el modelo de la bici en las curvas (solo el modelo; la camara no se inclina).")]
-    [SerializeField] private bool applyLean = true;
 
-    [Tooltip("Fraccion de la inclinacion fisica que se muestra. Reportar este valor: " +
-             "cambia el flujo optico y puede afectar la percepcion de velocidad.")]
-    [SerializeField, Range(0f, 1f)] private float leanVisualGain = 1f;
     [SerializeField] private bool invertLean = false;
     [SerializeField] private float leanSmoothTime = 0.15f;
 

@@ -11,6 +11,14 @@ using UnityEngine;
 [DefaultExecutionOrder(0)]  // despues de las fuentes de input (-100)
 public class BicycleController : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private bool allowKeyboardFallback => Experimento.Config.bicicleta.permitirTeclado;
+    private float handlebarHalfWidthM => Experimento.Config.bicicleta.medioAnchoManubrioM;
+    private SteeringMode steeringMode => Experimento.Config.bicicleta.modoDireccion;
+    private float maxSteeringAngleDeg => Experimento.Config.bicicleta.anguloMaxManillarDeg;
+    private float maxLeanAngleDeg => Experimento.Config.bicicleta.inclinacionMaxDeg;
+    private float comfortMaxYawRateDegPerSec => Experimento.Config.bicicleta.giroMaxVistaDegS;
+
     [Header("Fuentes de input (por prioridad)")]
     [SerializeField] private BikeSensorProcessor sensorProcessor;
 
@@ -18,11 +26,6 @@ public class BicycleController : MonoBehaviour
              "allowKeyboardFallback esta activo.")]
     [SerializeField] private KeyboardBikeInput keyboardInput;
 
-    [Tooltip("APAGAR en sesiones con participantes. Con esto activo, una caida del USB " +
-             "a mitad de trial hace que el sistema pase a teclado en silencio: el " +
-             "participante ve la bici frenar y el log queda con datos que parecen validos. " +
-             "Es el unico interruptor del teclado (desde F2 del plan de parametros).")]
-    [SerializeField] private bool allowKeyboardFallback = true;
 
     [Header("Geometria de la bici")]
     [Tooltip("Distancia entre eje trasero y delantero, en metros.")]
@@ -33,17 +36,10 @@ public class BicycleController : MonoBehaviour
              "GameObject no coincide con el eje trasero, la posicion que loguees para el " +
              "offset lateral tiene un error de hasta este valor durante los giros.")]
     [SerializeField] private float rearAxleToRiderM = 0.55f;
-    [Tooltip("Medio ancho del manubrio (m): del eje de la bici al extremo del puno. Unico valor para el " +
-             "adelantamiento de los autos, los eventos de peatones y la holgura peaton-manubrio.")]
-    [SerializeField, Min(0.1f)] private float handlebarHalfWidthM = DefaultHandlebarHalfWidthM;
 
     public enum SteeringMode { Kinematic, CurvatureMapped }
 
     [Header("Respuesta de direccion")]
-    [Tooltip("Kinematic: el angulo del manubrio es el angulo de la rueda (modelo anterior; condicion de " +
-             "referencia). CurvatureMapped: el manubrio manda velocidad de giro con una curva expo, todo el " +
-             "recorrido sirve a cualquier velocidad y nunca es mas sensible que Kinematic (ver SteeringResponse).")]
-    [SerializeField] private SteeringMode steeringMode = SteeringMode.CurvatureMapped;
 
     [Tooltip("Solo CurvatureMapped. 0 = lineal; mas alto = centro mas suave y extremos mas rapidos. " +
              "Con 0.3 y techo de 90 grados/s, la curva del anillo pide ~4 grados de manubrio y una esquina ~24.")]
@@ -54,17 +50,8 @@ public class BicycleController : MonoBehaviour
     [SerializeField, Min(0f)] private float maxYawAccelDegPerSec2 = 300f;
 
     [Header("Limites de direccion")]
-    [SerializeField, Range(5f, 80f)] private float maxSteeringAngleDeg = 45f;
 
-    [Tooltip("Inclinacion maxima que un ciclista real sostendria en un giro. " +
-             "Reemplaza el techo arbitrario de velocidad angular por uno derivado de fisica: " +
-             "tan(phi) = v*omega/g  ->  omega_max = g*tan(phi)/v. " +
-             "Con 40 grados: 94 deg/s a 5 m/s, 47 deg/s a 10 m/s.")]
-    [SerializeField, Range(10f, 50f)] private float maxLeanAngleDeg = 40f;
 
-    [Tooltip("Techo adicional por comfort VR, encima del limite fisico. La rotacion de yaw " +
-             "es el principal disparador de malestar. Reportar este valor en el paper.")]
-    [SerializeField] private float comfortMaxYawRateDegPerSec = 90f;
 
     [Tooltip("Por debajo de esta velocidad se habilita el rango completo del manubrio " +
              "(evita dividir por valores cercanos a cero).")]

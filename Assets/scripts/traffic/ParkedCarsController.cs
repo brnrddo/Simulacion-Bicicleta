@@ -22,17 +22,15 @@ using UnityEngine;
 [DefaultExecutionOrder(-60)]  // antes de RiderRoute (que proyecta sobre la red con los desvios activos)
 public class ParkedCarsController : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private Mode mode { get => Experimento.Config.estacionados.modo; set => Experimento.Config.estacionados.modo = value; }
+    private string groupIds { get => Experimento.Config.estacionados.grupos ?? ""; set => Experimento.Config.estacionados.grupos = value; }
+    private float fraction { get => Experimento.Config.estacionados.fraccion; set => Experimento.Config.estacionados.fraccion = value; }
+    private bool onlyBermaRoute => Experimento.Config.estacionados.soloRutaBerma;
+
     public const int RngOffset = 5200;
     public enum Mode { All, None, List, Fraction }
 
-    [Tooltip("All: todos los grupos; None: ninguno; List: los de groupIds; Fraction: cada grupo con probabilidad fraction.")]
-    [SerializeField] private Mode mode = Mode.All;
-    [Tooltip("Solo modo List: ids separados por coma.")]
-    [SerializeField] private string groupIds = "";
-    [Tooltip("Solo modo Fraction: probabilidad de que aparezca cada grupo.")]
-    [SerializeField, Range(0f, 1f)] private float fraction = 0.5f;
-    [Tooltip("List y Fraction solo deciden los grupos de la ruta de berma; los demas aparecen siempre.")]
-    [SerializeField] private bool onlyBermaRoute = true;
 
     public Mode CurrentMode { get => mode; set => mode = value; }
     public string GroupIds { get => groupIds; set => groupIds = value ?? ""; }

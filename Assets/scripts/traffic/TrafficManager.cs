@@ -24,13 +24,21 @@ using UnityEngine;
 [DefaultExecutionOrder(20)]  // despues de BicycleController (0)
 public class TrafficManager : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private int masterSeed => Experimento.Config.sesion.semilla;
+    private int maxBuses => Experimento.Config.trafico.maxBuses;
+    private float warmUpSeconds => Experimento.Config.trafico.precalentamientoS;
+    private bool startUpDelayEnabled => Experimento.Config.trafico.demoraArranque;
+    private float startUpDelayMeanS => Experimento.Config.trafico.demoraArranqueMediaS;
+    private float cyclistYieldTimeS => Experimento.Config.trafico.cedenAlCiclistaS;
+    private AmbientOvertakingMode overtakingMode { get => Experimento.Config.trafico.adelantamiento; set => Experimento.Config.trafico.adelantamiento = value; }
+    private float passingMedianM => Experimento.Config.trafico.distanciaAdelantamientoMedianaM;
+    private Vector2 passingIqrM => Experimento.Config.trafico.distanciaAdelantamientoIqrM;
+    private float minOncomingTtcS => Experimento.Config.trafico.margenTraficoFrenteS;
+
     [Header("Reproducibilidad")]
-    [Tooltip("Semilla de la repeticion: con la misma semilla se repite todo el azar (trafico, peatones, NPC, estacionados).")]
-    [SerializeField] private int masterSeed = 12345;
 
     [Header("Vehiculos")]
-    [Tooltip("Maximo de buses circulando a la vez. Si un spawner sortea un bus y ya estan todos, sortea otro vehiculo.")]
-    [SerializeField, Min(0)] private int maxBuses = 2;
 
     [Header("Ciclista")]
     [SerializeField] private BicycleController bike;
@@ -42,18 +50,12 @@ public class TrafficManager : MonoBehaviour
     [Header("Simulacion")]
     [Tooltip("Distancia maxima a la que un auto busca un vehiculo adelante (m).")]
     [SerializeField] private float lookAheadM = 150f;
-    [Tooltip("Segundos de trafico simulados antes de empezar, para que la calle no arranque vacia. Sin refuerzo de " +
-             "flujo: con 180 s hay autos en todas las rutas y los flujos ya son los de la matriz.")]
-    [SerializeField, Min(0f)] private float warmUpSeconds = 180f;
     [Tooltip("Tras el precalentamiento, se eliminan los autos a menos de esta distancia del ciclista.")]
     [SerializeField] private float clearRadiusAroundBikeM = 20f;
 
     [Header("Semaforos")]
     [Tooltip("b_safe: en amarillo el auto se detiene si v^2/(2 b_safe) <= distancia a la linea (m/s2).")]
     [SerializeField, Min(0.1f)] private float yellowSafeDecelMps2 = 4f;
-    [Tooltip("Retardo de arranque del primer auto de la cola al cambiar a verde.")]
-    [SerializeField] private bool startUpDelayEnabled = false;
-    [SerializeField] private float startUpDelayMeanS = 1.0f;
     [SerializeField] private float startUpDelaySdS = 0.3f;
 
     [Header("Giros y derecho de paso")]
@@ -61,21 +63,12 @@ public class TrafficManager : MonoBehaviour
     [SerializeField] private bool anticipateSpeedLimits = true;
     [Tooltip("La entrada a una interseccion se evalua desde esta distancia a la linea (m).")]
     [SerializeField] private float entryCheckDistanceM = 50f;
-    [Tooltip("Un auto que gira cede si el ciclista llega al cruce en menos de esto (s) (right hook).")]
-    [SerializeField] private float cyclistYieldTimeS = 4f;
     [Tooltip("Antibloqueo: tras esperar esto (s) por un conflicto, el auto de menor Id entra igual (se registra traffic_deadlock).")]
     [SerializeField] private float deadlockAfterS = 20f;
 
     public enum AmbientOvertakingMode { Free, Disabled }
 
     [Header("Adelantamiento al ciclista (T4)")]
-    [Tooltip("Free: los autos adelantan con la distancia lateral sorteada. Disabled: siguen al ciclista sin adelantar " +
-             "(si va dentro del carril) o pasan sin desviarse (si va por la ciclovia).")]
-    [SerializeField] private AmbientOvertakingMode overtakingMode = AmbientOvertakingMode.Free;
-    [Tooltip("Mediana de la distancia lateral (m), extremo del manubrio a costado del auto. Beck et al. (2019): 1.73 m.")]
-    [SerializeField] private float passingMedianM = 1.73f;
-    [Tooltip("Rango intercuartil de la distancia (m). Beck et al. (2019): 1.37-2.24 m. Define sigma de la lognormal.")]
-    [SerializeField] private Vector2 passingIqrM = new Vector2(1.37f, 2.24f);
     [SerializeField] private Vector2 passingClampM = new Vector2(0.5f, 3.0f);
     [Tooltip("Aceleracion lateral maxima de la maniobra (m/s2).")]
     [SerializeField] private float maxLateralAccelMps2 = 1.0f;
@@ -86,8 +79,6 @@ public class TrafficManager : MonoBehaviour
     [Tooltip("Angulo maximo con el auto casi detenido (grados): a vuelta de rueda se gira mas. Baja linealmente " +
              "hasta maxOvertakeHeadingDeg a 5 m/s. [VERIFICAR]")]
     [SerializeField] private float lowSpeedOvertakeHeadingDeg = 30f;
-    [Tooltip("Tiempo a colision minimo con el primer auto de frente para invadir el carril contrario (s). Rasch et al. (2020): 5-7.5 s.")]
-    [SerializeField] private float minOncomingTtcS = 5f;
     [Tooltip("Margen sobre la duracion estimada del adelantamiento para el tiempo a colision con el de frente (s).")]
     [SerializeField] private float oncomingTtcMarginS = 2f;
     [Tooltip("Si ya esta en el carril contrario y el de frente queda a menos de esto (s), aborta y vuelve.")]

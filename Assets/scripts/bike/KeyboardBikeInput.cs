@@ -11,9 +11,10 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(-100)]
 public class KeyboardBikeInput : MonoBehaviour, IBikeInputSource
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float maxSpeedMps => Experimento.Config.bicicleta.velocidadMaxTecladoKmh / 3.6f;
+
     [Header("Parametros")]
-    [Tooltip("Velocidad maxima con teclado (m/s).")]
-    [SerializeField] private float maxSpeedMps = 6f;
     [Tooltip("Aceleracion al mantener la tecla de avanzar (m/s2).")]
     [SerializeField] private float accelMps2 = 3f;
     [Tooltip("Frenado al mantener la tecla de frenar (m/s2).")]
