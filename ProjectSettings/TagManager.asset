@@ -16,7 +16,7 @@ TagManager:
   - Vehicle
   - Pedestrian
   - StaticObstacle
-  - 
+  - Cyclist
   - Sidewalk
   - 
   - 

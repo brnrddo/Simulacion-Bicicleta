@@ -813,6 +813,13 @@ public class TrafficManager : MonoBehaviour
             float t = conn.BikeConflicts.BikeTimeToConflict(riderRoute, bike.CurrentSpeedMps, 0f);
             if (t < cyclistYieldTimeS) return "ciclista_cruce";
         }
+        // ... y de los ciclistas NPC de la ciclovia (E6)
+        if (conn.BikeConflicts != null && !ignoreBike && CyclistManager.Instance != null)
+        {
+            foreach (var npc in CyclistManager.Instance.Agents)
+                if (conn.BikeConflicts.BikeTimeToConflict(npc.Path, npc.PathS, npc.Speed, 0f) < cyclistYieldTimeS)
+                    return "ciclista_npc_cruce";
+        }
         return null;
     }
 

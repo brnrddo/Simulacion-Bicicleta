@@ -69,7 +69,7 @@ El tráfico debe ser:
 | Código | Ensamblado `SimBici` (`Assets/scripts`), `SimBici.Editor` (herramientas de editor) y `SimBici.Tests.EditMode` (`Assets/Tests/EditMode`) |
 | Restricciones del entorno | Burst desactivado (Smart App Control bloquea sus DLL). No se usa Burst ni Jobs |
 
-**Capas (layers):** 6 `Ground`, 7 `player`, 8 `Vehicle` (BoxCollider no trigger + Rigidbody kinemático), 9 `Pedestrian`, 10 `StaticObstacle`, 12 `Sidewalk` (suelo de las veredas y rebajes, desde E5; la bici sigue `Ground` + `Sidewalk`). `Vehicle × Vehicle` no colisiona: la separación entre autos la garantiza el modelo, no la física.
+**Capas (layers):** 6 `Ground`, 7 `player`, 8 `Vehicle` (BoxCollider no trigger + Rigidbody kinemático), 9 `Pedestrian`, 10 `StaticObstacle`, 11 `Cyclist` (ciclistas NPC, desde E6; el `CollisionDetector` del participante la cuenta), 12 `Sidewalk` (suelo de las veredas y rebajes, desde E5; la bici sigue `Ground` + `Sidewalk`). `Vehicle × Vehicle` no colisiona: la separación entre autos la garantiza el modelo, no la física.
 
 ---
 
@@ -548,6 +548,7 @@ Se resta el mínimo de *T* antes de la exponencial. Un sorteo por auto, con `Cre
   | 6000 | Audio: fases de inicio de los bucles |
   | 7000 | Sorteo de la matriz origen–destino (E2) |
   | 7100 | Elección de ruta (logit, E3) |
+  | 8000 | Ciclistas NPC: posiciones iniciales, velocidades deseadas y avatar (E6) |
 
   Agregar un spawner no altera la secuencia de los demás.
 - **Orden estable:** los carriles, spawners, intersecciones y controladores se recorren ordenados por nombre; los autos, en orden de Id.
@@ -910,6 +911,27 @@ El ciclista elige su camino; `RiderRoute` identifica en qué tramo va.
 Al cruzar la línea todos los giros parten del mismo punto y aún no se sabe cuál tomará; por eso el movimiento va en `cyclist_intersection_exit` y no en `cyclist_stopline_cross`.
 
 **Pasos peatonales del camino por la vereda (E5):** la línea es la cuneta antes del paso; `phase`, `time_in_phase_s` y `time_to_change_s` son de la **fase peatonal** del paso (Walk, FlashingDontWalk, DontWalk), y los eventos agregan `signal=pedestrian` y `crosswalk=<paso>`.
+
+### 12.4 Ciclistas NPC en la ciclovía (E6)
+
+Otros ciclistas en la **ciclovía exterior del anillo**: la congestión del camino por ciclovía. `CyclistManager` (objeto `CiclistasNPC`), con la matemática pura en `NpcCyclistModel`.
+
+- **Circuito:** desde `Bike_Lane_Main_01`, siguiendo el sucesor que sigue derecho: 17 tramos de ciclovía y cruces, 826 m, en sentido antihorario. Circulan siempre, sin aparecer ni desaparecer.
+- **Modelo:** IDM en fila, sin adelantarse entre ellos: detrás de uno lento se forma un pelotón. Paso en `FixedUpdate` en dos fases (todas las aceleraciones, después la integración balística), en orden por posición. **[VERIFICAR]** con literatura:
+
+  | Parámetro | Valor |
+  |---|---|
+  | Velocidad deseada | N(4.5, 0.9) m/s recortada a [2.5, 7] |
+  | *T*, *s*₀, *a*, *b* | 1.0 s, 0.8 m, 1.0 m/s², 2.0 m/s² |
+  | Largo | 1.8 m |
+
+- **Obstáculos** (el más cercano adelante): el NPC de adelante; el **participante** si va por la ciclovía (a menos de 1.2 m del eje) y adelante, y si está al lado frena para dejarlo pasar; la línea de detención de ciclistas en rojo (en amarillo, si alcanza a detenerse con *b*); un peatón sobre la calzada de un paso a menos de 1.5 m del cruce; un auto ocupando el punto donde un giro cruza la ciclovía.
+- **Los NPC nunca adelantan al participante** (decisión de Bernardo, 2026-12-03); el participante sí puede adelantarlos si se abre.
+- **Autos:** los giros que cruzan la ciclovía (`BikeConflictZone`) ceden también a los NPC, con el mismo criterio que al participante (motivo `ciclista_npc_cruce`).
+- **Peatones:** los esquivan con la fuerza social como al participante.
+- **Cantidad:** `npcPer100m` = 2 (17 en el circuito), configurable por repetición. Posiciones iniciales al azar a más de 25 m del participante y 4.8 m entre sí, con `CreateRng(seed, 8000)`.
+- **Modelo visual** (`SimBici > Build NPC Cyclists`, `NpcCyclistBuilder.cs`): 6 prefabs en `AssetsLab/Cyclists`, cada uno con la bici del participante (`VintageBike`) y un avatar Rocketbox de los peatones sin `Animator`. `NpcCyclistRider` lo posa por código: torso inclinado hacia el manubrio, piernas a los pedales con IK de dos huesos (los pies giran a 4.2 m por vuelta de pedal) y manos a los puños. Los pedales de la malla no giran (vienen unidos al cuadro). Las ruedas giran según la velocidad. Raíz con Rigidbody cinemático y caja de choque en la capa `Cyclist`.
+- **Registro:** `cyclists_start` (count, per_100m, loop_m, lines, crossings, car_points), `cyclist_npc_pass` (el participante adelanta a un NPC: npc, min_lateral_m, rider_speed_mps, npc_speed_mps, npc_desired_mps) y `cyclist_npc_follow` (el participante va detrás de un NPC a menos de 10 m: npc, duration_s, min_gap_m, mean_rider_speed_mps). En `_meta.txt`: `npc_cyclists_per_100m`, `npc_cyclists_params` y la velocidad deseada y posición inicial de cada uno.
 
 ---
 
@@ -1360,6 +1382,7 @@ con *D*p = 0.5, 1.0 o 2.0 m (zonas proxémicas) y *r*p = 0.25 m. Mientras está 
 | `cyclist_wait_start` / `_end` | intersection, approach, phase, time_in_phase_s, time_to_change_s, speed_mps, dist_to_line_m, stopped_before, wait_s. En los pasos del camino por la vereda, además signal=pedestrian y crosswalk |
 | `cyclist_stopline_cross` | Ídem |
 | `cyclist_intersection_exit` | intersection, approach, movement, exit_path, phase_at_cross, time_in_intersection_s, speed_mps |
+| `cyclists_start`, `cyclist_npc_pass`, `cyclist_npc_follow` | Ciclistas NPC ([12.4](#124-ciclistas-npc-en-la-ciclovía-e6)) |
 | `route_resync`, `off_route_start` / `_end`, `route_finished` | Seguimiento del ciclista |
 | `overtake_start`, `overtake_abort`, `overtake_pass` | Ver [13.6](#136-medición-overtakemonitor) |
 | `pedestrians_start`, `pedestrian_event_start`, `pedestrian_event_pass` | Ver [14.6](#146-eventos-de-peatones-manipulación-experimental) |
@@ -1617,6 +1640,8 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/experiment/CyclistPath.cs`, `CyclistNetwork.cs`, `RiderRoute.cs` | Red del ciclista y seguimiento |
 | `scripts/experiment/SidewalkRoute.cs` | Camino por la vereda del experimento (tramos como polilíneas, E5) |
 | `scripts/Editor/SidewalkRouteEditor.cs` | `SimBici > Build Sidewalk Route`: suelo de las veredas, rebajes y camino por la vereda (E5) |
+| `scripts/cyclists/CyclistManager.cs`, `NpcCyclist.cs`, `NpcCyclistRider.cs`, `NpcCyclistModel.cs` | Ciclistas NPC en la ciclovía exterior: circuito, IDM, obstáculos, registro, pose del avatar (E6) |
+| `scripts/Editor/NpcCyclistBuilder.cs` | `SimBici > Build NPC Cyclists`: prefabs de los ciclistas NPC y objeto `CiclistasNPC` (E6) |
 | `scripts/experiment/ExperimentLogger.cs`, `EventBus.cs`, `CrashResetHandler.cs` | Registro y reinicio tras choque |
 | `scripts/Editor/IntersectionLaneBuilderEditor.cs` | Generación de intersecciones (conflictos, curvas) |
 | `scripts/Editor/CyclistNetworkEditor.cs` | Generación de la red del ciclista |
@@ -1859,6 +1884,14 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **Red del ciclista:** tipo `Sidewalk`, ramas a mitad de tramo, línea de detención ligada a la fase peatonal y giros que ceden en los pasos. `RiderRoute` cambia de rama sin saltar el odómetro y en la búsqueda global distingue vereda de calzada por la altura.
 - **Peatones:** no se detienen frente a la bici que va por la vereda; la esquivan. Nuevas columnas `ped_nearest_id`, `ped_nearest_m` y `ped_clearance_m`.
 - **Prueba corta en Play** (piloto automático a 3.5 m/s): `RiderRoute` reconoció los 9 tramos en orden (`Bike_Lane_North_01`, los 7 `Side_*` y `Bike_Lane_North_03`), el odómetro no retrocedió, la altura sube por los rebajes con pendiente ≤ 0.12 en la subida de C2, ningún peatón quedó en `yielding_bike` con la bici en la vereda y las líneas publicaron `signal=pedestrian`. La validación fina en el visor queda a cargo de Bernardo. 104 de 104 tests.
+
+
+### 2026-12-03: ciclistas NPC en la ciclovía (E6)
+
+- **Nuevo:** `CyclistManager` y `SimBici > Build NPC Cyclists` ([12.4](#124-ciclistas-npc-en-la-ciclovía-e6)): 17 ciclistas en la ciclovía exterior (2 por 100 m de un circuito de 826 m), en fila con el IDM, con semáforos, peatones en los pasos, autos en los giros y el participante. Capa 11 `Cyclist`.
+- **Decisiones de Bernardo:** los NPC nunca adelantan al participante; bici con avatar y piernas por código; parámetros del plan; cantidad por 100 m de ciclovía.
+- **Tráfico:** los giros que cruzan la ciclovía ceden también a los NPC. **Peatones:** los esquivan.
+- **Validación:** revisión corta en Play (4 min simulados, matriz por defecto): 17 NPC; se formaron pelotones (velocidad máxima de 5.6 a 4.2 m/s); se detuvieron ante el semáforo, un peatón en el paso y un auto en el cruce de un giro; distancia mínima entre NPC 0.79 m (s₀ = 0.8 m), sin choques ni bloqueos del tráfico. 111 de 111 tests (7 nuevos: circuito sin solapes en 10 min, pelotón detrás de uno lento, determinismo, posiciones iniciales, integración y velocidades).
 
 ## 21. Referencias
 

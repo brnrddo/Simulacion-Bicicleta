@@ -14,6 +14,7 @@
 //     que la bici vaya por la vereda (E5): ahi siguen caminando y la esquivan
 //     con la fuerza social (si no, quedarian todos detenidos frente a ella).
 //   - Registro continuo: peaton mas cercano al ciclista y holgura al manubrio.
+//   - Esquivan tambien a los ciclistas NPC de la ciclovia (E6).
 //   - Movimiento con el modelo de fuerza social (SocialForce): impulso hacia
 //     la esquina siguiente del camino + repulsion de los otros peatones, del
 //     ciclista y de los autos junto al cruce. La posicion se ajusta al NavMesh
@@ -413,6 +414,17 @@ public class PedestrianManager : MonoBehaviour
         // Ciclista
         if (bike != null)
             acc += SocialForce.Repulsion(p, vel, heading, XZ(bike.RiderPosition), bikeVel, a.RadiusM + bikeRadiusM, sfm);
+
+        // Ciclistas NPC de la ciclovia (E6): como al participante
+        var npcs = CyclistManager.Instance;
+        if (npcs != null)
+            foreach (var c in npcs.Agents)
+            {
+                Vector3 d3 = c.transform.position - pos; d3.y = 0f;
+                if (d3.sqrMagnitude > sfm.range * sfm.range) continue;
+                acc += SocialForce.Repulsion(p, vel, heading, XZ(c.transform.position), XZ(c.transform.forward) * c.Speed,
+                                             a.RadiusM + bikeRadiusM, sfm);
+            }
 
         // Autos junto al cruce: repulsion desde el punto mas cercano de su rectangulo
         if (a.Crossing != null || a.WaitingAt != null)

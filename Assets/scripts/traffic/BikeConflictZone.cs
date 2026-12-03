@@ -6,6 +6,8 @@
 // La genera SimBici > Generate Cyclist Network. En runtime calcula en cuanto
 // tiempo llegaria la bici al punto de conflicto, mirando el tramo actual del
 // ciclista (RiderRoute) y los tramos que llegan a la interseccion.
+// Desde E6 (2026-12-03) tambien para los ciclistas NPC de la ciclovia
+// (CyclistManager): el giro cede a la bici, participante o NPC, que llega antes.
 // ============================================================
 
 using System;
@@ -72,6 +74,13 @@ public class BikeConflictZone : MonoBehaviour
     public float BikeTimeToConflict(RiderRoute route, float bikeSpeedMps, float carFrontS)
     {
         if (route == null || !route.HasFix) return float.PositiveInfinity;
+        return BikeTimeToConflict(route.CurrentPath, route.PathS, bikeSpeedMps, carFrontS);
+    }
+
+    /// <summary>Lo mismo para cualquier bici en el tramo 'path' a 'pathS' metros de su inicio.</summary>
+    public float BikeTimeToConflict(CyclistPath path, float pathS, float bikeSpeedMps, float carFrontS)
+    {
+        if (path == null) return float.PositiveInfinity;
         float best = float.PositiveInfinity;
         for (int i = 0; i < entries.Count; i++)
         {
@@ -79,9 +88,9 @@ public class BikeConflictZone : MonoBehaviour
             if (e.sCar < carFrontS) continue;
 
             float d;
-            if (route.CurrentPath == e.bikePath) d = e.sBike - route.PathS;
-            else if (i < reach.Count && reach[i].TryGetValue(route.CurrentPath, out float fromEnd))
-                d = route.CurrentPath.LengthM - route.PathS + fromEnd;
+            if (path == e.bikePath) d = e.sBike - pathS;
+            else if (i < reach.Count && reach[i].TryGetValue(path, out float fromEnd))
+                d = path.LengthM - pathS + fromEnd;
             else continue;
 
             if (d < -1f) continue;  // la bici ya paso el cruce
