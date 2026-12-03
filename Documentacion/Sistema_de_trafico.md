@@ -1897,7 +1897,7 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 
 ### 2026-12-03: escena en texto y volcado de parámetros (F0 del plan de parámetros)
 
-- **Escena en texto:** `test.unity` se guardaba en binario porque el `TerrainData` del terreno iba dentro de la escena (Unity guarda ese tipo siempre en binario). Se movió a `AssetsLab/Generated/Terreno_test.asset` y la escena quedó en YAML (13.8 MB); git la trata como texto y muestra sus diffs.
+- **Escena en texto:** `test.unity` se guardaba en binario porque el `TerrainData` del terreno iba dentro de la escena (Unity guarda ese tipo siempre en binario). Se movió a `AssetsLab/Generated/Terreno_test.asset`, con su capa de pasto en `Terreno_test_Pasto.terrainlayer` (también iba dentro de la escena), y la escena quedó en YAML (13.8 MB); git la trata como texto y muestra sus diffs.
 - **Volcado:** `SimBici > Dump Scene Parameters` escribe `Documentacion/Parametros_escena_test.txt` con todos los valores de los 265 componentes de SimBici, de referencia para la limpieza de parámetros.
 
 ## 21. Referencias
