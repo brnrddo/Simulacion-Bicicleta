@@ -22,7 +22,9 @@ using UnityEngine;
 public class TrafficVehicle : MonoBehaviour
 {
     [Header("Dimensiones (m)")]
+    [Tooltip("Largo del vehiculo (m). Lo mide Build Vehicle Prefabs.")]
     [SerializeField] private float lengthM = 4.5f;
+    [Tooltip("Ancho del vehiculo (m). Lo mide Build Vehicle Prefabs.")]
     [SerializeField] private float widthM = 1.8f;
 
     [Header("Modelo")]
@@ -34,12 +36,13 @@ public class TrafficVehicle : MonoBehaviour
     [SerializeField] private DriverProfile profileOverride;
 
     [Header("Color de carroceria (sorteado al aparecer)")]
+    [Tooltip("Sortea el color de la carroceria al aparecer.")]
     [SerializeField] private bool randomBodyColor;
     [SerializeField] private Renderer[] bodyRenderers = new Renderer[0];
-    [SerializeField] private int[] bodyMaterialIndex = new int[0];
 
     [Header("Ruedas (giro visual)")]
     [SerializeField] private Transform[] wheels = new Transform[0];
+    [Tooltip("Radio de las ruedas (m), para el giro visual.")]
     [SerializeField] private float wheelRadiusM = 0.33f;
 
     public float LengthM => lengthM;
@@ -76,7 +79,7 @@ public class TrafficVehicle : MonoBehaviour
     public float Accel { get; set; }          // m/s2
     public float LateralOffset { get; set; }  // m, + = derecha (lo usaran los adelantamientos)
     public float SpeedFactor { get; set; }    // velocidad deseada / limite del carril
-    public IdmParams Params;
+    [HideInInspector] public IdmParams Params;   // lo arma TrafficManager al aparecer y en cada paso: no se edita en el prefab
 
     // Semaforo: decision en amarillo (una vez por acceso) y retardo de arranque en verde
     public StopLine YellowDecisionLine { get; set; }

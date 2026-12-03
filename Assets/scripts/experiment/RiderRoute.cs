@@ -46,10 +46,14 @@ public class RiderRoute : MonoBehaviour
     [SerializeField] private int resyncAfterTicks = 45;
 
     [Header("Debug (solo lectura, visible en Play)")]
-    [SerializeField] private string debugPath;
-    [SerializeField] private float debugPathS;
-    [SerializeField] private float debugDistanceM;
-    [SerializeField] private float debugLateralM;
+    [Tooltip("Tramo actual (solo lectura, en Play).")]
+    [SerializeField, ReadOnly] private string debugPath;
+    [Tooltip("Metros desde el inicio del tramo actual (m).")]
+    [SerializeField, ReadOnly] private float debugPathS;
+    [Tooltip("Odometro sobre la red (m).")]
+    [SerializeField, ReadOnly] private float debugDistanceM;
+    [Tooltip("Desplazamiento lateral respecto del tramo (m, + = derecha).")]
+    [SerializeField, ReadOnly] private float debugLateralM;
 
     // ------------------------------------------------------------
     // Estado publico

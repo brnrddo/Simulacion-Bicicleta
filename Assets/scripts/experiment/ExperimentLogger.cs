@@ -20,7 +20,9 @@ using UnityEngine.SceneManagement;
 public class ExperimentLogger : MonoBehaviour
 {
     [Header("Identificacion de la sesion")]
+    [Tooltip("Id del participante: va en el nombre de los archivos y en _meta.txt.")]
     [SerializeField] private string participantId = "P000";
+    [Tooltip("Condicion o bloque: va en el nombre de los archivos y en _meta.txt.")]
     [SerializeField] private string conditionId = "sandbox";
 
     [Header("Referencias")]

@@ -25,6 +25,7 @@ public class ParkedCarsController : MonoBehaviour
     public const int RngOffset = 5200;
     public enum Mode { All, None, List, Fraction }
 
+    [Tooltip("All: todos los grupos; None: ninguno; List: los de groupIds; Fraction: cada grupo con probabilidad fraction.")]
     [SerializeField] private Mode mode = Mode.All;
     [Tooltip("Solo modo List: ids separados por coma.")]
     [SerializeField] private string groupIds = "";

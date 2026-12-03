@@ -261,7 +261,7 @@ public static class ParkedCarsEditor
         var box = go.AddComponent<BoxCollider>();
         if (src != null) { box.center = src.center; box.size = src.size; }
         else { box.size = new Vector3(pf.WidthM, 1.5f, pf.LengthM); box.center = new Vector3(0f, 0.75f, 0f); }
-        go.AddComponent<ParkedVehicle>().Setup(pf.ModelType, pf.LengthM, pf.WidthM, null, false, color);
+        go.AddComponent<ParkedVehicle>().Setup(pf.LengthM, pf.WidthM, null, false, color);
         Undo.RegisterCreatedObjectUndo(go, go.name);
 
         var body = pf.transform.Find("Body");

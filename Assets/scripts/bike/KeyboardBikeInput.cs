@@ -18,11 +18,17 @@ public class KeyboardBikeInput : MonoBehaviour, IBikeInputSource
     [SerializeField] private bool enableKeyboardInput = true;
 
     [Header("Parametros")]
+    [Tooltip("Velocidad maxima con teclado (m/s).")]
     [SerializeField] private float maxSpeedMps = 6f;
+    [Tooltip("Aceleracion al mantener la tecla de avanzar (m/s2).")]
     [SerializeField] private float accelMps2 = 3f;
+    [Tooltip("Frenado al mantener la tecla de frenar (m/s2).")]
     [SerializeField] private float brakeMps2 = 5f;
+    [Tooltip("Rapidez con que gira el manillar al mantener la tecla (grados/s).")]
     [SerializeField] private float steeringRateDegPerSec = 90f;
+    [Tooltip("Rapidez con que el manillar vuelve al centro al soltar la tecla (grados/s).")]
     [SerializeField] private float steeringReturnDegPerSec = 120f;
+    [Tooltip("Angulo maximo del manillar con teclado (grados).")]
     [SerializeField] private float maxSteeringDeg = 45f;
 
     public bool IsActive => enableKeyboardInput && Keyboard.current != null;

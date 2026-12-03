@@ -53,12 +53,6 @@ public class IntersectionLaneBuilder : MonoBehaviour
         [Tooltip("Largo del carril Out si no hay continueTo (m).")]
         [Min(1f)] public float departureLengthM = 30f;
 
-        [Header("Pesos propios de este acceso (si no, se usan los de la interseccion)")]
-        public bool customWeights;
-        [Min(0f)] public float straightWeight = 70f;
-        [Min(0f)] public float rightWeight = 20f;
-        [Min(0f)] public float leftWeight = 10f;
-
         [Header("Soleras (las mide SimBici > Fit Intersections To Curbs)")]
         [Tooltip("Distancia del eje del brazo a la solera del lado derecho de quien llega (m). Ubica los postes y la pintura.")]
         [Min(0f)] public float curbDistanceM = 6f;
@@ -78,17 +72,14 @@ public class IntersectionLaneBuilder : MonoBehaviour
     public IntersectionController controller;
 
     [Header("Carriles")]
+    [Tooltip("Ancho de los carriles generados (m).")]
     [Min(1f)] public float laneWidthM = 3.5f;
+    [Tooltip("Limite de velocidad de los carriles generados (km/h).")]
     [Min(1f)] public float speedLimitKmh = 50f;
     [Tooltip("Aceleracion lateral admitida en los conectores: limite = sqrt(a_lat * R_min) (T3). Punto de partida: 2.0 m/s2.")]
     [Min(0.1f)] public float lateralAccelMps2 = 2.0f;
     [Tooltip("Limite minimo en los conectores (km/h), para radios muy chicos.")]
     [Min(1f)] public float minConnectorSpeedKmh = 10f;
-
-    [Header("Pesos de los conectores (recto / derecha / izquierda)")]
-    [Min(0f)] public float straightWeight = 70f;
-    [Min(0f)] public float rightWeight = 20f;
-    [Min(0f)] public float leftWeight = 10f;
 
     [Header("Semaforos")]
     [Tooltip("Ubicar los postes de las luces del controlador en cada acceso con llegada.")]

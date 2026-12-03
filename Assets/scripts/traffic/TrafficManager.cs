@@ -25,6 +25,7 @@ using UnityEngine;
 public class TrafficManager : MonoBehaviour
 {
     [Header("Reproducibilidad")]
+    [Tooltip("Semilla de la repeticion: con la misma semilla se repite todo el azar (trafico, peatones, NPC, estacionados).")]
     [SerializeField] private int masterSeed = 12345;
 
     [Header("Vehiculos")]
@@ -33,6 +34,7 @@ public class TrafficManager : MonoBehaviour
 
     [Header("Ciclista")]
     [SerializeField] private BicycleController bike;
+    [Tooltip("Largo de la bici del participante (m), para los autos que la siguen.")]
     [SerializeField] private float bikeLengthM = 1.8f;
     [Tooltip("Margen extra al ancho de carril para considerar que la bici esta 'en' el carril.")]
     [SerializeField] private float bikeLaneMarginM = 0.3f;
@@ -169,6 +171,7 @@ public class TrafficManager : MonoBehaviour
             return;
         }
         Instance = this;
+        ExperimentLogger.RegisterMeta("master_seed", masterSeed.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
         // Orden por nombre: FindObjectsByType no garantiza orden, y el orden
         // afecta el uso de numeros aleatorios -> reproducibilidad.

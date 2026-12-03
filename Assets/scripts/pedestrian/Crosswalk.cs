@@ -22,6 +22,7 @@ public class Crosswalk : MonoBehaviour
 {
     public enum Kind { Signalized, Zebra }
 
+    [Tooltip("Con semaforo (sigue la fase peatonal) o cebra (sin semaforo).")]
     [SerializeField] private Kind kind = Kind.Zebra;
     [Tooltip("Solo Signalized: controlador y brazo que cruza este paso.")]
     [SerializeField] private IntersectionController controller;

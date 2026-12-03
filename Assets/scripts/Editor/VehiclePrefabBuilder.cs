@@ -192,8 +192,6 @@ public static class VehiclePrefabBuilder
         so.FindProperty("profileOverride").objectReferenceValue = spec.useBusProfile ? busProfile : null;
         so.FindProperty("randomBodyColor").boolValue = spec.randomColor && bodyR.Count > 0;
         SetArray(so.FindProperty("bodyRenderers"), bodyR.Cast<Object>().ToList());
-        var idxProp = so.FindProperty("bodyMaterialIndex"); idxProp.arraySize = bodyIdx.Count;
-        for (int i = 0; i < bodyIdx.Count; i++) idxProp.GetArrayElementAtIndex(i).intValue = bodyIdx[i];
         SetArray(so.FindProperty("wheels"), wheels.Cast<Object>().ToList());
         so.FindProperty("wheelRadiusM").floatValue = wheelR;
         so.ApplyModifiedPropertiesWithoutUndo();

@@ -85,7 +85,6 @@
 
 ## CollisionDetector — playerBike/CollisionVolume
   bike = playerBike (BicycleController)
-  route = RiderRoute (RiderRoute)
   collisionLayers = 3840 (Vehicle, Pedestrian, StaticObstacle, Cyclist)
   cooldownSec = 1
 
@@ -221,9 +220,6 @@
   speedLimitKmh = 50
   lateralAccelMps2 = 2
   minConnectorSpeedKmh = 10
-  straightWeight = 70
-  rightWeight = 20
-  leftWeight = 10
   placeSignals = false
   paintStopLines = true
   stopLinePaintWidthM = 0.4
@@ -237,10 +233,6 @@
   arms[0].stopLineDistanceM = 7.5
   arms[0].approachLengthM = 30
   arms[0].departureLengthM = 30
-  arms[0].customWeights = true
-  arms[0].straightWeight = 90
-  arms[0].rightWeight = 5
-  arms[0].leftWeight = 5
   arms[0].curbDistanceM = 6
   arms[0].leftCurbDistanceM = 0
   arms[0].crosswalkWidthM = 3
@@ -254,10 +246,6 @@
   arms[1].stopLineDistanceM = 7.5
   arms[1].approachLengthM = 30
   arms[1].departureLengthM = 30
-  arms[1].customWeights = true
-  arms[1].straightWeight = 90
-  arms[1].rightWeight = 5
-  arms[1].leftWeight = 5
   arms[1].curbDistanceM = 6
   arms[1].leftCurbDistanceM = 0
   arms[1].crosswalkWidthM = 3
@@ -271,10 +259,6 @@
   arms[2].stopLineDistanceM = 9
   arms[2].approachLengthM = 30
   arms[2].departureLengthM = 30
-  arms[2].customWeights = false
-  arms[2].straightWeight = 70
-  arms[2].rightWeight = 20
-  arms[2].leftWeight = 10
   arms[2].curbDistanceM = 4.5
   arms[2].leftCurbDistanceM = 0
   arms[2].crosswalkWidthM = 3
@@ -287,9 +271,6 @@
   speedLimitKmh = 50
   lateralAccelMps2 = 2
   minConnectorSpeedKmh = 10
-  straightWeight = 70
-  rightWeight = 20
-  leftWeight = 10
   placeSignals = false
   paintStopLines = true
   stopLinePaintWidthM = 0.4
@@ -303,10 +284,6 @@
   arms[0].stopLineDistanceM = 7.5
   arms[0].approachLengthM = 30
   arms[0].departureLengthM = 30
-  arms[0].customWeights = true
-  arms[0].straightWeight = 90
-  arms[0].rightWeight = 5
-  arms[0].leftWeight = 5
   arms[0].curbDistanceM = 6
   arms[0].leftCurbDistanceM = 0
   arms[0].crosswalkWidthM = 3
@@ -320,10 +297,6 @@
   arms[1].stopLineDistanceM = 7.5
   arms[1].approachLengthM = 30
   arms[1].departureLengthM = 30
-  arms[1].customWeights = true
-  arms[1].straightWeight = 90
-  arms[1].rightWeight = 5
-  arms[1].leftWeight = 5
   arms[1].curbDistanceM = 6
   arms[1].leftCurbDistanceM = 0
   arms[1].crosswalkWidthM = 3
@@ -337,10 +310,6 @@
   arms[2].stopLineDistanceM = 10.9
   arms[2].approachLengthM = 30
   arms[2].departureLengthM = 30
-  arms[2].customWeights = true
-  arms[2].straightWeight = 20
-  arms[2].rightWeight = 40
-  arms[2].leftWeight = 40
   arms[2].curbDistanceM = 4.45
   arms[2].leftCurbDistanceM = 4.8
   arms[2].crosswalkWidthM = 3
@@ -353,9 +322,6 @@
   speedLimitKmh = 50
   lateralAccelMps2 = 2
   minConnectorSpeedKmh = 10
-  straightWeight = 70
-  rightWeight = 20
-  leftWeight = 10
   placeSignals = true
   paintStopLines = true
   stopLinePaintWidthM = 0.4
@@ -369,10 +335,6 @@
   arms[0].stopLineDistanceM = 14.7
   arms[0].approachLengthM = 30
   arms[0].departureLengthM = 30
-  arms[0].customWeights = true
-  arms[0].straightWeight = 20
-  arms[0].rightWeight = 40
-  arms[0].leftWeight = 40
   arms[0].curbDistanceM = 4.45
   arms[0].leftCurbDistanceM = 4.15
   arms[0].crosswalkWidthM = 3
@@ -386,10 +348,6 @@
   arms[1].stopLineDistanceM = 15.4
   arms[1].approachLengthM = 30
   arms[1].departureLengthM = 30
-  arms[1].customWeights = false
-  arms[1].straightWeight = 70
-  arms[1].rightWeight = 20
-  arms[1].leftWeight = 10
   arms[1].curbDistanceM = 4.65
   arms[1].leftCurbDistanceM = 4.8
   arms[1].crosswalkWidthM = 3
@@ -403,10 +361,6 @@
   arms[2].stopLineDistanceM = 13.1
   arms[2].approachLengthM = 30
   arms[2].departureLengthM = 30
-  arms[2].customWeights = true
-  arms[2].straightWeight = 90
-  arms[2].rightWeight = 5
-  arms[2].leftWeight = 5
   arms[2].curbDistanceM = 6.15
   arms[2].leftCurbDistanceM = 6.45
   arms[2].crosswalkWidthM = 3
@@ -420,10 +374,6 @@
   arms[3].stopLineDistanceM = 18
   arms[3].approachLengthM = 30
   arms[3].departureLengthM = 30
-  arms[3].customWeights = true
-  arms[3].straightWeight = 90
-  arms[3].rightWeight = 5
-  arms[3].leftWeight = 5
   arms[3].curbDistanceM = 6.45
   arms[3].leftCurbDistanceM = 6.15
   arms[3].crosswalkWidthM = 3
@@ -436,9 +386,6 @@
   speedLimitKmh = 50
   lateralAccelMps2 = 2
   minConnectorSpeedKmh = 10
-  straightWeight = 70
-  rightWeight = 20
-  leftWeight = 10
   placeSignals = true
   paintStopLines = true
   stopLinePaintWidthM = 0.4
@@ -452,10 +399,6 @@
   arms[0].stopLineDistanceM = 14.9
   arms[0].approachLengthM = 30
   arms[0].departureLengthM = 30
-  arms[0].customWeights = true
-  arms[0].straightWeight = 20
-  arms[0].rightWeight = 40
-  arms[0].leftWeight = 40
   arms[0].curbDistanceM = 4.8
   arms[0].leftCurbDistanceM = 4.65
   arms[0].crosswalkWidthM = 3
@@ -469,10 +412,6 @@
   arms[1].stopLineDistanceM = 14.7
   arms[1].approachLengthM = 30
   arms[1].departureLengthM = 30
-  arms[1].customWeights = false
-  arms[1].straightWeight = 70
-  arms[1].rightWeight = 20
-  arms[1].leftWeight = 10
   arms[1].curbDistanceM = 4.65
   arms[1].leftCurbDistanceM = 4.8
   arms[1].crosswalkWidthM = 3
@@ -486,10 +425,6 @@
   arms[2].stopLineDistanceM = 12.9
   arms[2].approachLengthM = 30
   arms[2].departureLengthM = 30
-  arms[2].customWeights = true
-  arms[2].straightWeight = 90
-  arms[2].rightWeight = 5
-  arms[2].leftWeight = 5
   arms[2].curbDistanceM = 6.45
   arms[2].leftCurbDistanceM = 6.15
   arms[2].crosswalkWidthM = 3
@@ -503,10 +438,6 @@
   arms[3].stopLineDistanceM = 18
   arms[3].approachLengthM = 30
   arms[3].departureLengthM = 30
-  arms[3].customWeights = true
-  arms[3].straightWeight = 90
-  arms[3].rightWeight = 5
-  arms[3].leftWeight = 5
   arms[3].curbDistanceM = 6.15
   arms[3].leftCurbDistanceM = 6.45
   arms[3].crosswalkWidthM = 3
@@ -567,7 +498,6 @@
   onlyBermaRoute = true
 
 ## ParkedVehicle — 27 instancias (resumen por campo)
-  modelType = "hatchback" (x8) | "suv" (x7) | "sedan" (x6) | "taxi" (x4) | "coupe" (x2)
   lengthM = 4.22 (x10) | 3.31 (x8) | 4.21 (x7) | 3.93 (x2)
   widthM = 1.81 (x10) | 1.64 (x8) | 2.11 (x7) | 1.87 (x2)
   paintBody = false

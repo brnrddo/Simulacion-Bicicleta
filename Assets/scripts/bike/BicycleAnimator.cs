@@ -66,6 +66,7 @@ public class BicycleAnimator : MonoBehaviour
     [SerializeField] private bool showAxisGizmos = true;
 
     [Header("Inclinacion (solo modelo, nunca camara)")]
+    [Tooltip("Inclina el modelo de la bici en las curvas (solo el modelo; la camara no se inclina).")]
     [SerializeField] private bool applyLean = true;
 
     [Tooltip("Fraccion de la inclinacion fisica que se muestra. Reportar este valor: " +
@@ -90,6 +91,13 @@ public class BicycleAnimator : MonoBehaviour
     private float displayedLeanDeg, leanVelRef;
     private float wheelSpinDeg;
     private Vector3 smoothedGroundNormal = Vector3.up;
+
+    private void Awake()
+    {
+        // La inclinacion visual es parte de lo que ve el participante: queda en el registro de cada sesion
+        ExperimentLogger.RegisterMeta("apply_lean", applyLean.ToString());
+        ExperimentLogger.RegisterMeta("lean_visual_gain", leanVisualGain.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+    }
 
     private void Start()
     {

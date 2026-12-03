@@ -1900,6 +1900,12 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **Escena en texto:** `test.unity` se guardaba en binario porque el `TerrainData` del terreno iba dentro de la escena (Unity guarda ese tipo siempre en binario). Se movió a `AssetsLab/Generated/Terreno_test.asset`, con su capa de pasto en `Terreno_test_Pasto.terrainlayer` (también iba dentro de la escena), y la escena quedó en YAML (13.8 MB); git la trata como texto y muestra sus diffs.
 - **Volcado:** `SimBici > Dump Scene Parameters` escribe `Documentacion/Parametros_escena_test.txt` con todos los valores de los 265 componentes de SimBici, de referencia para la limpieza de parámetros.
 
+### 2026-12-03: limpieza de campos sin uso (F1 del plan de parámetros)
+
+- **Borrados** (nadie los leía): `CarMovement`, `CollisionDetector.route`, `TrafficVehicle.bodyMaterialIndex`, `LaneConnection.weight` (sin uso desde E2), `LaneConflict.sSelfEnd`, `ParkedVehicle.modelType` y los pesos de giro de `IntersectionLaneBuilder`.
+- **Inspector:** `TrafficVehicle.Params` oculto, `RiderRoute.debug*` de solo lectura, diagnóstico de `ScreenFader` apagado y tooltips con unidad en 90 parámetros.
+- **`_meta.txt`:** agrega `master_seed`, `apply_lean` y `lean_visual_gain`.
+
 ## 21. Referencias
 
 - Beck, B., Chong, D., Olivier, J., Perkins, M., Tsay, A., Rushford, A., Li, L., Cameron, P., Fry, R., & Johnson, M. (2019). How much space do drivers provide when passing cyclists? Understanding the impact of motor vehicle and infrastructure characteristics on passing distance. *Accident Analysis & Prevention, 128*, 253–260. https://doi.org/10.1016/j.aap.2019.03.007

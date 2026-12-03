@@ -35,7 +35,6 @@ public class BikeConflictZone : MonoBehaviour
     // Por entrada: tramos de bici que llegan al cruce -> metros desde su FINAL hasta el cruce
     private readonly List<Dictionary<CyclistPath, float>> reach = new List<Dictionary<CyclistPath, float>>();
 
-    public void SetEntries(List<Entry> list) => entries = list;
 
     /// <summary>
     /// Arma, por entrada, los tramos desde los que la bici puede llegar al cruce y la distancia

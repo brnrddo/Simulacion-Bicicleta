@@ -127,7 +127,7 @@ public class IntersectionLaneBuilderEditor : Editor
 
                 if (fed)
                 {
-                    SetNextLanes(arm.feedFrom, new List<(TrafficLane, float)> { (lane, 1f) });
+                    SetNextLanes(arm.feedFrom, new List<TrafficLane> { lane });
                     log.AppendLine($"  {arm.feedFrom.name} -> {name}");
                 }
             }
@@ -155,7 +155,7 @@ public class IntersectionLaneBuilderEditor : Editor
                 float speed = cont ? GetSpeedLimit(arm.continueTo) : b.speedLimitKmh;
                 string name = $"{b.prefix}_{code}_Out{(arm.outLanes > 1 ? j.ToString() : "")}";
                 var lane = CreateLane(root.transform, name, start, dir, end, dir, speed, b.laneWidthM);
-                if (cont) SetNextLanes(lane, new List<(TrafficLane, float)> { (arm.continueTo, 1f) });
+                if (cont) SetNextLanes(lane, new List<TrafficLane> { arm.continueTo });
 
                 outs.Add(new GenLane { lane = lane, arm = arm, start = start, end = end, heading = dir, index = j });
             }
@@ -166,19 +166,17 @@ public class IntersectionLaneBuilderEditor : Editor
         var conns = new List<GenConn>();
         foreach (var gi in ins)
         {
-            var next = new List<(TrafficLane, float)>();
+            var next = new List<TrafficLane>();
             foreach (var go in outs)
             {
                 if (go.arm == gi.arm) continue;
                 float dot = Vector3.Dot(gi.heading, go.heading);
                 if (dot < -StraightDot) continue;
 
-                MovementKind kind; float weight;
-                var w = gi.arm.customWeights ? (gi.arm.straightWeight, gi.arm.rightWeight, gi.arm.leftWeight)
-                                             : (b.straightWeight, b.rightWeight, b.leftWeight);
-                if (dot > StraightDot) { kind = MovementKind.Straight; weight = w.Item1; nStraight++; }
-                else if (Vector3.Cross(gi.heading, go.heading).y > 0f) { kind = MovementKind.Right; weight = w.Item2; nRight++; }
-                else { kind = MovementKind.Left; weight = w.Item3; nLeft++; }
+                MovementKind kind;
+                if (dot > StraightDot) { kind = MovementKind.Straight; nStraight++; }
+                else if (Vector3.Cross(gi.heading, go.heading).y > 0f) { kind = MovementKind.Right; nRight++; }
+                else { kind = MovementKind.Left; nLeft++; }
 
                 string from = IntersectionController.ApproachCode(gi.arm.approach);
                 string to = IntersectionController.ApproachCode(go.arm.approach);
@@ -187,8 +185,8 @@ public class IntersectionLaneBuilderEditor : Editor
 
                 var conn = CreateLane(root.transform, name, gi.end, gi.heading, go.start, go.heading, b.speedLimitKmh,
                                       b.laneWidthM, kind == MovementKind.Straight ? 1f / 3f : 0.4f);
-                SetNextLanes(conn, new List<(TrafficLane, float)> { (go.lane, 1f) });
-                next.Add((conn, weight));
+                SetNextLanes(conn, new List<TrafficLane> { go.lane });
+                next.Add(conn);
 
                 // Limite en curva: v = sqrt(a_lat * R_min), acotado entre el minimo y el limite de la calle
                 float rMin = MinRadius(conn);
@@ -217,7 +215,7 @@ public class IntersectionLaneBuilderEditor : Editor
 
         log.Insert(0, $"[IntersectionLaneBuilder] {b.name}: {ins.Count} In, {outs.Count} Out, " +
                       $"conectores {nStraight} rectos / {nRight} derecha / {nLeft} izquierda " +
-                      $"(pesos {b.straightWeight}/{b.rightWeight}/{b.leftWeight}), {nConflicts} puntos de conflicto\n");
+                      $"{nConflicts} puntos de conflicto\n");
         return log.ToString();
     }
 
@@ -282,7 +280,7 @@ public class IntersectionLaneBuilderEditor : Editor
         return lane;
     }
 
-    private static void SetNextLanes(TrafficLane lane, List<(TrafficLane lane, float weight)> next)
+    private static void SetNextLanes(TrafficLane lane, List<TrafficLane> next)
     {
         var so = new SerializedObject(lane);
         var list = so.FindProperty("nextLanes");
@@ -290,8 +288,7 @@ public class IntersectionLaneBuilderEditor : Editor
         for (int i = 0; i < next.Count; i++)
         {
             var e = list.GetArrayElementAtIndex(i);
-            e.FindPropertyRelative("lane").objectReferenceValue = next[i].lane;
-            e.FindPropertyRelative("weight").floatValue = next[i].weight;
+            e.FindPropertyRelative("lane").objectReferenceValue = next[i];
         }
         so.ApplyModifiedProperties();  // con Undo: puede tocar carriles existentes (feedFrom)
     }
@@ -495,8 +492,8 @@ public class IntersectionLaneBuilderEditor : Editor
                 else if (TrafficRules.Yields(c.kind, cc, a.kind, ca)) { modeC = ConflictMode.Yield; modeA = ConflictMode.OccupancyOnly; }
                 else { modeA = modeC = ConflictMode.OccupancyOnly; }
 
-                lists[a].Add(new LaneConflict { other = c.lane, sSelf = sA, sSelfEnd = sAEnd, sOther = sC, sOtherEnd = sCEnd, mode = modeA });
-                lists[c].Add(new LaneConflict { other = a.lane, sSelf = sC, sSelfEnd = sCEnd, sOther = sA, sOtherEnd = sAEnd, mode = modeC });
+                lists[a].Add(new LaneConflict { other = c.lane, sSelf = sA, sOther = sC, sOtherEnd = sCEnd, mode = modeA });
+                lists[c].Add(new LaneConflict { other = a.lane, sSelf = sC, sOther = sA, sOtherEnd = sAEnd, mode = modeC });
                 count++;
 
                 string who = separated ? "separados por el semaforo"
@@ -516,7 +513,6 @@ public class IntersectionLaneBuilderEditor : Editor
                 var e = list.GetArrayElementAtIndex(i);
                 e.FindPropertyRelative("other").objectReferenceValue = kv.Value[i].other;
                 e.FindPropertyRelative("sSelf").floatValue = kv.Value[i].sSelf;
-                e.FindPropertyRelative("sSelfEnd").floatValue = kv.Value[i].sSelfEnd;
                 e.FindPropertyRelative("sOther").floatValue = kv.Value[i].sOther;
                 e.FindPropertyRelative("sOtherEnd").floatValue = kv.Value[i].sOtherEnd;
                 e.FindPropertyRelative("mode").enumValueIndex = (int)kv.Value[i].mode;

@@ -11,22 +11,24 @@ using UnityEngine;
 [ExecuteAlways]
 public class ParkedVehicle : MonoBehaviour
 {
-    [SerializeField] private string modelType = "auto";
+    [Tooltip("Largo del auto (m).")]
     [SerializeField] private float lengthM = 4.3f;
+    [Tooltip("Ancho del auto (m).")]
     [SerializeField] private float widthM = 1.85f;
+    [Tooltip("Pinta la carroceria con bodyColor.")]
     [SerializeField] private bool paintBody = true;
+    [Tooltip("Color de la carroceria.")]
     [SerializeField] private Color bodyColor = Color.white;
     [SerializeField] private Renderer body;
 
     private static readonly int BodyColorId = Shader.PropertyToID("_BodyColor");
 
-    public string ModelType => modelType;
     public float LengthM => lengthM;
     public float WidthM => widthM;
 
-    public void Setup(string type, float length, float width, Renderer bodyRenderer, bool paint, Color color)
+    public void Setup(float length, float width, Renderer bodyRenderer, bool paint, Color color)
     {
-        modelType = type; lengthM = length; widthM = width; body = bodyRenderer; paintBody = paint; bodyColor = color;
+        lengthM = length; widthM = width; body = bodyRenderer; paintBody = paint; bodyColor = color;
         Apply();
     }
 

@@ -31,6 +31,7 @@ public class CrashResetHandler : MonoBehaviour
     [SerializeField] private float respawnDistanceM = 0f;
 
     [Header("Tiempos (s)")]
+    [Tooltip("Duracion del fundido a negro despues de un choque (s).")]
     [SerializeField] private float fadeOutSec = 0.4f;
     [Tooltip("Tiempo en negro despues de reposicionar.")]
     [SerializeField] private float holdBlackSec = 1.5f;
@@ -46,7 +47,9 @@ public class CrashResetHandler : MonoBehaviour
     [SerializeField] private float releaseTimeoutSec = 15f;
 
     [Header("Reinicio manual (experimentador)")]
+    [Tooltip("Permite reiniciar al ciclista con una tecla (pruebas).")]
     [SerializeField] private bool allowManualReset = true;
+    [Tooltip("Tecla del reinicio manual.")]
     [SerializeField] private Key manualResetKey = Key.R;
 
     public bool IsResetting { get; private set; }

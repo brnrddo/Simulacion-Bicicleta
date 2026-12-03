@@ -36,6 +36,7 @@ public class StopLine : MonoBehaviour
     [SerializeField] private Approach approach;
 
     [Header("Acceso del ciclista (en un CyclistPath)")]
+    [Tooltip("Linea del ciclista (va en un CyclistPath) en vez de la de los autos (en un carril).")]
     [SerializeField] private bool isCyclistApproach;
     [Tooltip("Solo ciclista por la vereda: paso peatonal que cruza. La linea sigue su fase peatonal.")]
     [SerializeField] private Crosswalk crosswalk;
@@ -63,14 +64,6 @@ public class StopLine : MonoBehaviour
     private bool insideIntersection;
     private double crossTimeS;
     private string crossPhase;
-
-    public void Configure(IntersectionController c, Approach a, ApproachControl ctrl, bool cyclist = false)
-    {
-        controller = c;
-        approach = a;
-        control = ctrl;
-        isCyclistApproach = cyclist;
-    }
 
     private void Awake()
     {

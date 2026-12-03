@@ -43,15 +43,23 @@ public class CyclistManager : MonoBehaviour
     [SerializeField] private float sampleSpacingM = 0.5f;
 
     [Header("Modelo (NpcCyclistModel) [VERIFICAR]")]
+    [Tooltip("Velocidad deseada media de los ciclistas NPC (m/s).")]
     [SerializeField] private float speedMeanMps = NpcCyclistModel.SpeedMean;
+    [Tooltip("Desviacion estandar de la velocidad deseada (m/s).")]
     [SerializeField] private float speedSdMps = NpcCyclistModel.SpeedSd;
+    [Tooltip("Velocidad deseada minima y maxima (m/s): el sorteo se recorta a este rango.")]
     [SerializeField] private Vector2 speedRangeMps = new Vector2(NpcCyclistModel.SpeedMin, NpcCyclistModel.SpeedMax);
+    [Tooltip("IDM: tiempo de separacion con el de adelante (s).")]
     [SerializeField] private float timeHeadwayS = 1.0f;
+    [Tooltip("IDM: distancia minima detenido (m).")]
     [SerializeField] private float minGapM = 0.8f;
+    [Tooltip("IDM: aceleracion maxima (m/s2).")]
     [SerializeField] private float maxAccelMps2 = 1.0f;
+    [Tooltip("IDM: desaceleracion comoda (m/s2).")]
     [SerializeField] private float comfortDecelMps2 = 2.0f;
 
     [Header("Participante y entorno")]
+    [Tooltip("Al empezar, ningun NPC aparece a menos de esto del participante (m, por la ciclovia).")]
     [SerializeField] private float minSpawnFromRiderM = 25f;
     [Tooltip("El participante esta en la ciclovia si va a menos de esto del eje (m).")]
     [SerializeField] private float riderInLaneM = 1.2f;

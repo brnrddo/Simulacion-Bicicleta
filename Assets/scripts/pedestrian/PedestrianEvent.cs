@@ -27,6 +27,7 @@ public class PedestrianEvent : MonoBehaviour
 {
     public enum EventType { NearPass, Jaywalk }
 
+    [Tooltip("Pasada cercana o cruce fuera del paso.")]
     [SerializeField] private EventType type = EventType.NearPass;
     [Tooltip("Punto del evento sobre la red del ciclista.")]
     [SerializeField] private CyclistPath path;
@@ -41,6 +42,7 @@ public class PedestrianEvent : MonoBehaviour
     [SerializeField] private float nearPassTriggerS = 10f;
 
     [Header("Cruce fuera del paso")]
+    [Tooltip("Cruce fuera del paso: el peaton parte cuando al ciclista le faltan entre estos segundos para llegar (s, sorteado).")]
     [SerializeField] private Vector2 jaywalkTriggerS = new Vector2(3f, 4f);
     [Tooltip("Sale desde la derecha del ciclista (si no, desde la izquierda).")]
     [SerializeField] private bool jaywalkFromRight = true;
@@ -52,7 +54,9 @@ public class PedestrianEvent : MonoBehaviour
     [SerializeField] private float jaywalkSpawnS = 15f;
 
     [Header("General")]
+    [Tooltip("El evento ocurre una sola vez por sesion.")]
     [SerializeField] private bool oneShot = true;
+    [Tooltip("Desplazamiento de la semilla de este evento (distinto para cada evento).")]
     [SerializeField] private int seedOffset = 3100;
 
     private enum Phase { Armed, Waiting, Active, Done }

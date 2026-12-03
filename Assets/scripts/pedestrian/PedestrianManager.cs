@@ -43,9 +43,13 @@ public class PedestrianManager : MonoBehaviour
     [SerializeField] private List<PedestrianAgent> prefabs = new List<PedestrianAgent>();
 
     [Header("Marcha (Knoblauch et al., 1996)")]
+    [Tooltip("Velocidad de marcha media (m/s).")]
     [SerializeField] private float speedMeanMps = PedestrianRules.SpeedMean;
+    [Tooltip("Desviacion estandar de la velocidad de marcha (m/s).")]
     [SerializeField] private float speedSdMps = PedestrianRules.SpeedSd;
+    [Tooltip("Velocidad de marcha minima y maxima (m/s).")]
     [SerializeField] private Vector2 speedRangeMps = new Vector2(PedestrianRules.SpeedMin, PedestrianRules.SpeedMax);
+    [Tooltip("Distancia minima y maxima a la que se elige cada destino nuevo (m).")]
     [SerializeField] private Vector2 destinationDistanceM = new Vector2(30f, 200f);
     [SerializeField, Range(0f, 1f)] private float idleProbability = 0.3f;
     [Tooltip("Probabilidad de aceptar un destino que obliga a cruzar la calzada (1 = cualquier destino). Con valores " +
@@ -60,13 +64,17 @@ public class PedestrianManager : MonoBehaviour
     [SerializeField] private float carComfortDecelMps2 = 2.5f;
 
     [Header("Ciclista")]
+    [Tooltip("El peaton se detiene si tiene al ciclista a menos de esto adelante (m). No en la vereda: ahi lo esquiva.")]
     [SerializeField] private float yieldToBikeAheadM = 2.5f;
+    [Tooltip("Ningun peaton aparece a menos de esto del ciclista (m).")]
     [SerializeField] private float noSpawnNearBikeM = 25f;
     [Tooltip("Medio ancho del manubrio (m): holgura peaton-manubrio del registro (ped_clearance_m).")]
     [SerializeField] private float handlebarHalfWidthM = 0.3f;
 
     [Header("Fuerza social (Helbing & Molnar, 1995; eliptica II de Johansson et al., 2007)")]
+    [Tooltip("Movimiento con fuerza social (se esquivan); si no, siguen su camino sin esquivarse.")]
     [SerializeField] private bool useSocialForce = true;
+    [Tooltip("Fuerza social: tiempo de relajacion hacia la velocidad deseada (s).")]
     [SerializeField] private float sfmTauS = 0.5f;
     [Tooltip("Intensidad de la repulsion entre peatones (m/s2). [VERIFICAR]")]
     [SerializeField] private float sfmA = 3f;
@@ -83,6 +91,7 @@ public class PedestrianManager : MonoBehaviour
     [SerializeField] private float bikeRadiusM = 0.6f;
 
     [Header("Reproducibilidad")]
+    [Tooltip("Desplazamiento de la semilla de los peatones (TrafficManager.CreateRng).")]
     [SerializeField] private int seedOffset = 3000;
 
     public static PedestrianManager Instance { get; private set; }

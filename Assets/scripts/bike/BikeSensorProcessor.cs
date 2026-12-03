@@ -136,6 +136,7 @@ public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
 
     // ------------------------------------------------------------
     [Header("Deteccion de conexion")]
+    [Tooltip("Si no llegan datos de la bici por mas de esto (s), la bici deja de ser la fuente activa.")]
     [SerializeField] private float dataStaleTimeoutSec = 0.5f;
 
     // ------------------------------------------------------------
