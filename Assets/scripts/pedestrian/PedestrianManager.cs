@@ -10,7 +10,11 @@
 //     (a veces se detienen 2-8 s). Nunca aparecen ni desaparecen a la vista.
 //   - Pasos con semaforo: solo empiezan con "caminar" si alcanzan a terminar.
 //     Pasos cebra: empiezan si los autos que se acercan pueden detenerse.
-//   - Ceden al ciclista si lo tienen justo adelante (no los scriptados).
+//   - Ceden al ciclista si lo tienen justo adelante (no los scriptados), salvo
+//     que la bici vaya por la vereda (E5): ahi siguen caminando y la esquivan
+//     con la fuerza social (si no, quedarian todos detenidos frente a ella).
+//   - Registro continuo: peaton mas cercano al ciclista y holgura al manubrio.
+//   - Esquivan tambien a los ciclistas NPC de la ciclovia (E6).
 //   - Movimiento con el modelo de fuerza social (SocialForce): impulso hacia
 //     la esquina siguiente del camino + repulsion de los otros peatones, del
 //     ciclista y de los autos junto al cruce. La posicion se ajusta al NavMesh
@@ -27,9 +31,11 @@ using UnityEngine.AI;
 [DefaultExecutionOrder(15)]  // antes de TrafficManager (20): los autos ven a los peatones ya movidos
 public class PedestrianManager : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float pedestriansPer100m { get => Experimento.Config.peatones.porCada100m; set => Experimento.Config.peatones.porCada100m = value; }
+    private float crossingProbability => Experimento.Config.peatones.probabilidadCruzarPct / 100f;
+
     [Header("Densidad (configurable por condicion)")]
-    [Tooltip("Peatones por cada 100 m de vereda.")]
-    [SerializeField, Min(0f)] private float pedestriansPer100m = 2f;
     [Tooltip("Largo total de vereda (m). Lo calcula SimBici > Build Pedestrian Setup.")]
     [SerializeField] private float sidewalkLengthM = 0f;
     [Tooltip("Zonas de vereda donde aparecer y elegir destinos (las calcula el setup).")]
@@ -39,28 +45,31 @@ public class PedestrianManager : MonoBehaviour
     [SerializeField] private List<PedestrianAgent> prefabs = new List<PedestrianAgent>();
 
     [Header("Marcha (Knoblauch et al., 1996)")]
+    [Tooltip("Velocidad de marcha media (m/s).")]
     [SerializeField] private float speedMeanMps = PedestrianRules.SpeedMean;
+    [Tooltip("Desviacion estandar de la velocidad de marcha (m/s).")]
     [SerializeField] private float speedSdMps = PedestrianRules.SpeedSd;
+    [Tooltip("Velocidad de marcha minima y maxima (m/s).")]
     [SerializeField] private Vector2 speedRangeMps = new Vector2(PedestrianRules.SpeedMin, PedestrianRules.SpeedMax);
+    [Tooltip("Distancia minima y maxima a la que se elige cada destino nuevo (m).")]
     [SerializeField] private Vector2 destinationDistanceM = new Vector2(30f, 200f);
     [SerializeField, Range(0f, 1f)] private float idleProbability = 0.3f;
-    [Tooltip("Probabilidad de aceptar un destino que obliga a cruzar la calzada (1 = cualquier destino). Con valores " +
-             "bajos los peatones pasean mas por su lado de la calle y no se acumulan en los pocos pasos peatonales. [VERIFICAR]")]
-    [SerializeField, Range(0f, 1f)] private float crossingProbability = 0.35f;
     [SerializeField] private Vector2 idleDurationS = new Vector2(2f, 8f);
 
     [Header("Cruces")]
     [Tooltip("Paso cebra: el peaton no cruza frente a un auto que llega antes de esto (s) y no alcanza a frenar.")]
     [SerializeField] private float zebraPedestrianGapS = 4f;
-    [Tooltip("Desaceleracion comoda con la que un auto puede detenerse ante un paso cebra (m/s2).")]
-    [SerializeField] private float carComfortDecelMps2 = 2.5f;
 
     [Header("Ciclista")]
+    [Tooltip("El peaton se detiene si tiene al ciclista a menos de esto adelante (m). No en la vereda: ahi lo esquiva.")]
     [SerializeField] private float yieldToBikeAheadM = 2.5f;
+    [Tooltip("Ningun peaton aparece a menos de esto del ciclista (m).")]
     [SerializeField] private float noSpawnNearBikeM = 25f;
 
     [Header("Fuerza social (Helbing & Molnar, 1995; eliptica II de Johansson et al., 2007)")]
+    [Tooltip("Movimiento con fuerza social (se esquivan); si no, siguen su camino sin esquivarse.")]
     [SerializeField] private bool useSocialForce = true;
+    [Tooltip("Fuerza social: tiempo de relajacion hacia la velocidad deseada (s).")]
     [SerializeField] private float sfmTauS = 0.5f;
     [Tooltip("Intensidad de la repulsion entre peatones (m/s2). [VERIFICAR]")]
     [SerializeField] private float sfmA = 3f;
@@ -77,6 +86,7 @@ public class PedestrianManager : MonoBehaviour
     [SerializeField] private float bikeRadiusM = 0.6f;
 
     [Header("Reproducibilidad")]
+    [Tooltip("Desplazamiento de la semilla de los peatones (TrafficManager.CreateRng).")]
     [SerializeField] private int seedOffset = 3000;
 
     public static PedestrianManager Instance { get; private set; }
@@ -104,6 +114,8 @@ public class PedestrianManager : MonoBehaviour
     private readonly List<List<PedestrianAgent>> gridPool = new List<List<PedestrianAgent>>();
     private Vector3 bikePrevPos;
     private Vector2 bikeVel;
+    private int nearestId = -1;
+    private float nearestM = float.NaN, nearestClearanceM = float.NaN;
 
     private void Awake()
     {
@@ -112,6 +124,10 @@ public class PedestrianManager : MonoBehaviour
         crosswalks.AddRange(FindObjectsByType<Crosswalk>(FindObjectsSortMode.None));
         crosswalks.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
         path = new NavMeshPath();
+
+        var inv = CultureInfo.InvariantCulture;
+        ExperimentLogger.RegisterContinuousColumns("ped_nearest_id,ped_nearest_m,ped_clearance_m", sb =>
+            sb.Append(nearestId).Append(',').Append(nearestM.ToString("F3", inv)).Append(',').Append(nearestClearanceM.ToString("F3", inv)));
     }
 
     private void OnDestroy()
@@ -211,6 +227,28 @@ public class PedestrianManager : MonoBehaviour
         }
         for (int i = agents.Count - 1; i >= 0; i--)
             if (!agents[i].gameObject.activeSelf) agents.RemoveAt(i);
+        UpdateNearest();
+    }
+
+    /// <summary>Peaton mas cercano al ciclista (en planta) y holgura entre su cuerpo y el extremo del manubrio.</summary>
+    private void UpdateNearest()
+    {
+        nearestId = -1; nearestM = float.NaN; nearestClearanceM = float.NaN;
+        if (bike == null) return;
+        Vector3 bp = bike.RiderPosition;
+        float best = float.PositiveInfinity;
+        PedestrianAgent bestA = null;
+        foreach (var a in agents)
+        {
+            if (!a.gameObject.activeInHierarchy) continue;
+            Vector3 d = a.Position - bp; d.y = 0f;
+            float m = d.sqrMagnitude;
+            if (m < best) { best = m; bestA = a; }
+        }
+        if (bestA == null) return;
+        nearestId = bestA.Id;
+        nearestM = Mathf.Sqrt(best);
+        nearestClearanceM = nearestM - bestA.RadiusM - bike.HandlebarHalfWidthM;
     }
 
     /// <summary>Peaton fuera de las veredas: se desactiva cuando esta lejos y detras del ciclista.</summary>
@@ -276,8 +314,8 @@ public class PedestrianManager : MonoBehaviour
             }
         }
 
-        // Ceder al ciclista que tiene justo adelante
-        if (bike != null)
+        // Ceder al ciclista que tiene justo adelante (no si va por la vereda: ahi se esquiva con la fuerza social)
+        if (bike != null && !CyclistPath.IsOnSidewalkHeight(bike.transform.position))
         {
             Vector3 rel = bike.RiderPosition - pos; rel.y = 0f;
             float along = Vector3.Dot(rel, dir);
@@ -380,6 +418,17 @@ public class PedestrianManager : MonoBehaviour
         // Ciclista
         if (bike != null)
             acc += SocialForce.Repulsion(p, vel, heading, XZ(bike.RiderPosition), bikeVel, a.RadiusM + bikeRadiusM, sfm);
+
+        // Ciclistas NPC de la ciclovia (E6): como al participante
+        var npcs = CyclistManager.Instance;
+        if (npcs != null)
+            foreach (var c in npcs.Agents)
+            {
+                Vector3 d3 = c.transform.position - pos; d3.y = 0f;
+                if (d3.sqrMagnitude > sfm.range * sfm.range) continue;
+                acc += SocialForce.Repulsion(p, vel, heading, XZ(c.transform.position), XZ(c.transform.forward) * c.Speed,
+                                             a.RadiusM + bikeRadiusM, sfm);
+            }
 
         // Autos junto al cruce: repulsion desde el punto mas cercano de su rectangulo
         if (a.Crossing != null || a.WaitingAt != null)
@@ -485,7 +534,8 @@ public class PedestrianManager : MonoBehaviour
                 else if (v.NextLane == lane) d = v.Lane.LengthM - front + sLane - cw.WidthM * 0.5f;
                 else continue;
                 // El auto se detiene 1.5 m antes del borde (punto de detencion 1 m antes + 0.5 m): debe alcanzar a frenar ahi
-                if (!PedestrianRules.ZebraSafeFromCar(d - CarStopBeforeEdgeM, v.Speed, carComfortDecelMps2, 0.5f, zebraPedestrianGapS))
+                // Con la desaceleracion comoda de ESE auto (la misma con que decide ceder, TrafficManager)
+                if (!PedestrianRules.ZebraSafeFromCar(d - CarStopBeforeEdgeM, v.Speed, v.Params.comfortDecelMps2, 0.5f, zebraPedestrianGapS))
                     return false;
             }
         }

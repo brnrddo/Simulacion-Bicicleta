@@ -20,21 +20,20 @@ using UnityEngine.InputSystem;
 
 public class CrashResetHandler : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float fadeOutSec => Experimento.Config.choques.fundidoSalidaS;
+    private float holdBlackSec => Experimento.Config.choques.enNegroS;
+    private float fadeInSec => Experimento.Config.choques.fundidoEntradaS;
+    private bool allowManualReset => Experimento.Config.choques.reinicioManual;
+    private Key manualResetKey => Experimento.Config.choques.teclaReinicio;
+
     [Header("Referencias")]
     [SerializeField] private CollisionDetector collisionDetector;
     [SerializeField] private BicycleController bike;
     [SerializeField] private RiderRoute route;
     [SerializeField] private ScreenFader fader;
 
-    [Header("Punto de reaparicion")]
-    [Tooltip("Metros adelante del punto de inicio de la red del ciclista (CyclistNetwork). 0 = el inicio.")]
-    [SerializeField] private float respawnDistanceM = 0f;
-
     [Header("Tiempos (s)")]
-    [SerializeField] private float fadeOutSec = 0.4f;
-    [Tooltip("Tiempo en negro despues de reposicionar.")]
-    [SerializeField] private float holdBlackSec = 1.5f;
-    [SerializeField] private float fadeInSec = 0.6f;
 
     [Header("Liberacion de la bici")]
     [Tooltip("La bici se libera cuando la velocidad de entrada (rueda o teclado) " +
@@ -46,8 +45,6 @@ public class CrashResetHandler : MonoBehaviour
     [SerializeField] private float releaseTimeoutSec = 15f;
 
     [Header("Reinicio manual (experimentador)")]
-    [SerializeField] private bool allowManualReset = true;
-    [SerializeField] private Key manualResetKey = Key.R;
 
     public bool IsResetting { get; private set; }
     public int ResetCount { get; private set; }
@@ -108,7 +105,7 @@ public class CrashResetHandler : MonoBehaviour
             : "[CrashResetHandler] ScreenFader esta desactivado (revisa errores de ScreenFader en consola).");
 
         // 3. Reposicionar con la pantalla en negro
-        Vector3 point = route.GetRespawnPose(respawnDistanceM, out Vector3 forward);
+        Vector3 point = route.GetRespawnPose(out Vector3 forward);   // CyclistNetwork.startDistanceM
         float yaw = Quaternion.LookRotation(forward, Vector3.up).eulerAngles.y;
         bike.TeleportRider(point, yaw);
         route.ForceResync();

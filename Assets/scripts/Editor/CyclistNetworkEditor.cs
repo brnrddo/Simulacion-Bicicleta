@@ -15,6 +15,10 @@
 //    cualquiera sea su peso para los autos), del final del tramo de llegada al
 //    inicio del de salida.
 //  - Una StopLine de ciclista en cada tramo de llegada a un acceso semaforizado.
+//  - Desde E5 (2026-11-30), si hay un SidewalkRoute: los tramos "Side_<nombre>" del
+//    camino por la vereda, la rama de subida desde el tramo de bici de C2, la union
+//    con el de C3, una StopLine ligada a la fase peatonal antes de cada paso con
+//    semaforo, y los giros de autos que cruzan esos pasos ceden a la bici.
 // ============================================================
 
 using System.Collections.Generic;
@@ -80,8 +84,10 @@ public class CyclistNetworkEditor : Editor
                              .Select(t => t.position).ToList();
 
         // Autos estacionados (escenografia): el camino junto a la solera los esquiva
-        var parked = Object.FindObjectsByType<ParkedVehicle>(FindObjectsSortMode.None)
+        // (incluidos los de grupos apagados: el desvio se guarda igual y se aplica solo si el grupo esta activo)
+        var parked = Object.FindObjectsByType<ParkedVehicle>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                            .OrderBy(p => p.name, System.StringComparer.Ordinal).ToList();
+        var parkedSpans = new Dictionary<TrafficLane, List<ParkedSpan>>();
 
         // 1) Desplazamiento lateral de cada carril
         var profiles = new Dictionary<TrafficLane, Profile>();
@@ -115,8 +121,12 @@ public class CyclistNetworkEditor : Editor
                 prof.constant = curb.HasValue ? curb.Value - net.curbClearanceM : net.rightOfLaneOffsetM;
                 prof.resolved = true;
                 if (!curb.HasValue) log.AppendLine($"  AVISO: no se encontro la solera de {l.name}; se usa {net.rightOfLaneOffsetM} m del eje");
-                int nParked = AvoidParked(l, len, prof, parked, net.parkedCarClearanceM);
-                if (nParked > 0) log.AppendLine($"  {l.name}: el camino esquiva {nParked} autos estacionados");
+                var spans = ParkedSpans(l, len, prof, parked, net.parkedCarClearanceM);
+                if (spans.Count > 0)
+                {
+                    parkedSpans[l] = spans;
+                    log.AppendLine($"  {l.name}: el camino esquiva {spans.Count} autos estacionados en {spans.Select(x => x.group).Distinct().Count()} grupos (desvio segun los grupos activos)");
+                }
             }
             profiles[l] = prof;
         }
@@ -165,6 +175,7 @@ public class CyclistNetworkEditor : Editor
             }
             var path = CreatePath(root.transform, "Bike_" + l.name, pts,
                                   prof.bikeLane ? CyclistPath.Kind.BikeLane : CyclistPath.Kind.LaneRightSide, l.name);
+            if (parkedSpans.TryGetValue(l, out var laneSpans)) path.SetParkedDetours(Detours(path, laneSpans));
             bike[l] = path;
             next[path] = new List<CyclistPath>();
         }
@@ -208,6 +219,12 @@ public class CyclistNetworkEditor : Editor
         // 4b) Quitar el escalonado heredado de los carriles y de las marcas (extremos y direccion fijos)
         foreach (var l in road) LaneSmoother.Smooth(bike[l].GetComponent<SplineContainer>(), out _, out _, out _, out _);
 
+        // 4c) Camino por la vereda (E5)
+        var sidewalkCrossings = new List<CyclistPath>();
+        var sidewalkRoute = Object.FindFirstObjectByType<SidewalkRoute>();
+        int nSide = sidewalkRoute != null && sidewalkRoute.segments.Count > 0
+            ? BuildSidewalkPaths(sidewalkRoute, net.startLaneName, root.transform, road, bike, sidewalkCrossings, log) : 0;
+
         // 5) StopLines de ciclista (copian la senal del carril de autos)
         int nLines = 0;
         foreach (var l in road)
@@ -224,7 +241,7 @@ public class CyclistNetworkEditor : Editor
         }
 
         // 6) Giros de autos que cruzan caminos de bici que siguen derecho (right hook, giro izquierda)
-        int nZones = WriteBikeConflicts(lanes, bikeTurns, log);
+        int nZones = WriteBikeConflicts(lanes, bikeTurns, sidewalkCrossings, log);
 
         // 7) Inicio de la red
         var startLane = road.FirstOrDefault(l => l.name == net.startLaneName);
@@ -238,7 +255,7 @@ public class CyclistNetworkEditor : Editor
 
         int nBikeLane = profiles.Values.Count(p => p.bikeLane);
         log.Insert(0, $"[CyclistNetwork] {road.Count} tramos ({nBikeLane} por ciclovia, {road.Count - nBikeLane} junto a la solera), " +
-                      $"{nTurns} giros/cruces, {nLines} lineas de detencion, {nZones} cruces bici-giro de autos. Mayor desajuste en enlaces directos: {maxGap:F2} m {worstGap}\n");
+                      $"{nTurns} giros/cruces, {nLines} lineas de detencion, {nZones} cruces bici-giro de autos, {nSide} tramos por la vereda. Mayor desajuste en enlaces directos: {maxGap:F2} m {worstGap}\n");
         foreach (var l in road)
         {
             var p = profiles[l];
@@ -249,35 +266,141 @@ public class CyclistNetworkEditor : Editor
     }
 
     private const float ShortLaneM = 8f;
-    private const float ParkedTaperM = 8f;
 
     /// <summary>
-    /// Junto a autos estacionados a la derecha del carril, el camino pasa a 'clearance' de su costado (por la
-    /// calzada), con transiciones lineales de ParkedTaperM antes y despues. Devuelve cuantos autos esquiva.
+    /// Tramos del camino por la vereda (SidewalkRoute), encadenados; rama de subida desde el tramo de bici de
+    /// partida (CyclistNetwork.startLaneName), union con el de joinLane, y StopLine (fase peatonal) en el tramo que llega a cada paso con
+    /// semaforo. Devuelve cuantos tramos creo; agrega los cruces de pasos a 'crossings'.
     /// </summary>
-    private static int AvoidParked(TrafficLane l, float len, Profile prof, List<ParkedVehicle> parked, float clearance)
+    private static int BuildSidewalkPaths(SidewalkRoute route, string branchFromLane, Transform root, List<TrafficLane> road,
+                                          Dictionary<TrafficLane, CyclistPath> bike, List<CyclistPath> crossings, StringBuilder log)
     {
-        var spans = new List<(float s0, float s1, float offset)>();
+        var paths = new List<CyclistPath>();
+        foreach (var sg in route.segments)
+        {
+            if (sg.points == null || sg.points.Count < 2)
+            {
+                log.AppendLine($"  AVISO: el tramo de vereda {sg.name} tiene menos de 2 puntos; no se genera el camino por la vereda");
+                foreach (var p in paths) Object.DestroyImmediate(p.gameObject);
+                crossings.Clear();
+                return 0;
+            }
+            var kind = sg.kind == SidewalkRoute.SegmentKind.Sidewalk ? CyclistPath.Kind.Sidewalk : CyclistPath.Kind.Connector;
+            string source = sg.crosswalk != null ? sg.crosswalk.name : "Vereda";
+            var path = CreatePath(root, "Side_" + sg.name, sg.points, kind, source);
+            paths.Add(path);
+            if (sg.kind == SidewalkRoute.SegmentKind.Crossing) crossings.Add(path);
+        }
+        for (int i = 0; i + 1 < paths.Count; i++) SetNext(paths[i], new List<CyclistPath> { paths[i + 1] });
+
+        var from = road.FirstOrDefault(l => l.name == branchFromLane);
+        if (from != null && bike.TryGetValue(from, out var fromPath))
+        {
+            float s = ProjectS(fromPath, route.segments[0].points[0], out float lat);
+            fromPath.SetBranches(new List<CyclistPath.Branch> { new CyclistPath.Branch { path = paths[0], s = s } });
+            log.AppendLine($"  Vereda: rama de subida desde {fromPath.name} en s = {s:F1} m (a {Mathf.Abs(lat):F2} m del tramo)");
+        }
+        else log.AppendLine($"  AVISO: no existe el carril de subida {branchFromLane}");
+
+        var to = road.FirstOrDefault(l => l.name == route.joinLane);
+        if (to != null && bike.TryGetValue(to, out var toPath))
+        {
+            var last = route.segments[route.segments.Count - 1].points;
+            float s = ProjectS(toPath, last[last.Count - 1], out float lat);
+            SetNext(paths[paths.Count - 1], new List<CyclistPath> { toPath });
+            log.AppendLine($"  Vereda: bajada a {toPath.name} en s = {s:F1} m (a {Mathf.Abs(lat):F2} m del tramo)");
+        }
+        else log.AppendLine($"  AVISO: no existe el carril de bajada {route.joinLane}");
+
+        // Linea de detencion antes de cada paso con semaforo: sigue la fase peatonal
+        for (int i = 1; i < route.segments.Count; i++)
+        {
+            var cw = route.segments[i].crosswalk;
+            if (route.segments[i].kind != SidewalkRoute.SegmentKind.Crossing || cw == null) continue;
+            if (cw.CrosswalkKind != Crosswalk.Kind.Signalized || cw.Controller == null)
+            {
+                log.AppendLine($"  Vereda: {cw.name} no tiene semaforo; sin linea de detencion");
+                continue;
+            }
+            var sl = paths[i - 1].gameObject.AddComponent<StopLine>();
+            var so = new SerializedObject(sl);
+            so.FindProperty("controller").objectReferenceValue = cw.Controller;
+            so.FindProperty("approach").enumValueIndex = (int)cw.Arm;
+            so.FindProperty("isCyclistApproach").boolValue = true;
+            so.FindProperty("crosswalk").objectReferenceValue = cw;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            log.AppendLine($"  StopLine ciclista (fase peatonal): {paths[i - 1].name} antes de {cw.name}");
+        }
+        float len = paths.Sum(p => p.GetComponent<SplineContainer>().Spline.GetLength());
+        log.AppendLine($"  Vereda: {paths.Count} tramos, {len:F0} m");
+        return paths.Count;
+    }
+
+    /// <summary>Distancia sobre un tramo del punto mas cercano a 'world' (directo del spline: en editor no hay cache).</summary>
+    private static float ProjectS(CyclistPath p, Vector3 world, out float lateral)
+    {
+        var c = p.GetComponent<SplineContainer>();
+        var sp = c.Spline;
+        SplineUtility.GetNearestPoint(sp, (Unity.Mathematics.float3)c.transform.InverseTransformPoint(world),
+                                      out Unity.Mathematics.float3 nearest, out float t, 8, 3);
+        Vector3 fwd = c.transform.TransformDirection((Vector3)sp.EvaluateTangent(t)); fwd.y = 0f; fwd.Normalize();
+        Vector3 d = world - c.transform.TransformPoint((Vector3)nearest); d.y = 0f;
+        lateral = Vector3.Dot(d, Vector3.Cross(Vector3.up, fwd));
+        return sp.ConvertIndexUnit(t, PathIndexUnit.Normalized, PathIndexUnit.Distance);
+    }
+
+    /// <summary>Un auto estacionado a la derecha del carril: sus extremos y cuanto debe correrse el camino.</summary>
+    private struct ParkedSpan
+    {
+        public ParkedCarGroup group;
+        public Vector3 rear, front;
+        public float shiftM;   // metros a la izquierda del camino junto a la solera
+    }
+
+    /// <summary>
+    /// Autos estacionados a la derecha del carril. El camino pasa a 'clearance' de su costado (por la calzada).
+    /// Desde E4 (2026-11-30) el desvio no se dibuja en el spline: se guarda por grupo en el CyclistPath y se aplica
+    /// en runtime solo si el grupo esta activo en la repeticion (ParkedCarsController).
+    /// </summary>
+    private static List<ParkedSpan> ParkedSpans(TrafficLane l, float len, Profile prof, List<ParkedVehicle> parked, float clearance)
+    {
+        var spans = new List<ParkedSpan>();
         foreach (var pv in parked)
         {
             Project(l, pv.transform.position, out float s, out float lat);
-            if (s < -ParkedTaperM || s > len + ParkedTaperM || lat < 0f || lat > 7f) continue;   // a la derecha del carril
-            spans.Add((s - pv.LengthM * 0.5f, s + pv.LengthM * 0.5f, lat - pv.WidthM * 0.5f - clearance));
-        }
-        if (spans.Count == 0) return 0;
-        prof.points.Clear();
-        for (float s = 0f; s <= len + 0.01f; s += 1f)
-        {
-            float off = prof.constant;
-            foreach (var (s0, s1, o) in spans)
+            if (s < -CyclistPath.DetourTaperM || s > len + CyclistPath.DetourTaperM || lat < 0f || lat > 7f) continue;   // a la derecha del carril
+            float target = lat - pv.WidthM * 0.5f - clearance;
+            if (target >= prof.constant) continue;   // no estorba
+            Vector3 fwd = pv.transform.forward; fwd.y = 0f; fwd.Normalize();
+            spans.Add(new ParkedSpan
             {
-                float w = s < s0 ? Mathf.InverseLerp(s0 - ParkedTaperM, s0, s) : s > s1 ? 1f - Mathf.InverseLerp(s1, s1 + ParkedTaperM, s) : 1f;
-                if (w <= 0f) continue;
-                off = Mathf.Min(off, Mathf.Lerp(prof.constant, Mathf.Min(prof.constant, o), w));
-            }
-            prof.points.Add(new Vector2(s, off));
+                group = pv.GetComponentInParent<ParkedCarGroup>(true),
+                rear = pv.transform.position - fwd * pv.LengthM * 0.5f,
+                front = pv.transform.position + fwd * pv.LengthM * 0.5f,
+                shiftM = prof.constant - target,
+            });
         }
-        return spans.Count;
+        return spans;
+    }
+
+    /// <summary>Desvios del tramo por grupo: del primer al ultimo auto del grupo, con el mayor corrimiento.</summary>
+    private static List<CyclistPath.ParkedDetour> Detours(CyclistPath path, List<ParkedSpan> spans)
+    {
+        var result = new List<CyclistPath.ParkedDetour>();
+        foreach (var g in spans.GroupBy(x => x.group))
+        {
+            float s0 = float.PositiveInfinity, s1 = float.NegativeInfinity, shift = 0f;
+            foreach (var sp in g)
+            {
+                path.Project(sp.rear, out float a, out _, out _, out _);
+                path.Project(sp.front, out float b, out _, out _, out _);
+                s0 = Mathf.Min(s0, Mathf.Min(a, b));
+                s1 = Mathf.Max(s1, Mathf.Max(a, b));
+                shift = Mathf.Max(shift, sp.shiftM);
+            }
+            result.Add(new CyclistPath.ParkedDetour { group = g.Key, s0 = s0, s1 = s1, shiftM = shift });
+        }
+        return result.OrderBy(d => d.s0).ToList();
     }
 
     private static void Inherit(Profile prof, Profile from, float offset)
@@ -424,13 +547,15 @@ public class CyclistNetworkEditor : Editor
     // Cruces entre giros de autos y caminos de bici que siguen derecho
     // ------------------------------------------------------------
     private static int WriteBikeConflicts(List<TrafficLane> lanes, List<(TrafficLane car, CyclistPath bike)> bikeTurns,
-                                          StringBuilder log)
+                                          List<CyclistPath> extraBikePaths, StringBuilder log)
     {
         // Rehacer: quitar zonas anteriores
         foreach (var l in lanes)
             foreach (var z in l.GetComponents<BikeConflictZone>()) Undo.DestroyObjectImmediate(z);
 
         var straightBike = bikeTurns.Where(t => t.car.Movement == MovementKind.Straight).ToList();
+        // Cruces por los pasos peatonales del camino por la vereda (E5)
+        foreach (var p in extraBikePaths) straightBike.Add((null, p));
         int count = 0;
         foreach (var car in lanes.Where(l => l.Movement == MovementKind.Right || l.Movement == MovementKind.Left))
         {

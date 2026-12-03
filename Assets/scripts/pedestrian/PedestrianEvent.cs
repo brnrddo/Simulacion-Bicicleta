@@ -27,6 +27,7 @@ public class PedestrianEvent : MonoBehaviour
 {
     public enum EventType { NearPass, Jaywalk }
 
+    [Tooltip("Pasada cercana o cruce fuera del paso.")]
     [SerializeField] private EventType type = EventType.NearPass;
     [Tooltip("Punto del evento sobre la red del ciclista.")]
     [SerializeField] private CyclistPath path;
@@ -41,6 +42,7 @@ public class PedestrianEvent : MonoBehaviour
     [SerializeField] private float nearPassTriggerS = 10f;
 
     [Header("Cruce fuera del paso")]
+    [Tooltip("Cruce fuera del paso: el peaton parte cuando al ciclista le faltan entre estos segundos para llegar (s, sorteado).")]
     [SerializeField] private Vector2 jaywalkTriggerS = new Vector2(3f, 4f);
     [Tooltip("Sale desde la derecha del ciclista (si no, desde la izquierda).")]
     [SerializeField] private bool jaywalkFromRight = true;
@@ -52,7 +54,9 @@ public class PedestrianEvent : MonoBehaviour
     [SerializeField] private float jaywalkSpawnS = 15f;
 
     [Header("General")]
+    [Tooltip("El evento ocurre una sola vez por sesion.")]
     [SerializeField] private bool oneShot = true;
+    [Tooltip("Desplazamiento de la semilla de este evento (distinto para cada evento).")]
     [SerializeField] private int seedOffset = 3100;
 
     private enum Phase { Armed, Waiting, Active, Done }
@@ -194,7 +198,7 @@ public class PedestrianEvent : MonoBehaviour
     private float NearPassTargetLateral(float pedRadius)
     {
         float side = passOnRight ? 1f : -1f;
-        float half = TrafficManager.Instance != null ? TrafficManager.Instance.HandlebarHalfWidthM : 0.274f;
+        float half = TrafficManager.Instance != null ? TrafficManager.Instance.HandlebarHalfWidthM : BicycleController.DefaultHandlebarHalfWidthM;
         return route.LateralOffsetM + side * PedestrianRules.NearPassLateral(half, pedRadius, passingDistanceM);
     }
 
@@ -221,7 +225,7 @@ public class PedestrianEvent : MonoBehaviour
         Vector3 fwd = bike.transform.forward; fwd.y = 0f; fwd.Normalize();
         Vector3 bRight = Vector3.Cross(Vector3.up, fwd);
         Vector3 c = handlebar != null ? handlebar.bounds.center : bike.RiderPosition;
-        float half = TrafficManager.Instance != null ? TrafficManager.Instance.HandlebarHalfWidthM : 0.274f;
+        float half = TrafficManager.Instance != null ? TrafficManager.Instance.HandlebarHalfWidthM : BicycleController.DefaultHandlebarHalfWidthM;
         float dist = Mathf.Min(Flat(c - bRight * half - next).magnitude, Flat(c + bRight * half - next).magnitude) - ped.RadiusM;
         if (dist < minDist && !bike.IsFrozen)  // durante un reinicio tras choque no se mide
         {

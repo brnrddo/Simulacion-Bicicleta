@@ -16,8 +16,6 @@ public class CollisionDetector : MonoBehaviour
 {
     [Header("Referencias")]
     [SerializeField] private BicycleController bike;
-    [Tooltip("Opcional: agrega distancia en ruta y offset al detalle del evento.")]
-    [SerializeField] private RiderRoute route;
 
     [Header("Que cuenta como choque")]
     [Tooltip("Marcar SOLO Vehicle, Pedestrian y StaticObstacle. Nunca Ground ni player.")]

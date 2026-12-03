@@ -9,8 +9,9 @@
 //     collider en la capa Ground. Sin veredas: sigue por el pasto del terreno.
 //   - Carril: se agregan nudos al inicio del carril de entrada.
 //   - Nodos C2 / C4 al nuevo inicio.
-//   - Reaparicion tras choque: CrashResetHandler.respawnDistanceM sube en el
-//     mismo largo, para que la bici reaparezca donde antes.
+//   - Partida y reaparicion: el punto de partida del menu central
+//     (ConfiguracionExperimento.choques.puntoPartidaM) sube en el mismo largo,
+//     para que la bici parta y reaparezca donde antes.
 // Despues: Generate Cyclist Network, Analyze Lane Room y Validate Network.
 // Un solo paso de Undo; no hace nada si ya se aplico.
 // ============================================================
@@ -70,15 +71,14 @@ public static class EntryExtenderEditor
             }
         }
 
-        var crh = Object.FindFirstObjectByType<CrashResetHandler>();
-        if (crh != null)
+        var exp = Object.FindFirstObjectByType<Experimento>(FindObjectsInactive.Include);
+        if (exp != null && exp.Asset != null)
         {
-            var so = new SerializedObject(crh);
-            var p = so.FindProperty("respawnDistanceM");
-            float before = p.floatValue;
-            p.floatValue = before + ExtraM;
-            so.ApplyModifiedProperties();
-            log.AppendLine($"  reaparicion tras choque: respawnDistanceM {before:F0} -> {before + ExtraM:F0} m (mismo lugar)");
+            Undo.RecordObject(exp.Asset, "Punto de partida");
+            float before = exp.Asset.choques.puntoPartidaM;
+            exp.Asset.choques.puntoPartidaM = before + ExtraM;
+            EditorUtility.SetDirty(exp.Asset);
+            log.AppendLine($"  partida y reaparicion: {before:F0} -> {before + ExtraM:F0} m (mismo lugar)");
         }
 
         Undo.CollapseUndoOperations(group);

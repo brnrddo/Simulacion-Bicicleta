@@ -25,6 +25,10 @@ using UnityEngine;
 [DefaultExecutionOrder(100)]  // despues del controller
 public class BicycleAnimator : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private bool applyLean => Experimento.Config.bicicleta.inclinacionVisual;
+    private float leanVisualGain => Experimento.Config.bicicleta.inclinacionVisualPct / 100f;
+
     public enum SpinAxis { X, Y, Z }
 
     [Header("Fuente de datos")]
@@ -50,10 +54,8 @@ public class BicycleAnimator : MonoBehaviour
              "desfase entre las manos y lo que se ve.")]
     [SerializeField, Range(0f, 0.06f)] private float handlebarSmoothTime = 0.015f;
 
-    [Header("Ruedas")]
-    [Tooltip("Radio en metros, coherente con wheelCircumferenceM del processor: " +
-             "r = circunferencia / (2*pi). Con 2.1 m -> 0.334 m.")]
-    [SerializeField] private float wheelRadiusM = 0.334f;
+    // Radio de rueda: sale de la circunferencia del sensor (r = C / 2 pi; 2.1 m -> 0.334 m)
+    private float wheelRadiusM = 0.334f;
 
     [Tooltip("Eje del EJE DE LA RUEDA en el espacio local del transform de la rueda. " +
              "Si la rueda gira en yaw en vez de rodar, cambiar de eje. " +
@@ -66,11 +68,7 @@ public class BicycleAnimator : MonoBehaviour
     [SerializeField] private bool showAxisGizmos = true;
 
     [Header("Inclinacion (solo modelo, nunca camara)")]
-    [SerializeField] private bool applyLean = true;
 
-    [Tooltip("Fraccion de la inclinacion fisica que se muestra. Reportar este valor: " +
-             "cambia el flujo optico y puede afectar la percepcion de velocidad.")]
-    [SerializeField, Range(0f, 1f)] private float leanVisualGain = 1f;
     [SerializeField] private bool invertLean = false;
     [SerializeField] private float leanSmoothTime = 0.15f;
 
@@ -91,6 +89,13 @@ public class BicycleAnimator : MonoBehaviour
     private float wheelSpinDeg;
     private Vector3 smoothedGroundNormal = Vector3.up;
 
+    private void Awake()
+    {
+        // La inclinacion visual es parte de lo que ve el participante: queda en el registro de cada sesion
+        ExperimentLogger.RegisterMeta("apply_lean", applyLean.ToString());
+        ExperimentLogger.RegisterMeta("lean_visual_gain", leanVisualGain.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
     private void Start()
     {
         if (bikeController == null)
@@ -99,6 +104,10 @@ public class BicycleAnimator : MonoBehaviour
             enabled = false;
             return;
         }
+
+        var sensor = bikeController.GetComponentInParent<BikeSensorProcessor>();
+        if (sensor == null) sensor = FindFirstObjectByType<BikeSensorProcessor>();
+        if (sensor != null) wheelRadiusM = sensor.WheelCircumferenceM / (2f * Mathf.PI);
 
         if (handlebarTransform != null) handlebarBaseRot = handlebarTransform.localRotation;
         if (frontWheelTransform != null) frontWheelBaseRot = frontWheelTransform.localRotation;

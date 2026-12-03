@@ -11,9 +11,13 @@ using UnityEngine;
 [DefaultExecutionOrder(-200)]  // abre el puerto antes que nadie lo consulte
 public class SerialBikeInput : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private string portName => Experimento.Config.bicicleta.puertoUsb;
+
     [Header("Configuracion del puerto")]
-    [SerializeField] private string portName = "COM3";
+    [Tooltip("Velocidad del puerto (baudios); debe ser la del firmware (115200).")]
     [SerializeField] private int baudRate = 115200;
+    [Tooltip("Espera maxima de cada lectura del puerto (ms).")]
     [SerializeField] private int readTimeoutMs = 100;
 
     [Tooltip("Si esta activo, abrir el puerto resetea el Arduino Uno (~1.6 s sin datos). " +
@@ -26,9 +30,11 @@ public class SerialBikeInput : MonoBehaviour
     [SerializeField] private int maxBacklogBytes = 512;
 
     [Header("Debug")]
+    [Tooltip("Escribe en la consola cuando el puerto se abre, se cierra o falla.")]
     [SerializeField] private bool logConnectionStatus = true;
 
     [Header("Diagnostico (desactivar en sesiones)")]
+    [Tooltip("Escribe en la consola cada linea cruda recibida (solo diagnostico: llena la consola).")]
     [SerializeField] private bool logRawLines = false;
 
     private int rejectedLines = 0;

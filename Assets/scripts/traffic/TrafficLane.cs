@@ -18,8 +18,6 @@ using UnityEngine.Splines;
 public class LaneConnection
 {
     public TrafficLane lane;
-    [Tooltip("Peso relativo del giro. Desde E2 los autos siguen su ruta al destino y no usan este peso; lo escribe IntersectionLaneBuilder.")]
-    [Min(0f)] public float weight = 1f;
 }
 
 /// <summary>Punto de conflicto de un conector con otro conector de la misma interseccion (lo calcula IntersectionLaneBuilder).</summary>
@@ -29,8 +27,6 @@ public class LaneConflict
     public TrafficLane other;
     [Tooltip("Distancia desde el inicio de este conector hasta donde EMPIEZA la zona de conflicto (m).")]
     public float sSelf;
-    [Tooltip("Distancia desde el inicio de este conector hasta donde TERMINA la zona de conflicto (m).")]
-    public float sSelfEnd;
     [Tooltip("Distancia desde el inicio del otro conector hasta donde empieza la zona de conflicto (m).")]
     public float sOther;
     [Tooltip("Distancia desde el inicio del otro conector hasta donde termina la zona de conflicto (m).")]
@@ -42,7 +38,9 @@ public class LaneConflict
 public class TrafficLane : MonoBehaviour
 {
     [Header("Carril")]
+    [Tooltip("Limite de velocidad (km/h). En los conectores lo recalcula la herramienta de intersecciones.")]
     [SerializeField] private float speedLimitKmh = 50f;
+    [Tooltip("Ancho del carril (m).")]
     [SerializeField] private float laneWidthM = 3.5f;
 
     [Header("Conexiones al final del carril (vacio = los autos desaparecen al final)")]
@@ -57,6 +55,7 @@ public class TrafficLane : MonoBehaviour
     [SerializeField] private float leftCurbM;
 
     [Header("Interseccion (solo conectores; lo completa IntersectionLaneBuilder)")]
+    [Tooltip("Recto, derecha o izquierda (conectores de interseccion).")]
     [SerializeField] private MovementKind movement = MovementKind.None;
     [Tooltip("Puntos donde este conector debe ceder o esperar a otro.")]
     [SerializeField] private List<LaneConflict> conflicts = new List<LaneConflict>();

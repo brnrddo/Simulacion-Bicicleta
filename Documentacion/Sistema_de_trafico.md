@@ -69,7 +69,7 @@ El tráfico debe ser:
 | Código | Ensamblado `SimBici` (`Assets/scripts`), `SimBici.Editor` (herramientas de editor) y `SimBici.Tests.EditMode` (`Assets/Tests/EditMode`) |
 | Restricciones del entorno | Burst desactivado (Smart App Control bloquea sus DLL). No se usa Burst ni Jobs |
 
-**Capas (layers):** 6 `Ground`, 7 `player`, 8 `Vehicle` (BoxCollider no trigger + Rigidbody kinemático), 9 `Pedestrian`, 10 `StaticObstacle`. `Vehicle × Vehicle` no colisiona: la separación entre autos la garantiza el modelo, no la física.
+**Capas (layers):** 6 `Ground`, 7 `player`, 8 `Vehicle` (BoxCollider no trigger + Rigidbody kinemático), 9 `Pedestrian`, 10 `StaticObstacle`, 11 `Cyclist` (ciclistas NPC, desde E6; el `CollisionDetector` del participante la cuenta), 12 `Sidewalk` (suelo de las veredas y rebajes, desde E5; la bici sigue `Ground` + `Sidewalk`). `Vehicle × Vehicle` no colisiona: la separación entre autos la garantiza el modelo, no la física.
 
 ---
 
@@ -544,9 +544,11 @@ Se resta el mínimo de *T* antes de la exponencial. Un sorteo por auto, con `Cre
   | 4000 | Colores de carrocería |
   | 5000 | Decoración de la ciudad (en el Editor, semilla fija 20261104) |
   | 5100 | Autos estacionados (en el Editor, semilla fija 20261109) |
+  | 5200 | Grupos de autos estacionados activos en la repetición (modo `Fraction`, E4) |
   | 6000 | Audio: fases de inicio de los bucles |
   | 7000 | Sorteo de la matriz origen–destino (E2) |
   | 7100 | Elección de ruta (logit, E3) |
+  | 8000 | Ciclistas NPC: posiciones iniciales, velocidades deseadas y avatar (E6) |
 
   Agregar un spawner no altera la secuencia de los demás.
 - **Orden estable:** los carriles, spawners, intersecciones y controladores se recorren ordenados por nombre; los autos, en orden de Id.
@@ -855,6 +857,26 @@ Se deriva de la red de tráfico. Cada carril que no es conector da un tramo de b
 
 **Desde el 2026-11-25 (E1), sin las calles x = 60 y x = 4 interior:** 37 tramos (13 por ciclovía, 24 junto a la solera), 22 giros y cruces, 6 líneas de detención y 16 cruces bici–giro de autos. Mayor desajuste: 0.06 m. En la berma interior el camino esquiva 20 autos estacionados.
 
+**Desde el 2026-11-30 (E4), desvío según los grupos activos:** el spline junto a la solera ya no se dobla alrededor de los autos estacionados. Cada tramo guarda, por grupo (`CyclistPath.ParkedDetour`), el intervalo [s₀, s₁] que ocupa y el corrimiento hacia la calzada (2.0–2.7 m: el ancho del auto, su distancia a la solera y `parkedCarClearanceM` = 1.0 m), con transiciones lineales de 8 m. `CyclistPath.Project` y `GetPoint` aplican solo los desvíos de los grupos activos, así `RiderRoute` mide el desplazamiento lateral contra el mismo camino de referencia con y sin autos. 27 autos en 12 grupos; el camino de `Lane_Main2_01` (curva oeste) esquiva 5 grupos, el de `Lane_Main2_03` 1 y el de `Lane_Main2_02` 6.
+
+**Desde el 2026-11-30 (E5), camino por la vereda:** `SimBici > Build Sidewalk Route` (`SidewalkRouteEditor.cs`) arma el recorrido del experimento por la vereda y lo guarda en `SidewalkRoute` (objeto `CyclistNetwork`); `Generate Cyclist Network` lo convierte en 7 tramos `Side_*` (302 m):
+
+| Tramo | Tipo | Recorrido |
+|---|---|---|
+| `Side_Subida_C2` | Connector | Rama de `Bike_Lane_North_01` (s = 153.5 m, 12 m antes de la partida) que cruza la calle x = 4 y sube por el rebaje de la solera poniente |
+| `Side_Vereda_Sur` | Sidewalk | Vereda poniente de C2 (x = −3.9) y vereda exterior de la recta sur (z = −59.3) hasta el paso |
+| `Side_Cruce_Paso_I_SO_E` | Connector | Por el paso (x = −50.4) |
+| `Side_Vereda_Interior` | Sidewalk | Vereda oriente de la calle x = −60 por dentro del circuito (x = −52.2) |
+| `Side_Cruce_Paso_I_NO_E` | Connector | Por el paso (x = −50.3) |
+| `Side_Vereda_Norte` | Sidewalk | Vereda exterior de la recta norte (z = 59.0) y vereda poniente de C3 (x = −3.3) |
+| `Side_Bajada_C3` | Connector | Baja por el rebaje y entra a `Bike_Lane_North_03` en s = 51.8 m |
+
+- **Ejes:** a media vereda, lejos de árboles, postes y del paradero (≥ 1 m de holgura). En los pasos, el camino va por el lado del paso que deja ≥ 1 m a los postes del semáforo peatonal y al farol.
+- **Suelo:** cada vereda activa tiene un hijo `Suelo_Bici` con `MeshCollider` en la capa `Sidewalk`. No va en `Ground`, porque las herramientas buscan la solera donde termina `Ground`.
+- **Rebajes** (`City/Rebajes`, malla `AssetsLab/Generated/Rebaje.asset`): una rampa de 8° apoyada en la calzada contra la solera, de 1.2 m sobre la calzada hasta 0.21 m de alto y un labio de 0.3 m sobre la vereda. 2.5 m de ancho en los pasos y 4 m en C2 y C3, que el camino cruza en diagonal. Las soleras se buscan con el suelo de las veredas: en las esquinas el asfalto de la intersección sigue debajo de la vereda.
+- **Líneas de detención:** `Side_Vereda_Sur` y `Side_Vereda_Interior` llevan una `StopLine` de ciclista con `crosswalk` asignado: sigue la fase peatonal del paso ([12.3](#123-eventos-del-ciclista-en-las-líneas-de-detención)).
+- **Giros que ceden:** los cuatro giros a la izquierda de I_SO e I_NO que pasan por esos pasos ceden a la bici que cruza (`BikeConflictZone`); en total la red tiene 20 cruces bici–giro.
+
 ### 12.2 Seguimiento del ciclista (`RiderRoute`)
 
 El ciclista elige su camino; `RiderRoute` identifica en qué tramo va.
@@ -867,6 +889,8 @@ El ciclista elige su camino; `RiderRoute` identifica en qué tramo va.
 2. **Al llegar al final del tramo:** pasa al sucesor con menor |*l*|.
 3. **Dentro de una intersección**, todos los giros parten del mismo punto. Si un giro hermano calza al menos 0.5 m mejor que el elegido, cambia a ese.
 4. **Fuera de la red:** si |*l*| > 4 m durante 45 ticks seguidos, vuelve a buscar en toda la red (evento `route_resync`).
+5. **Ramas a mitad de tramo (E5):** pasada la distancia de una rama (`CyclistPath.Branches`, la subida a la vereda en C2), si la rama calza al menos 0.5 m mejor, pasa a ella. Si un sucesor empieza a mitad de tramo (la bajada en C3 entra a `Bike_Lane_North_03` en s = 51.8 m), el odómetro sigue continuo.
+6. **Vereda o calzada (E5):** en la búsqueda global, un tramo de vereda suma 2 m si la bici va por la calzada, y uno de calzada si va por la vereda (bici a más de 0.1 m de altura).
 
 **Variables publicadas:**
 
@@ -885,6 +909,29 @@ El ciclista elige su camino; `RiderRoute` identifica en qué tramo va.
 | `cyclist_intersection_exit` | Sale de la intersección. Incluye el **movimiento realmente hecho**, la fase al cruzar y el tiempo dentro de la intersección |
 
 Al cruzar la línea todos los giros parten del mismo punto y aún no se sabe cuál tomará; por eso el movimiento va en `cyclist_intersection_exit` y no en `cyclist_stopline_cross`.
+
+**Pasos peatonales del camino por la vereda (E5):** la línea es la cuneta antes del paso; `phase`, `time_in_phase_s` y `time_to_change_s` son de la **fase peatonal** del paso (Walk, FlashingDontWalk, DontWalk), y los eventos agregan `signal=pedestrian` y `crosswalk=<paso>`.
+
+### 12.4 Ciclistas NPC en la ciclovía (E6)
+
+Otros ciclistas en la **ciclovía exterior del anillo**: la congestión del camino por ciclovía. `CyclistManager` (objeto `CiclistasNPC`), con la matemática pura en `NpcCyclistModel`.
+
+- **Circuito:** desde `Bike_Lane_Main_01`, siguiendo el sucesor que sigue derecho: 17 tramos de ciclovía y cruces, 826 m, en sentido antihorario. Circulan siempre, sin aparecer ni desaparecer.
+- **Modelo:** IDM en fila, sin adelantarse entre ellos: detrás de uno lento se forma un pelotón. Paso en `FixedUpdate` en dos fases (todas las aceleraciones, después la integración balística), en orden por posición. **[VERIFICAR]** con literatura:
+
+  | Parámetro | Valor |
+  |---|---|
+  | Velocidad deseada | N(4.5, 0.9) m/s recortada a [2.5, 7] |
+  | *T*, *s*₀, *a*, *b* | 1.0 s, 0.8 m, 1.0 m/s², 2.0 m/s² |
+  | Largo | 1.8 m |
+
+- **Obstáculos** (el más cercano adelante): el NPC de adelante; el **participante** si va por la ciclovía (a menos de 1.2 m del eje) y adelante, y si está al lado frena para dejarlo pasar; la línea de detención de ciclistas en rojo (en amarillo, si alcanza a detenerse con *b*); un peatón sobre la calzada de un paso a menos de 1.5 m del cruce; un auto ocupando el punto donde un giro cruza la ciclovía.
+- **Los NPC nunca adelantan al participante** (decisión de Bernardo, 2026-12-03); el participante sí puede adelantarlos si se abre.
+- **Autos:** los giros que cruzan la ciclovía (`BikeConflictZone`) ceden también a los NPC, con el mismo criterio que al participante (motivo `ciclista_npc_cruce`).
+- **Peatones:** los esquivan con la fuerza social como al participante.
+- **Cantidad:** `npcPer100m` = 2 (17 en el circuito), configurable por repetición. Posiciones iniciales al azar a más de 25 m del participante y 4.8 m entre sí, con `CreateRng(seed, 8000)`.
+- **Modelo visual** (`SimBici > Build NPC Cyclists`, `NpcCyclistBuilder.cs`): 6 prefabs en `AssetsLab/Cyclists`, cada uno con la bici del participante (`VintageBike`) y un avatar Rocketbox de los peatones sin `Animator`. `NpcCyclistRider` lo posa por código: torso inclinado hacia el manubrio, piernas a los pedales con IK de dos huesos (los pies giran a 4.2 m por vuelta de pedal) y manos a los puños. Los pedales de la malla no giran (vienen unidos al cuadro). Las ruedas giran según la velocidad. Raíz con Rigidbody cinemático y caja de choque en la capa `Cyclist`.
+- **Registro:** `cyclists_start` (count, per_100m, loop_m, lines, crossings, car_points), `cyclist_npc_pass` (el participante adelanta a un NPC: npc, min_lateral_m, rider_speed_mps, npc_speed_mps, npc_desired_mps) y `cyclist_npc_follow` (el participante va detrás de un NPC a menos de 10 m: npc, duration_s, min_gap_m, mean_rider_speed_mps). En `_meta.txt`: `npc_cyclists_per_100m`, `npc_cyclists_params` y la velocidad deseada y posición inicial de cada uno.
 
 ---
 
@@ -1210,7 +1257,7 @@ $$\mathbf a_i = \frac{v_i^0 \mathbf e_i - \mathbf v_i}{\tau} + \sum_j \mathbf f_
 - **Determinismo:** no hay azar. Se recorre en el orden fijo de la lista, con una grilla espacial de 4 m.
 - **Por qué no `NavMeshAgent`:** se sigue sin usar, porque su esquive no es determinista y corre en `Update`.
 
-**Ceder al ciclista:** el peatón se detiene si tiene al ciclista a menos de 2.5 m adelante y a menos de 1 m de su línea. Los peatones scriptados no ceden.
+**Ceder al ciclista:** el peatón se detiene si tiene al ciclista a menos de 2.5 m adelante y a menos de 1 m de su línea. Los peatones scriptados no ceden. **Desde E5**, si la bici va por la vereda el peatón no se detiene: sigue caminando y la esquiva con la fuerza social (si no, todos quedarían detenidos frente a ella).
 
 **Estados** (para el registro de T7): walking, idle, waiting_signal, waiting_zebra, crossing, yielding_bike, yielding_car, scripted.
 
@@ -1316,6 +1363,7 @@ con *D*p = 0.5, 1.0 o 2.0 m (zonas proxémicas) y *r*p = 0.25 m. Mientras está 
 |---|---|
 | `_meta.txt` | Participante, condición, escena, inicio UTC, versión de Unity, Δt, largo de la red del ciclista |
 | `_continuous.csv` (90 Hz) | `t_session, t_unity, tick, pos_x, pos_y, pos_z, yaw_deg, speed_mps, steer_phys_deg, steer_eff_deg, yaw_rate_dps, route_dist_m, lateral_offset_m, off_route, input_source, route_path` |
+| Columnas extra de `_continuous.csv` (desde E5) | `ped_nearest_id, ped_nearest_m, ped_clearance_m`: peatón más cercano al ciclista, distancia entre centros en planta y holgura entre su cuerpo y el extremo del manubrio (medio ancho 0.3 m) |
 | `_events.csv` | `t_session, t_unity, type, source_id, detail, rider_x, rider_z, route_dist_m, lateral_offset_m, route_path`. `detail` = `clave=valor;clave=valor` |
 
 **Catálogo de eventos de tráfico:**
@@ -1331,9 +1379,12 @@ con *D*p = 0.5, 1.0 o 2.0 m (zonas proxémicas) y *r*p = 0.25 m. Mientras está 
 | `traffic_level` (cada 30 s, hasta el 2026-11-25) | vehicles, target, exit_share, flow_multiplier. Lo publicaba `RingExitController`, que se quitó en E1 |
 | `signal_phase` | approach, phase, time_to_change_s, cycle_s, t_signal_s, reason (start/change) |
 | `traffic_deadlock` | lane, next, waited_s, reason, waiting_vehicles, resolution |
-| `cyclist_wait_start` / `_end` | intersection, approach, phase, time_in_phase_s, time_to_change_s, speed_mps, dist_to_line_m, stopped_before, wait_s |
+| `cyclist_wait_start` / `_end` | intersection, approach, phase, time_in_phase_s, time_to_change_s, speed_mps, dist_to_line_m, stopped_before, wait_s. En los pasos del camino por la vereda, además signal=pedestrian y crosswalk |
 | `cyclist_stopline_cross` | Ídem |
 | `cyclist_intersection_exit` | intersection, approach, movement, exit_path, phase_at_cross, time_in_intersection_s, speed_mps |
+| `cyclists_start`, `cyclist_npc_pass`, `cyclist_npc_follow` | Ciclistas NPC ([12.4](#124-ciclistas-npc-en-la-ciclovía-e6)) |
+| `trial_start` | participant, repetition, repetitions, seed |
+| `trial_end` | reason (meta/manual), completed, repetition, repetitions, route (vereda/berma/ciclovia/mixto/ninguno), first_route, travel_time_s, total_time_s, distance_m, dist_vereda_m, dist_berma_m, dist_ciclovia_m, mean_speed_mps, stops, crashes |
 | `route_resync`, `off_route_start` / `_end`, `route_finished` | Seguimiento del ciclista |
 | `overtake_start`, `overtake_abort`, `overtake_pass` | Ver [13.6](#136-medición-overtakemonitor) |
 | `pedestrians_start`, `pedestrian_event_start`, `pedestrian_event_pass` | Ver [14.6](#146-eventos-de-peatones-manipulación-experimental) |
@@ -1561,6 +1612,8 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/traffic/OdDemand.cs` | Carga la matriz, la sortea, configura los spawners y publica `od_matrix` y `od_flow` (E2) |
 | `scripts/traffic/RouteChoice.cs` | Elección de ruta de cada auto: catálogo, flujo por tramo, BPR, logit, `route_choice` y `route_share` (E3). Reemplaza a `RoutePlanner.cs` (E2, borrado) |
 | `scripts/traffic/RouteChoiceModel.cs` | Matemática pura de la elección: BPR, logit, capacidad HCM, demora de semáforo, enumeración y selección de rutas (E3) |
+| `scripts/traffic/ParkedCarGroup.cs` | Un grupo de autos estacionados (`PG_XX`): carril, tramo, cantidad y si está en la ruta de berma (E4) |
+| `scripts/traffic/ParkedCarsController.cs` | Qué grupos de autos estacionados hay en la repetición (`All`, `None`, `List`, `Fraction`), `parked_layout` y `_meta.txt` (E4) |
 | `AssetsLab/Config/od_matriz_base.json` | Matriz origen–destino por defecto |
 | `scripts/Editor/StreetRemoverEditor.cs` | `SimBici > Remove Streets`: quita las calles x = 60 y x = 4 interior y deja la red en T (E1) |
 | `scripts/Editor/EntryExtenderEditor.cs` | `SimBici > Extend Entries`: alarga 120 m las calles de entrada C2 y C4 |
@@ -1587,6 +1640,15 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/trafficLight/StopLine.cs` | Línea de detención y eventos del ciclista |
 | `scripts/trafficLight/IntersectionLaneBuilder.cs` | Datos del generador de intersecciones |
 | `scripts/experiment/CyclistPath.cs`, `CyclistNetwork.cs`, `RiderRoute.cs` | Red del ciclista y seguimiento |
+| `scripts/experiment/SidewalkRoute.cs` | Camino por la vereda del experimento (tramos como polilíneas, E5) |
+| `scripts/Editor/SidewalkRouteEditor.cs` | `SimBici > Build Sidewalk Route`: suelo de las veredas, rebajes y camino por la vereda (E5) |
+| `scripts/cyclists/CyclistManager.cs`, `NpcCyclist.cs`, `NpcCyclistRider.cs`, `NpcCyclistModel.cs` | Ciclistas NPC en la ciclovía exterior: circuito, IDM, obstáculos, registro, pose del avatar (E6) |
+| `scripts/Editor/NpcCyclistBuilder.cs` | `SimBici > Build NPC Cyclists`: prefabs de los ciclistas NPC y objeto `CiclistasNPC` (E6) |
+| `scripts/experiment/RepetitionResume.cs` | Desde qué repetición retomar a un participante, según sus registros |
+| `scripts/experiment/TrialManager.cs`, `scripts/Editor/TrialFinishEditor.cs` | Repeticiones: inicio, meta en C3, fin manual, camino tomado, repetición siguiente (E7) |
+| `scripts/experiment/ParticipantFile.cs` | Lectura del CSV del participante y semilla por repetición (F3b) |
+| `scripts/experiment/ConfiguracionExperimento.cs`, `Experimento.cs` | Menú central del experimento (asset `AssetsLab/Config/Config_Base.asset`) y su elección en la escena |
+| `scripts/Editor/ParameterDumpEditor.cs` | `SimBici > Dump Scene Parameters`: vuelca los valores de todos los componentes de SimBici a `Documentacion/Parametros_escena_<escena>.txt` |
 | `scripts/experiment/ExperimentLogger.cs`, `EventBus.cs`, `CrashResetHandler.cs` | Registro y reinicio tras choque |
 | `scripts/Editor/IntersectionLaneBuilderEditor.cs` | Generación de intersecciones (conflictos, curvas) |
 | `scripts/Editor/CyclistNetworkEditor.cs` | Generación de la red del ciclista |
@@ -1813,6 +1875,70 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 
 - **Reglas de los pasos peatonales** (`paso_libre` y espacio a la salida) que detenían la cola de un semáforo en cada auto; *T* del IDM de 1.3 a 1.0 s; detención práctica en el PARE (< 1.0 m/s). Detalle en [16](#16-estado-pendientes-y-limitaciones).
 - **Validación** (31 min simulados, matriz por defecto): cola virtual vacía en C2 y C4 (antes hasta 27 autos en C4), 0 `traffic_deadlock`, 0 superpuestos, 0 choques. Reparto C2 → C3 92 % / 8 %, C4 → C1 89 % / 11 %. Con las entradas alargadas, C4 → C3 tiene ahora dos rutas (la segunda, 2 %): el tiempo extra de la entrada acerca el cociente a 2.0, bajo el factor 2.2. 100 de 100 tests.
+
+### 2026-11-30: autos estacionados variables por repetición (E4)
+
+- **Cobertura:** en la ruta de berma del experimento (`Lane_Main2_05`, `Lane_Main2_01` con la curva oeste y `Lane_Main2_03`) `Place Parked Cars` estaciona aunque no haya edificios detrás (Bernardo: también en la curva). Quedan 27 autos en 12 grupos; 16 autos en 6 grupos en la ruta de berma (`PG_01`–`PG_05` en la curva y sus rectas, `PG_12` en la recta norte). `Lane_Main2_05` (35 m) no deja espacio libre de los pasos peatonales.
+- **Grupos conmutables:** cada grupo es un objeto `PG_XX` con su `ParkedCarGroup`, su malla estática (`Autos_Estacionados_PG_XX.asset`) y las colisiones de sus autos. Al regenerar se conserva la configuración del controlador.
+- **`ParkedCarsController`** (en `Autos_Estacionados`, se ejecuta antes que `RiderRoute`): modo `All`, `None`, `List` (ids separados por coma) o `Fraction` (cada grupo con probabilidad *p*, `CreateRng(seed, 5200)`). Con `onlyBermaRoute` (por defecto), `List` y `Fraction` deciden solo los grupos de la ruta de berma y los demás quedan siempre. Publica `parked_layout` (modo, grupos y autos activos) y escribe en `_meta.txt` el modo y cada grupo (`parked_PG_XX = active;lane;s;cars;berma_route`).
+- **Ciclista:** el desvío se aplica en runtime según los grupos activos ([12.1](#121-generación-simbici--generate-cyclist-network)).
+- **Validación:** en Play con `All`, los 12 grupos activos y todos los desvíos aplicados; con `Fraction` 0.5 y la semilla 12345, los 6 grupos de la ruta salieron apagados (sorteos 0.60–0.81) y sus desvíos quedan en 0, mientras los otros 6 conservan el suyo. Holgura entre el eje del carril y el costado de los estacionados: mínimo 1.72 m (en la curva); un bus (media anchura ~1.25 m) pasa con ~0.5 m. 104 de 104 tests.
+
+
+### 2026-11-30: camino por la vereda (E5)
+
+- **Herramienta nueva:** `SimBici > Build Sidewalk Route`: capa 12 `Sidewalk`, colisión en las 42 veredas activas, 6 rebajes y el camino de 302 m de C2 a C3 por la vereda ([12.1](#121-generación-simbici--generate-cyclist-network)).
+- **Red del ciclista:** tipo `Sidewalk`, ramas a mitad de tramo, línea de detención ligada a la fase peatonal y giros que ceden en los pasos. `RiderRoute` cambia de rama sin saltar el odómetro y en la búsqueda global distingue vereda de calzada por la altura.
+- **Peatones:** no se detienen frente a la bici que va por la vereda; la esquivan. Nuevas columnas `ped_nearest_id`, `ped_nearest_m` y `ped_clearance_m`.
+- **Prueba corta en Play** (piloto automático a 3.5 m/s): `RiderRoute` reconoció los 9 tramos en orden (`Bike_Lane_North_01`, los 7 `Side_*` y `Bike_Lane_North_03`), el odómetro no retrocedió, la altura sube por los rebajes con pendiente ≤ 0.12 en la subida de C2, ningún peatón quedó en `yielding_bike` con la bici en la vereda y las líneas publicaron `signal=pedestrian`. La validación fina en el visor queda a cargo de Bernardo. 104 de 104 tests.
+
+
+### 2026-12-03: ciclistas NPC en la ciclovía (E6)
+
+- **Nuevo:** `CyclistManager` y `SimBici > Build NPC Cyclists` ([12.4](#124-ciclistas-npc-en-la-ciclovía-e6)): 17 ciclistas en la ciclovía exterior (2 por 100 m de un circuito de 826 m), en fila con el IDM, con semáforos, peatones en los pasos, autos en los giros y el participante. Capa 11 `Cyclist`.
+- **Decisiones de Bernardo:** los NPC nunca adelantan al participante; bici con avatar y piernas por código; parámetros del plan; cantidad por 100 m de ciclovía.
+- **Tráfico:** los giros que cruzan la ciclovía ceden también a los NPC. **Peatones:** los esquivan.
+- **Validación:** revisión corta en Play (4 min simulados, matriz por defecto): 17 NPC; se formaron pelotones (velocidad máxima de 5.6 a 4.2 m/s); se detuvieron ante el semáforo, un peatón en el paso y un auto en el cruce de un giro; distancia mínima entre NPC 0.79 m (s₀ = 0.8 m), sin choques ni bloqueos del tráfico. 111 de 111 tests (7 nuevos: circuito sin solapes en 10 min, pelotón detrás de uno lento, determinismo, posiciones iniciales, integración y velocidades).
+
+
+### 2026-12-03: escena en texto y volcado de parámetros (F0 del plan de parámetros)
+
+- **Escena en texto:** `test.unity` se guardaba en binario porque el `TerrainData` del terreno iba dentro de la escena (Unity guarda ese tipo siempre en binario). Se movió a `AssetsLab/Generated/Terreno_test.asset`, con su capa de pasto en `Terreno_test_Pasto.terrainlayer` (también iba dentro de la escena), y la escena quedó en YAML (13.8 MB); git la trata como texto y muestra sus diffs.
+- **Volcado:** `SimBici > Dump Scene Parameters` escribe `Documentacion/Parametros_escena_test.txt` con todos los valores de los 265 componentes de SimBici, de referencia para la limpieza de parámetros.
+
+### 2026-12-03: limpieza de campos sin uso (F1 del plan de parámetros)
+
+- **Borrados** (nadie los leía): `CarMovement`, `CollisionDetector.route`, `TrafficVehicle.bodyMaterialIndex`, `LaneConnection.weight` (sin uso desde E2), `LaneConflict.sSelfEnd`, `ParkedVehicle.modelType` y los pesos de giro de `IntersectionLaneBuilder`.
+- **Inspector:** `TrafficVehicle.Params` oculto, `RiderRoute.debug*` de solo lectura, diagnóstico de `ScreenFader` apagado y tooltips con unidad en 90 parámetros.
+- **`_meta.txt`:** agrega `master_seed`, `apply_lean` y `lean_visual_gain`.
+
+### 2026-12-03: un solo valor por parámetro duplicado (F2 del plan de parámetros)
+
+- **Fuentes únicas:** manubrio (`BicycleController`, 0.30 m: antes el tráfico usaba 0.2845), ángulo de manillar (`BicycleController`), tamaño de rueda (`BikeSensorProcessor`), interruptor del teclado (`BicycleController`), brecha crítica de la elección de ruta (`DriverProfile`), partida y reaparición (`CyclistNetwork.startDistanceM` = 166 m, mismo lugar), carril de partida (`CyclistNetwork.startLaneName`) y frenado ante el paso cebra (el de cada auto).
+- **Registro:** `_meta.txt` perdía lo registrado después de empezar (matriz OD sorteada, elección de ruta, ciclistas NPC); ahora se agrega al final.
+
+### 2026-12-03: menú central del experimento (F3 del plan de parámetros)
+
+- **`ConfiguracionExperimento`** (asset `AssetsLab/Config/Config_Base.asset`, elegido por `Experimento` en el objeto `experiment`): un solo lugar para lo que se ajusta en una sesión — participante, condición, semilla, registro, bici (puerto, teclado, dirección, manillar, inclinación, rueda, imanes, manubrio), tráfico (matriz, precalentamiento, buses, mezcla, perfil de conductores, adelantamiento, ceder al ciclista, demora de arranque), autos estacionados, tiempos de semáforo, peatones, ciclistas NPC, sonido, choques y punto de partida, y métricas.
+- Los componentes ya no tienen su copia de esos valores: leen del menú. Cambiar de condición = arrastrar otro asset a `Experimento`. Cada intersección puede usar sus propios tiempos (`useOwnTimings`).
+- `_meta.txt` registra la configuración completa (`cfg.<sección>.<campo>`).
+
+### 2026-12-03: archivo CSV del participante (F3b del plan de parámetros)
+
+- **Un archivo por participante** (fila de nombres + fila de valores; `,` o `;`): `participante`, `repeticiones`, medias de la matriz (`C2_C3`, `C2_C1`, `C4_C1`, `C4_C3`, veh/h), `de_matriz_pct`, `estacionados` (0–100), `ciclistas_por_100m` y `peatones_por_100m`. Ejemplo: `AssetsLab/Config/Participante_ejemplo.csv`.
+- Se asigna en `Experimento` junto con la repetición en curso. Sus valores reemplazan los del menú en la sesión; la semilla sale del participante y de la repetición (la misma combinación repite el mismo sorteo).
+- Los registros se llaman `<participante>_<condición>_rep<NN>_<fecha>_*` y `_meta.txt` guarda el archivo, sus columnas y la configuración resultante.
+
+### 2026-12-03: repeticiones (E7)
+
+- **`TrialManager`**: cada repetición empieza al cargar la escena y termina al cruzar la meta de C3 (`Meta_C3`) o con la tecla del experimentador (T). Entonces la bici se congela, la pantalla funde a negro y se publica `trial_end` con el camino tomado (vereda, berma, ciclovía o mixto), tiempos, distancias, detenciones y choques.
+- **Repetición siguiente:** la lanza el experimentador (Espacio): la escena se recarga con la repetición siguiente, su semilla y un juego de archivos nuevo. Después de la última, "Sesión terminada".
+- **Registro:** el logger deja de arrastrar columnas y líneas de `_meta.txt` de una repetición a la siguiente.
+
+### 2026-12-03: retomar al participante y modo pruebas sin registro
+
+- **Retomar:** con archivo del participante, la repetición sale de sus registros (la mayor terminada + 1, en la misma condición). Si una quedó a medias se repite; si ya hizo todas, no corre nada. Ya no hay un campo de repetición que editar.
+- **Modo pruebas:** sin archivo, el participante es `PRUEBA` y no se escribe ningún registro (`sesion.registrarPruebas` lo activa para desarrollo). El monitor lo indica con "SIN REGISTRO".
 
 ## 21. Referencias
 

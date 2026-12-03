@@ -17,6 +17,11 @@
 //   3. Dentro de una interseccion todos los giros parten del mismo punto: si un
 //      giro "hermano" calza mejor que el elegido, se cambia a ese.
 //   4. Si queda lejos de la red demasiados ticks, vuelve a buscar (route_resync).
+//   5. Ramas a mitad de tramo (E5, subida a la vereda en C2): pasada la distancia
+//      de la rama, si el ciclista calza mejor en ella, pasa a ella. Si un sucesor
+//      empieza a mitad de tramo (bajada en C3), el odometro sigue continuo.
+//   En la busqueda global, un tramo de vereda pesa 2 m mas si el ciclista va por
+//   la calzada, y uno de calzada si va por la vereda (estan a 4-5 m).
 // ============================================================
 
 using System;
@@ -26,6 +31,9 @@ using UnityEngine;
 [DefaultExecutionOrder(50)]  // despues de BicycleController (0), antes del logger (100)
 public class RiderRoute : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float offRouteThresholdM => Experimento.Config.metricas.fueraDeRutaM;
+
     [Header("Referencias")]
     [SerializeField] private CyclistNetwork network;
     [SerializeField] private BicycleController bike;
@@ -35,16 +43,18 @@ public class RiderRoute : MonoBehaviour
     [SerializeField] private float acquireMaxLateralM = 6f;
     [Tooltip("Un giro hermano reemplaza al actual si calza al menos esto mejor (m).")]
     [SerializeField] private float siblingSwitchMarginM = 0.5f;
-    [Tooltip("Desviacion lateral a partir de la cual se considera fuera de la red.")]
-    [SerializeField] private float offRouteThresholdM = 4f;
     [Tooltip("Ticks seguidos fuera de la red antes de volver a buscar en toda la red.")]
     [SerializeField] private int resyncAfterTicks = 45;
 
     [Header("Debug (solo lectura, visible en Play)")]
-    [SerializeField] private string debugPath;
-    [SerializeField] private float debugPathS;
-    [SerializeField] private float debugDistanceM;
-    [SerializeField] private float debugLateralM;
+    [Tooltip("Tramo actual (solo lectura, en Play).")]
+    [SerializeField, ReadOnly] private string debugPath;
+    [Tooltip("Metros desde el inicio del tramo actual (m).")]
+    [SerializeField, ReadOnly] private float debugPathS;
+    [Tooltip("Odometro sobre la red (m).")]
+    [SerializeField, ReadOnly] private float debugDistanceM;
+    [Tooltip("Desplazamiento lateral respecto del tramo (m, + = derecha).")]
+    [SerializeField, ReadOnly] private float debugLateralM;
 
     // ------------------------------------------------------------
     // Estado publico
@@ -120,7 +130,7 @@ public class RiderRoute : MonoBehaviour
             }
 
             var prev = CurrentPath;
-            pathBaseM += prev.LengthM;
+            pathBaseM += prev.LengthM - EntryS(prev, best);
             previousPath = prev;
             SetPath(best);
             s = bs; lat = bl; nearest = bn; tangent = bt;
@@ -142,6 +152,23 @@ public class RiderRoute : MonoBehaviour
                     PathChanged?.Invoke(prev, sib, false);
                     break;
                 }
+            }
+        }
+
+        // Ramas a mitad de tramo: si el ciclista calza mejor en la rama, pasa a ella (el odometro sigue continuo)
+        foreach (var br in CurrentPath.Branches)
+        {
+            if (br.path == null || s < br.s) continue;
+            br.path.Project(rider, out float rs, out float rl, out Vector3 rn, out Vector3 rt);
+            if (rs > 0.01f && rs < br.path.LengthM - 0.01f && Mathf.Abs(rl) + siblingSwitchMarginM < Mathf.Abs(lat))
+            {
+                var prev = CurrentPath;
+                pathBaseM += br.s;
+                previousPath = null;
+                SetPath(br.path);
+                s = rs; lat = rl; nearest = rn; tangent = rt;
+                PathChanged?.Invoke(prev, br.path, false);
+                break;
             }
         }
 
@@ -184,6 +211,7 @@ public class RiderRoute : MonoBehaviour
         fwd.y = 0f;
         fwd.Normalize();
         bool moving = bike.CurrentSpeedMps > 0.5f;
+        bool onSidewalk = CyclistPath.IsOnSidewalkHeight(bike.transform.position);
 
         CyclistPath best = null;
         float bestScore = float.PositiveInfinity, bestS = 0f;
@@ -196,7 +224,8 @@ public class RiderRoute : MonoBehaviour
 
             float align = Vector3.Dot(fwd, tangent);
             float score = Mathf.Abs(lat) + (align < 0f ? (moving ? 20f : 2f) : 0f)
-                          + (p.PathKind == CyclistPath.Kind.Connector ? 0.5f : 0f);
+                          + (p.PathKind == CyclistPath.Kind.Connector ? 0.5f : 0f)
+                          + (p.PathKind != CyclistPath.Kind.Connector && (p.PathKind == CyclistPath.Kind.Sidewalk) != onSidewalk ? 2f : 0f);
             if (score < bestScore) { bestScore = score; best = p; bestS = s; }
         }
 
@@ -218,6 +247,18 @@ public class RiderRoute : MonoBehaviour
                 "from_path={0};to_path={1};s_m={2:F2}", from, best.name, bestS));
     }
 
+    /// <summary>
+    /// Donde entra el sucesor: 0 si empieza donde termina 'from' (lo normal); si empieza antes (union a mitad de
+    /// tramo), la distancia sobre el sucesor del final de 'from', para que el odometro no salte.
+    /// </summary>
+    private static float EntryS(CyclistPath from, CyclistPath to)
+    {
+        to.Project(from.GetPoint(from.LengthM, out _), out float e, out _, out _, out _);
+        return e > JoinMinS ? e : 0f;
+    }
+
+    private const float JoinMinS = 0.5f;
+
     private void SetPath(CyclistPath p)
     {
         CurrentPath = p;
@@ -227,8 +268,8 @@ public class RiderRoute : MonoBehaviour
     // API para otros sistemas (reinicio tras choque, eventos)
     // ------------------------------------------------------------
 
-    /// <summary>Pose de reaparicion: inicio de la red + extraM metros sobre el tramo de inicio.</summary>
-    public Vector3 GetRespawnPose(float extraM, out Vector3 forwardWorld) => network.GetStartPose(extraM, out forwardWorld);
+    /// <summary>Pose de reaparicion: el punto de partida de la red (CyclistNetwork.startDistanceM).</summary>
+    public Vector3 GetRespawnPose(out Vector3 forwardWorld) => network.GetStartPose(out forwardWorld);
 
     /// <summary>
     /// Olvida la ultima posicion conocida. Llamar despues de teletransportar al

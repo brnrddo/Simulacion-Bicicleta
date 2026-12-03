@@ -23,14 +23,13 @@ using UnityEngine;
 [DefaultExecutionOrder(15)]  // antes de TrafficManager (20) y de ExperimentLogger (100)
 public class OdDemand : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private string matrixPath => Experimento.Config.trafico.archivoMatriz;
+    private TextAsset defaultMatrix => Experimento.Config.trafico.matrizOD;
+
     public const int RngOffset = 7000;
 
     [Header("Matriz origen-destino")]
-    [Tooltip("Archivo JSON de la matriz. Ruta absoluta o relativa a Documentos/SimBici/Config. " +
-             "Vacio = la matriz por defecto del proyecto (abajo).")]
-    [SerializeField] private string matrixPath = "";
-    [Tooltip("Matriz por defecto, dentro del proyecto.")]
-    [SerializeField] private TextAsset defaultMatrix;
 
     [Header("Registro")]
     [SerializeField, Min(5f)] private float flowLogIntervalS = 60f;
@@ -109,6 +108,15 @@ public class OdDemand : MonoBehaviour
 
     private bool Load(out string error)
     {
+        // Archivo del participante (F3b): sus medias reemplazan la matriz del menu
+        var fromParticipant = Experimento.Participante?.ToMatrix();
+        if (fromParticipant != null)
+        {
+            Source = "participante " + Experimento.Participante.participante;
+            File = fromParticipant;
+            return ValidateNodes(out error);
+        }
+
         string json;
         if (string.IsNullOrWhiteSpace(matrixPath))
         {
@@ -126,7 +134,11 @@ public class OdDemand : MonoBehaviour
 
         File = OdMatrix.Parse(json, out error);
         if (File == null) { error = Source + ": " + error; return false; }
+        return ValidateNodes(out error);
+    }
 
+    private bool ValidateNodes(out string error)
+    {
         var entries = nodes.Values.Where(n => n.Kind == OdNode.NodeKind.Entry).Select(n => n.NodeId).ToList();
         var exits = nodes.Values.Where(n => n.Kind == OdNode.NodeKind.Exit).Select(n => n.NodeId).ToList();
         if (!OdMatrix.Validate(File, entries, exits, out error)) { error = Source + ": " + error; return false; }

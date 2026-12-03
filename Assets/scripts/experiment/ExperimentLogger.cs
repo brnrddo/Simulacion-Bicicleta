@@ -1,9 +1,9 @@
 // ============================================================
 // ExperimentLogger.cs
 // Escribe tres archivos por sesion en Documentos/SimBici/Logs:
-//   <participante>_<condicion>_<fecha>_meta.txt        parametros de la sesion
-//   <participante>_<condicion>_<fecha>_continuous.csv  estado del ciclista a 90 Hz
-//   <participante>_<condicion>_<fecha>_events.csv      todo lo que pase por EventBus
+//   <participante>_<condicion>_rep<NN>_<fecha>_meta.txt        parametros de la sesion
+//   <participante>_<condicion>_rep<NN>_<fecha>_continuous.csv  estado del ciclista a 90 Hz
+//   <participante>_<condicion>_rep<NN>_<fecha>_events.csv      todo lo que pase por EventBus
 // Punto decimal SIEMPRE con InvariantCulture: con configuracion regional
 // chilena Windows escribe "3,14" y el CSV queda con columnas corridas.
 // ============================================================
@@ -19,9 +19,13 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(100)]  // despues de BicycleController (0) y RiderRoute (50)
 public class ExperimentLogger : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private string participantId => Experimento.Config.sesion.participante;
+    private string conditionId => Experimento.Config.sesion.condicion;
+    private string outputFolder => Experimento.Config.sesion.carpetaRegistros;
+    private bool logContinuous => Experimento.Config.sesion.guardarRegistroContinuo;
+
     [Header("Identificacion de la sesion")]
-    [SerializeField] private string participantId = "P000";
-    [SerializeField] private string conditionId = "sandbox";
 
     [Header("Referencias")]
     [SerializeField] private BicycleController bike;
@@ -29,9 +33,6 @@ public class ExperimentLogger : MonoBehaviour
     [SerializeField] private RiderRoute route;
 
     [Header("Salida")]
-    [Tooltip("Vacio = Documentos/SimBici/Logs")]
-    [SerializeField] private string outputFolder = "";
-    [SerializeField] private bool logContinuous = true;
     [SerializeField] private float flushIntervalSec = 1f;
 
     public string SessionBasePath { get; private set; }
@@ -56,12 +57,24 @@ public class ExperimentLogger : MonoBehaviour
 
     private static readonly List<string> extraMeta = new List<string>();
 
+    // Ruta de _meta.txt una vez escrito: lo que se registre despues se agrega al final
+    private static string metaPath;
+    private string ownMetaPath;
+    // Columnas extra de ESTA sesion (copia de la lista estatica al empezar)
+    private readonly List<(string header, Action<StringBuilder> append)> sessionColumns =
+        new List<(string header, Action<StringBuilder> append)>();
+
     /// <summary>
-    /// Agrega una linea "clave=valor" a _meta.txt. Llamar en Awake, igual que RegisterContinuousColumns.
+    /// Agrega una linea "clave=valor" a _meta.txt. En Awake queda junto al resto; si _meta.txt ya se escribio
+    /// (registros en Start o despues: matriz sorteada, eleccion de ruta, ciclistas NPC), se agrega al final.
     /// </summary>
     public static void RegisterMeta(string key, string value)
     {
-        if (!string.IsNullOrEmpty(key)) extraMeta.Add($"{key}={value}");
+        if (string.IsNullOrEmpty(key)) return;
+        string line = $"{key}={value}";
+        if (metaPath == null) { extraMeta.Add(line); return; }   // antes de escribir _meta.txt
+        try { File.AppendAllText(metaPath, line + Environment.NewLine); }                // despues: al final del archivo
+        catch (IOException e) { Debug.LogWarning("[ExperimentLogger] No se pudo agregar a _meta.txt: " + e.Message); }
     }
 
     // Con "Enter Play Mode" sin recarga de dominio, los estaticos sobreviven entre sesiones
@@ -70,6 +83,7 @@ public class ExperimentLogger : MonoBehaviour
     {
         extraColumns.Clear();
         extraMeta.Clear();
+        metaPath = null;
     }
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -91,14 +105,26 @@ public class ExperimentLogger : MonoBehaviour
         }
 
         SessionClock.Start();
+        sessionColumns.AddRange(extraColumns);
+        extraColumns.Clear();
 
-        string folder = string.IsNullOrWhiteSpace(outputFolder)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimBici", "Logs")
-            : outputFolder;
+        // Modo pruebas (sin archivo del participante) o participante que ya termino: no se escribe ningun archivo
+        if (!Experimento.Registrar)
+        {
+            extraMeta.Clear();
+            closed = true;
+            enabled = false;
+            Debug.Log("[ExperimentLogger] " + Experimento.MotivoSinRegistro + ": no se registra nada.");
+            return;
+        }
+
+        string folder = Folder(outputFolder);
         Directory.CreateDirectory(folder);
 
         string stamp = SessionClock.StartUtc.ToLocalTime().ToString("yyyyMMdd_HHmmss", Inv);
-        SessionBasePath = Path.Combine(folder, $"{Sanitize(participantId)}_{Sanitize(conditionId)}_{stamp}");
+        // Participante, condicion y repeticion en el nombre: cada repeticion es un juego de archivos
+        var ses = Experimento.Config.sesion;
+        SessionBasePath = Path.Combine(folder, string.Format(Inv, "{0}_{1}_rep{2:D2}_{3}", Sanitize(participantId), Sanitize(conditionId), ses.repeticion, stamp));
 
         WriteMeta();
 
@@ -112,7 +138,7 @@ public class ExperimentLogger : MonoBehaviour
             string header = "t_session,t_unity,tick,pos_x,pos_y,pos_z,yaw_deg,speed_mps," +
                             "steer_phys_deg,steer_eff_deg,yaw_rate_dps," +
                             "route_dist_m,lateral_offset_m,off_route,input_source,route_path";
-            foreach (var extra in extraColumns) header += "," + extra.header;
+            foreach (var extra in sessionColumns) header += "," + extra.header;
             continuousWriter.WriteLine(header);
         }
 
@@ -122,7 +148,8 @@ public class ExperimentLogger : MonoBehaviour
 
     private void Start()
     {
-        EventBus.Publish("session_start", "logger", $"participant={participantId};condition={conditionId}");
+        EventBus.Publish("session_start", "logger", string.Format(Inv, "participant={0};condition={1};repetition={2};repetitions={3}",
+            participantId, conditionId, Experimento.Config.sesion.repeticion, Experimento.Config.sesion.repeticiones));
     }
 
     private void FixedUpdate()
@@ -157,7 +184,7 @@ public class ExperimentLogger : MonoBehaviour
             sb.Append(',');
             if (hasRoute) sb.Append(route.CurrentPath.name);
 
-            foreach (var extra in extraColumns)
+            foreach (var extra in sessionColumns)
             {
                 sb.Append(',');
                 extra.append(sb);
@@ -208,6 +235,8 @@ public class ExperimentLogger : MonoBehaviour
         {
             $"participant={participantId}",
             $"condition={conditionId}",
+            $"repetition={Experimento.Config.sesion.repeticion}",
+            $"repetitions={Experimento.Config.sesion.repeticiones}",
             $"scene={SceneManager.GetActiveScene().name}",
             $"start_utc={SessionClock.StartUtc.ToString("o", Inv)}",
             $"unity_version={Application.unityVersion}",
@@ -216,7 +245,12 @@ public class ExperimentLogger : MonoBehaviour
             $"cyclist_network_length_m={(route != null ? route.LengthM.ToString("F2", Inv) : "")}",
         };
         lines.AddRange(extraMeta);
+        // Lo registrado hasta aqui es de esta sesion: con varias repeticiones (la escena se recarga) la siguiente
+        // empieza con las listas vacias. Lo que se registre despues se agrega al final de _meta.txt.
+        extraMeta.Clear();
         File.WriteAllLines(SessionBasePath + "_meta.txt", lines);
+        metaPath = SessionBasePath + "_meta.txt";
+        ownMetaPath = metaPath;
     }
 
     // ------------------------------------------------------------
@@ -229,6 +263,7 @@ public class ExperimentLogger : MonoBehaviour
         EventBus.Publish("session_end", "logger", $"ticks={tick}");
         EventBus.OnEvent -= HandleEvent;
         closed = true;
+        if (metaPath == ownMetaPath) metaPath = null;
 
         continuousWriter?.Flush(); continuousWriter?.Dispose(); continuousWriter = null;
         eventsWriter?.Flush(); eventsWriter?.Dispose(); eventsWriter = null;
@@ -252,7 +287,13 @@ public class ExperimentLogger : MonoBehaviour
         return "\"" + s.Replace("\"", "\"\"") + "\"";
     }
 
-    private static string Sanitize(string s)
+    /// <summary>Carpeta de los registros: la del menu, o Documentos/SimBici/Logs si esta vacia.</summary>
+    public static string Folder(string configured) => string.IsNullOrWhiteSpace(configured)
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimBici", "Logs")
+        : configured;
+
+    /// <summary>Texto apto para nombre de archivo (como queda en el nombre de los registros).</summary>
+    public static string Sanitize(string s)
     {
         foreach (char c in Path.GetInvalidFileNameChars()) s = s.Replace(c, '_');
         return s.Trim();

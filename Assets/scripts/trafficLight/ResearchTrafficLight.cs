@@ -43,7 +43,6 @@ public class ResearchTrafficLight : MonoBehaviour
     public Approach Approach { get; private set; }
 
     /// <summary>Tiempo en la fase actual, siempre leido del controlador (correcto aunque la luz no tenga ciclo propio).</summary>
-    public float TimeInPhase => Controller != null ? Controller.GetState(Approach).TimeInPhaseS : 0f;
 
     private Renderer haloR, haloY, haloG;
     private bool shown;

@@ -22,10 +22,11 @@ public class ScreenFader : MonoBehaviour
              "de la camara (si no, la camara la recorta y el fade no se ve).")]
     [SerializeField] private float sphereRadiusM = 0.15f;
 
+    [Tooltip("Color del fundido.")]
     [SerializeField] private Color fadeColor = Color.black;
 
     [Tooltip("Imprime en consola el estado de la camara y la esfera en cada FadeOut.")]
-    [SerializeField] private bool logDiagnostics = true;
+    [SerializeField] private bool logDiagnostics = false;
 
     [Tooltip("Al llegar a negro completo, la camara deja de dibujar la escena (fondo negro). " +
              "Respaldo por si la esfera no se ve: asegura que el teletransporte nunca sea visible.")]
