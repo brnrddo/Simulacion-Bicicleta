@@ -1649,6 +1649,9 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/experiment/ParticipantFile.cs` | Lectura del CSV del participante y semilla por repetición (F3b) |
 | `scripts/experiment/ConfiguracionExperimento.cs`, `Experimento.cs` | Menú central del experimento (asset `AssetsLab/Config/Config_Base.asset`) y su elección en la escena |
 | `scripts/Editor/ParameterDumpEditor.cs` | `SimBici > Dump Scene Parameters`: vuelca los valores de todos los componentes de SimBici a `Documentacion/Parametros_escena_<escena>.txt` |
+| `scripts/common/InspectorAttributes.cs`, `scripts/Editor/SimBiciInspector.cs` | Atributos `[Advanced]`, `[ShowIf]`, `[AutoRef]` e `[InspectorButton]` y el editor genérico que ordena el Inspector de los componentes de SimBici (F4) |
+| `scripts/Editor/ConfiguracionExperimentoEditor.cs` | Inspector del menú central: agrega los tres valores clave del perfil de conductores bajo Tráfico (F4) |
+| `Documentacion/Preparar_una_sesion.md` | Guía para correr una sesión: menú, archivo del participante, calibración, teclas y registros (F6) |
 | `scripts/experiment/ExperimentLogger.cs`, `EventBus.cs`, `CrashResetHandler.cs` | Registro y reinicio tras choque |
 | `scripts/Editor/IntersectionLaneBuilderEditor.cs` | Generación de intersecciones (conflictos, curvas) |
 | `scripts/Editor/CyclistNetworkEditor.cs` | Generación de la red del ciclista |
@@ -1939,6 +1942,16 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 
 - **Retomar:** con archivo del participante, la repetición sale de sus registros (la mayor terminada + 1, en la misma condición). Si una quedó a medias se repite; si ya hizo todas, no corre nada. Ya no hay un campo de repetición que editar.
 - **Modo pruebas:** sin archivo, el participante es `PRUEBA` y no se escribe ningún registro (`sesion.registrarPruebas` lo activa para desarrollo). El monitor lo indica con "SIN REGISTRO".
+
+### 2026-12-10: Inspector ordenado, herramientas sin pisar valores y guía de sesión (F4–F6 del plan de parámetros)
+
+- **Inspector (F4):** cada componente muestra arriba solo lo que cambia de un objeto a otro. La calibración interna va plegada en **Avanzado** (con aviso), las referencias a otros componentes en **Referencias** (vacías = el componente las busca solo) y lo que escribe una herramienta se ve gris. Los campos de un modo solo aparecen en ese modo (filtro del manubrio, modo de dirección, tipo de evento de peatón, fuerza social, paso con semáforo). Editor genérico `SimBiciInspector`; los demás tipos (de otros paquetes) usan el Inspector de Unity.
+- **Botones:** calibración del manubrio (centro y topes) y del espaciado de imanes en *Bike Sensor Processor*. Lo capturado en Play se pierde al salir de Play y al recargar la escena: para dejarlo fijo se escribe fuera de Play el valor de la consola (los campos siguen editables).
+- **Menú central:** bajo Tráfico, los tres valores clave del perfil de conductores (velocidad respecto del límite, separación, paciencia antes de adelantar; se editan en el asset del perfil). `imanes` acepta de 1 a 64 (antes 1–4: no se podía poner 6).
+- **Semillas:** `seedOffset` de cada entrada de tráfico y de cada evento de peatón es de solo lectura y se asigna solo al agregar el componente (el mayor existente + 1). Los valores actuales no cambian.
+- **Herramientas (F5):** `Build Vehicle Prefabs` ya no reescribe el perfil del bus si el asset existe, y respeta los pesos de la mezcla que ya tiene el menú (solo los prefabs nuevos entran con el peso de partida). `startPath` de la red del ciclista sale de `startLaneName` y se ve de solo lectura.
+- **Guía (F6):** `Documentacion/Preparar_una_sesion.md`.
+- Ningún valor de la escena cambió (el volcado de parámetros es idéntico). 123 de 123 tests; Play sin errores propios.
 
 ## 21. Referencias
 
