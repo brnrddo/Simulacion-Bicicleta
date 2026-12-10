@@ -13,12 +13,14 @@ MonoBehaviour:
   m_Name: Config_Base
   m_EditorClassIdentifier: SimBici::ConfiguracionExperimento
   sesion:
-    participante: P000
     condicion: sandbox
     semilla: 12345
     carpetaRegistros: 
     guardarRegistroContinuo: 1
+    registrarPruebas: 0
     repeticiones: 1
+    teclaSiguienteRepeticion: 1
+    teclaTerminarRepeticion: 34
   bicicleta:
     puertoUsb: COM3
     permitirTeclado: 1
@@ -32,6 +34,11 @@ MonoBehaviour:
     circunferenciaRuedaM: 2.1
     imanes: 3
     medioAnchoManubrioM: 0.3
+  comodidad:
+    vinetaActiva: 1
+    vinetaInicioDegS: 15
+    vinetaMaximoDegS: 60
+    vinetaReduccionMaxPct: 20
   trafico:
     matrizOD: {fileID: 4900000, guid: 411d2fb5004655648ae650043e1ac978, type: 3}
     archivoMatriz: 

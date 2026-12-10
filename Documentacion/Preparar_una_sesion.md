@@ -19,6 +19,7 @@ Todo lo demás (red, carriles, semáforos, autos estacionados, avatares) lo gene
 2. Revisa sus secciones:
    - **Sesion:** `condicion` (va en el nombre de los archivos), carpeta de registros (vacío = `Documentos/SimBici/Logs`), teclas del experimentador.
    - **Bicicleta:** puerto USB del Arduino (`COM3`…), **`permitirTeclado` apagado** en sesiones con participantes, modo de dirección, imanes de la rueda.
+   - **Comodidad:** bordes negros difusos cuando la vista gira rápido por la bici (no por la cabeza), para bajar el mareo. Empiezan a 15 °/s y llegan al máximo (20 % menos de campo visual) a 60 °/s. También se cierran al doblar una esquina: usar igual en todas las condiciones. Su intensidad queda en `_continuous.csv` (`vignette_strength`).
    - **Trafico, Estacionados, Semaforos, Peatones, Ciclistas Npc, Sonido, Choques, Metricas:** valores de la condición. Bajo *Trafico* aparecen también los tres valores clave del perfil de conductores (velocidad, separación y paciencia antes de adelantar); se guardan en el asset del perfil (`DriverProfile`).
 3. En la escena `Assets/EscenasLab/test.unity`, selecciona el objeto **`experiment`** y, en el componente **Experimento**, arrastra el asset de la condición al campo *Configuracion*.
 

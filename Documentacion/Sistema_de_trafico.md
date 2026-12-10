@@ -1954,6 +1954,13 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 - **Guía (F6):** `Documentacion/Preparar_una_sesion.md`.
 - Ningún valor de la escena cambió (el volcado de parámetros es idéntico). 126 de 126 tests (3 de la calibración de sesión); Play sin errores propios. Probado: centro capturado en Play → se mantiene tras recargar la escena → queda en la escena al salir de Play.
 
+### 2026-12-10: viñeta de comodidad al girar
+
+- **`ComfortVignette`** (en la cámara; la agrega `ScreenFader` al iniciar): anillo negro de borde difuso que se cierra con la velocidad de giro de la vista por la bici (`BicycleController.YawRateDegPerSec`), nunca por la cabeza ni por la velocidad lineal. Desde 15 °/s, máximo a 60 °/s, con el campo libre 20 % menor (sobre un medio ángulo de referencia de 50°); entra en 0.2 s y sale en 0.5 s. Shader `Resources/Shaders/ComfortVignette` (Built-in, estéreo), dibujado debajo del fundido a negro.
+- Menú central, sección **Comodidad** (activa, inicio, máximo, reducción). Registro: `vignette_strength` en `_continuous.csv` y `vignette_*` en `_meta.txt`.
+- Limitación: también se cierra al doblar una esquina, donde se ven el auto que gira y los peatones del paso; va igual en todas las condiciones.
+- 129 de 129 tests (3 nuevos). En el visor falta revisar que el borde no moleste.
+
 ## 21. Referencias
 
 - Beck, B., Chong, D., Olivier, J., Perkins, M., Tsay, A., Rushford, A., Li, L., Cameron, P., Fry, R., & Johnson, M. (2019). How much space do drivers provide when passing cyclists? Understanding the impact of motor vehicle and infrastructure characteristics on passing distance. *Accident Analysis & Prevention, 128*, 253–260. https://doi.org/10.1016/j.aap.2019.03.007

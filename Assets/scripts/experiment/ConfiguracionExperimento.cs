@@ -78,6 +78,20 @@ public class ConfiguracionExperimento : ScriptableObject
     }
 
     [Serializable]
+    public class Comodidad
+    {
+        [Tooltip("Bordes negros difusos cuando la vista gira rapido por la bici (no por la cabeza), para bajar el mareo. " +
+                 "Tambien se cierran al doblar una esquina: usar igual en todas las condiciones y reportarlo.")]
+        public bool vinetaActiva = true;
+        [Tooltip("Velocidad de giro de la vista a la que los bordes empiezan a cerrarse (grados/s).")]
+        [Min(0f)] public float vinetaInicioDegS = 15f;
+        [Tooltip("Velocidad de giro a la que los bordes llegan a su maximo (grados/s).")]
+        [Min(1f)] public float vinetaMaximoDegS = 60f;
+        [Tooltip("Cuanto se achica el campo visual libre en el maximo (%). Plan: 15-20 % (mas tapa la periferia).")]
+        [Range(0f, 50f)] public float vinetaReduccionMaxPct = 20f;
+    }
+
+    [Serializable]
     public class Trafico
     {
         [Tooltip("Matriz origen-destino por defecto (JSON). La reemplaza el archivo del participante (F3b).")]
@@ -203,6 +217,7 @@ public class ConfiguracionExperimento : ScriptableObject
 
     public Sesion sesion = new Sesion();
     public Bicicleta bicicleta = new Bicicleta();
+    public Comodidad comodidad = new Comodidad();
     public Trafico trafico = new Trafico();
     public Estacionados estacionados = new Estacionados();
     public Semaforos semaforos = new Semaforos();

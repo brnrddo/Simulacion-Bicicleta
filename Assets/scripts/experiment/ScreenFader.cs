@@ -105,6 +105,9 @@ public class ScreenFader : MonoBehaviour
 
         targetCamera = cam;
 
+        // La vineta de comodidad va en la misma camara (debajo de este fundido)
+        if (GetComponent<ComfortVignette>() == null) gameObject.AddComponent<ComfortVignette>();
+
         // --- Material: copia del asset con configuracion forzada ---
         materialInstance = new Material(fadeMaterial);
         ForceTransparentOverlay(materialInstance);
