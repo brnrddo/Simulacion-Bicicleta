@@ -12,14 +12,14 @@ using UnityEngine;
 public class ParkedVehicle : MonoBehaviour
 {
     [Tooltip("Largo del auto (m).")]
-    [SerializeField] private float lengthM = 4.3f;
+    [SerializeField, ReadOnly] private float lengthM = 4.3f;
     [Tooltip("Ancho del auto (m).")]
-    [SerializeField] private float widthM = 1.85f;
+    [SerializeField, ReadOnly] private float widthM = 1.85f;
     [Tooltip("Pinta la carroceria con bodyColor.")]
-    [SerializeField] private bool paintBody = true;
+    [SerializeField, ReadOnly] private bool paintBody = true;
     [Tooltip("Color de la carroceria.")]
-    [SerializeField] private Color bodyColor = Color.white;
-    [SerializeField] private Renderer body;
+    [SerializeField, ReadOnly] private Color bodyColor = Color.white;
+    [SerializeField, ReadOnly] private Renderer body;
 
     private static readonly int BodyColorId = Shader.PropertyToID("_BodyColor");
 

@@ -14,15 +14,15 @@ public class KeyboardBikeInput : MonoBehaviour, IBikeInputSource
     // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
     private float maxSpeedMps => Experimento.Config.bicicleta.velocidadMaxTecladoKmh / 3.6f;
 
-    [Header("Parametros")]
+    [Header("Teclado (solo pruebas; velocidad maxima en el menu)")]
     [Tooltip("Aceleracion al mantener la tecla de avanzar (m/s2).")]
-    [SerializeField] private float accelMps2 = 3f;
+    [SerializeField, Advanced] private float accelMps2 = 3f;
     [Tooltip("Frenado al mantener la tecla de frenar (m/s2).")]
-    [SerializeField] private float brakeMps2 = 5f;
+    [SerializeField, Advanced] private float brakeMps2 = 5f;
     [Tooltip("Rapidez con que gira el manillar al mantener la tecla (grados/s).")]
-    [SerializeField] private float steeringRateDegPerSec = 90f;
+    [SerializeField, Advanced] private float steeringRateDegPerSec = 90f;
     [Tooltip("Rapidez con que el manillar vuelve al centro al soltar la tecla (grados/s).")]
-    [SerializeField] private float steeringReturnDegPerSec = 120f;
+    [SerializeField, Advanced] private float steeringReturnDegPerSec = 120f;
     // Angulo maximo del manillar: lo fija BicycleController (maxSteeringAngleDeg)
     private float maxSteeringDeg = 45f;
     public float MaxSteeringDeg { get => maxSteeringDeg; set => maxSteeringDeg = Mathf.Max(1f, value); }

@@ -14,7 +14,7 @@ public class ExperimentoEditor : Editor
 {
     public override void OnInspectorGUI()
     {
-        DrawDefaultInspector();
+        SimBiciInspectorGUI.Draw(serializedObject);
         var exp = (Experimento)target;
         EditorGUILayout.Space();
         using (new EditorGUILayout.HorizontalScope())

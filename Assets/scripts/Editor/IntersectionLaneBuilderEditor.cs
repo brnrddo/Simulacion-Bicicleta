@@ -21,7 +21,7 @@ public class IntersectionLaneBuilderEditor : Editor
 
     public override void OnInspectorGUI()
     {
-        DrawDefaultInspector();
+        SimBiciInspectorGUI.Draw(serializedObject);
         EditorGUILayout.Space();
         if (GUILayout.Button("Generar carriles", GUILayout.Height(28)))
         {

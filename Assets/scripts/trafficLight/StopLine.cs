@@ -33,17 +33,18 @@ public class StopLine : MonoBehaviour
     private float approachZoneM => Experimento.Config.metricas.zonaEsperaM;
     private float stoppedSpeedMps => Experimento.Config.metricas.velocidadDetenidoMps;
 
+    // Lo escriben las herramientas de la red (intersecciones, red del ciclista): solo lectura
     [Header("Senal")]
     [Tooltip("Signal = semaforo (requiere controller). Stop = PARE (detencion obligatoria y brecha). Yield = CEDA EL PASO.")]
-    [SerializeField] private ApproachControl control = ApproachControl.Signal;
-    [SerializeField] private IntersectionController controller;
-    [SerializeField] private Approach approach;
+    [SerializeField, ReadOnly] private ApproachControl control = ApproachControl.Signal;
+    [SerializeField, ReadOnly] private IntersectionController controller;
+    [SerializeField, ReadOnly] private Approach approach;
 
     [Header("Acceso del ciclista (en un CyclistPath)")]
     [Tooltip("Linea del ciclista (va en un CyclistPath) en vez de la de los autos (en un carril).")]
-    [SerializeField] private bool isCyclistApproach;
+    [SerializeField, ReadOnly] private bool isCyclistApproach;
     [Tooltip("Solo ciclista por la vereda: paso peatonal que cruza. La linea sigue su fase peatonal.")]
-    [SerializeField] private Crosswalk crosswalk;
+    [SerializeField, ReadOnly] private Crosswalk crosswalk;
 
     public ApproachControl Control => control;
     public bool IsSignalized => control == ApproachControl.Signal && controller != null;

@@ -14,8 +14,7 @@ using UnityEngine;
 [RequireComponent(typeof(BoxCollider))]
 public class CollisionDetector : MonoBehaviour
 {
-    [Header("Referencias")]
-    [SerializeField] private BicycleController bike;
+    [SerializeField, AutoRef] private BicycleController bike;
 
     [Header("Que cuenta como choque")]
     [Tooltip("Marcar SOLO Vehicle, Pedestrian y StaticObstacle. Nunca Ground ni player.")]
@@ -23,7 +22,7 @@ public class CollisionDetector : MonoBehaviour
 
     [Tooltip("Tiempo minimo entre dos choques registrados. Evita que un mismo contacto " +
              "(varios colliders del mismo auto) genere varios eventos.")]
-    [SerializeField] private float cooldownSec = 1.0f;
+    [SerializeField, Advanced] private float cooldownSec = 1.0f;
 
     /// <summary>Se dispara una vez por choque valido. Argumento: el collider golpeado.</summary>
     public event Action<Collider> Collided;

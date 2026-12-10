@@ -39,28 +39,31 @@ public class TrafficLane : MonoBehaviour
 {
     [Header("Carril")]
     [Tooltip("Limite de velocidad (km/h). En los conectores lo recalcula la herramienta de intersecciones.")]
-    [SerializeField] private float speedLimitKmh = 50f;
+    [SerializeField, ShowIf(nameof(IsStraightLane))] private float speedLimitKmh = 50f;
     [Tooltip("Ancho del carril (m).")]
-    [SerializeField] private float laneWidthM = 3.5f;
+    [SerializeField, ReadOnly] private float laneWidthM = 3.5f;
 
+    // Lo demas lo escriben las herramientas de SimBici (red, intersecciones, Analyze Lane Room): solo lectura
     [Header("Conexiones al final del carril (vacio = los autos desaparecen al final)")]
-    [SerializeField] private List<LaneConnection> nextLanes = new List<LaneConnection>();
+    [SerializeField, ReadOnly] private List<LaneConnection> nextLanes = new List<LaneConnection>();
 
     [Header("Espacio lateral para adelantar (lo completa SimBici > Analyze Lane Room)")]
     [Tooltip("Carril paralelo en sentido contrario (null = calle de sentido unico).")]
-    [SerializeField] private TrafficLane opposingLane;
+    [SerializeField, ReadOnly] private TrafficLane opposingLane;
     [Tooltip("Distancia del eje del carril al eje del carril contrario (m).")]
-    [SerializeField] private float opposingOffsetM;
+    [SerializeField, ReadOnly] private float opposingOffsetM;
     [Tooltip("Distancia del eje del carril a la solera izquierda (m).")]
-    [SerializeField] private float leftCurbM;
+    [SerializeField, ReadOnly] private float leftCurbM;
 
     [Header("Interseccion (solo conectores; lo completa IntersectionLaneBuilder)")]
     [Tooltip("Recto, derecha o izquierda (conectores de interseccion).")]
-    [SerializeField] private MovementKind movement = MovementKind.None;
+    [SerializeField, ReadOnly] private MovementKind movement = MovementKind.None;
     [Tooltip("Puntos donde este conector debe ceder o esperar a otro.")]
-    [SerializeField] private List<LaneConflict> conflicts = new List<LaneConflict>();
+    [SerializeField, ReadOnly] private List<LaneConflict> conflicts = new List<LaneConflict>();
 
     public float LengthM { get; private set; }
+    // Para el Inspector: el limite se edita solo en los carriles rectos (en los conectores lo calcula la herramienta)
+    private bool IsStraightLane => movement == MovementKind.None;
     public float SpeedLimitMps => speedLimitKmh / 3.6f;
     public float LaneWidthM => laneWidthM;
     public IReadOnlyList<LaneConnection> NextLanes => nextLanes;

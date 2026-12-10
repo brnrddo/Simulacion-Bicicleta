@@ -25,15 +25,13 @@ public class ExperimentLogger : MonoBehaviour
     private string outputFolder => Experimento.Config.sesion.carpetaRegistros;
     private bool logContinuous => Experimento.Config.sesion.guardarRegistroContinuo;
 
-    [Header("Identificacion de la sesion")]
-
-    [Header("Referencias")]
-    [SerializeField] private BicycleController bike;
+    // Participante, condicion, carpeta y registro continuo: en el menu (seccion Sesion)
+    [SerializeField, AutoRef] private BicycleController bike;
     [Tooltip("Opcional. Sin ruta, las columnas de ruta quedan vacias.")]
-    [SerializeField] private RiderRoute route;
+    [SerializeField, AutoRef] private RiderRoute route;
 
-    [Header("Salida")]
-    [SerializeField] private float flushIntervalSec = 1f;
+    [Tooltip("Cada cuanto se escriben los archivos a disco (s).")]
+    [SerializeField, Advanced] private float flushIntervalSec = 1f;
 
     public string SessionBasePath { get; private set; }
 
@@ -97,9 +95,12 @@ public class ExperimentLogger : MonoBehaviour
 
     private void Awake()
     {
+        // Referencias vacias: se buscan solas
+        if (bike == null) bike = FindFirstObjectByType<BicycleController>();
+        if (route == null) route = FindFirstObjectByType<RiderRoute>();
         if (bike == null)
         {
-            Debug.LogError("[ExperimentLogger] Falta asignar BicycleController.");
+            Debug.LogError("[ExperimentLogger] No hay BicycleController en la escena.");
             enabled = false;
             return;
         }

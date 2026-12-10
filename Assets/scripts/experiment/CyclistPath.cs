@@ -48,14 +48,15 @@ public class CyclistPath : MonoBehaviour
 
     public const float DetourTaperM = 8f;
 
-    [SerializeField] private Kind kind;
+    // Todo lo escribe Generate Cyclist Network: solo lectura
+    [SerializeField, ReadOnly] private Kind kind;
     [Tooltip("Carril de trafico del que se derivo este tramo (referencia para depurar).")]
-    [SerializeField] private string sourceLane;
-    [SerializeField] private List<CyclistPath> next = new List<CyclistPath>();
+    [SerializeField, ReadOnly] private string sourceLane;
+    [SerializeField, ReadOnly] private List<CyclistPath> next = new List<CyclistPath>();
     [Tooltip("Desvios alrededor de autos estacionados (los calcula Generate Cyclist Network).")]
-    [SerializeField] private List<ParkedDetour> parkedDetours = new List<ParkedDetour>();
+    [SerializeField, ReadOnly] private List<ParkedDetour> parkedDetours = new List<ParkedDetour>();
     [Tooltip("Ramas a mitad de tramo (las calcula Generate Cyclist Network).")]
-    [SerializeField] private List<Branch> branches = new List<Branch>();
+    [SerializeField, ReadOnly] private List<Branch> branches = new List<Branch>();
 
     public Kind PathKind => kind;
     public string SourceLane => sourceLane;

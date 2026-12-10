@@ -37,41 +37,43 @@ public class CyclistManager : MonoBehaviour
 
     public const int RngOffset = 8000;
 
-    [Header("Cantidad (configurable por repeticion)")]
-
+    // Cantidad: en el menu y en el archivo del participante (ciclistas_por_100m)
     [Header("Circuito")]
     [Tooltip("Tramo de la red del ciclista donde empieza el circuito de la ciclovia exterior.")]
-    [SerializeField] private string loopStartPath = "Bike_Lane_Main_01";
-    [SerializeField] private float sampleSpacingM = 0.5f;
+    [SerializeField, ReadOnly] private string loopStartPath = "Bike_Lane_Main_01";
+    [Tooltip("Separacion de las muestras del circuito (m).")]
+    [SerializeField, Advanced] private float sampleSpacingM = 0.5f;
 
     [Header("Modelo (NpcCyclistModel) [VERIFICAR]")]
     [Tooltip("Velocidad deseada media de los ciclistas NPC (m/s).")]
-    [SerializeField] private float speedMeanMps = NpcCyclistModel.SpeedMean;
+    [SerializeField, Advanced] private float speedMeanMps = NpcCyclistModel.SpeedMean;
     [Tooltip("Desviacion estandar de la velocidad deseada (m/s).")]
-    [SerializeField] private float speedSdMps = NpcCyclistModel.SpeedSd;
+    [SerializeField, Advanced] private float speedSdMps = NpcCyclistModel.SpeedSd;
     [Tooltip("Velocidad deseada minima y maxima (m/s): el sorteo se recorta a este rango.")]
-    [SerializeField] private Vector2 speedRangeMps = new Vector2(NpcCyclistModel.SpeedMin, NpcCyclistModel.SpeedMax);
+    [SerializeField, Advanced] private Vector2 speedRangeMps = new Vector2(NpcCyclistModel.SpeedMin, NpcCyclistModel.SpeedMax);
     [Tooltip("IDM: tiempo de separacion con el de adelante (s).")]
-    [SerializeField] private float timeHeadwayS = 1.0f;
+    [SerializeField, Advanced] private float timeHeadwayS = 1.0f;
     [Tooltip("IDM: distancia minima detenido (m).")]
-    [SerializeField] private float minGapM = 0.8f;
+    [SerializeField, Advanced] private float minGapM = 0.8f;
     [Tooltip("IDM: aceleracion maxima (m/s2).")]
-    [SerializeField] private float maxAccelMps2 = 1.0f;
+    [SerializeField, Advanced] private float maxAccelMps2 = 1.0f;
     [Tooltip("IDM: desaceleracion comoda (m/s2).")]
-    [SerializeField] private float comfortDecelMps2 = 2.0f;
+    [SerializeField, Advanced] private float comfortDecelMps2 = 2.0f;
 
     [Header("Participante y entorno")]
     [Tooltip("Al empezar, ningun NPC aparece a menos de esto del participante (m, por la ciclovia).")]
-    [SerializeField] private float minSpawnFromRiderM = 25f;
+    [SerializeField, Advanced] private float minSpawnFromRiderM = 25f;
     [Tooltip("El participante esta en la ciclovia si va a menos de esto del eje (m).")]
-    [SerializeField] private float riderInLaneM = 1.2f;
+    [SerializeField, Advanced] private float riderInLaneM = 1.2f;
     [Tooltip("Largo del participante para el que lo sigue (m).")]
-    [SerializeField] private float riderLengthM = 1.8f;
-    [SerializeField] private float pedestrianClearM = 1.5f;
-    [SerializeField] private float carClearM = 1.5f;
+    [SerializeField, Advanced] private float riderLengthM = 1.8f;
+    [Tooltip("Distancia a la que un NPC se detiene ante un peaton en su camino (m).")]
+    [SerializeField, Advanced] private float pedestrianClearM = 1.5f;
+    [Tooltip("Distancia a la que un NPC se detiene ante un auto en el cruce (m).")]
+    [SerializeField, Advanced] private float carClearM = 1.5f;
 
-    [Header("Avatares")]
-    [SerializeField] private List<NpcCyclist> prefabs = new List<NpcCyclist>();
+    [Header("Avatares (los arma SimBici > Build NPC Cyclists)")]
+    [SerializeField, ReadOnly] private List<NpcCyclist> prefabs = new List<NpcCyclist>();
 
     public static CyclistManager Instance { get; private set; }
     public IReadOnlyList<NpcCyclist> Agents => agents;

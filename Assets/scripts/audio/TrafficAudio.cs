@@ -31,44 +31,47 @@ public class TrafficAudio : MonoBehaviour
     private float dopplerLevel => Experimento.Config.sonido.doppler;
 
     [Header("Grabaciones")]
-    [SerializeField] private AudioClip ambientClip;
-    [SerializeField] private AudioClip engineClip;
+    [SerializeField, ReadOnly] private AudioClip ambientClip;
+    [SerializeField, ReadOnly] private AudioClip engineClip;
 
-    [Header("Volumen por categoria (0-1)")]
-
+    // Volumenes, voces, distancia y Doppler: en el menu (seccion Sonido)
     [Header("Voces 3D")]
     [Tooltip("Mas alla de esta distancia un vehiculo no recibe voz (m).")]
-    [SerializeField] private float assignDistanceM = 45f;
-    [SerializeField] private float minDistanceM = 2f;
-    [SerializeField] private float fadeS = 0.35f;
+    [SerializeField, Advanced] private float assignDistanceM = 45f;
+    [Tooltip("Distancia hasta la que un vehiculo suena a volumen completo (m).")]
+    [SerializeField, Advanced] private float minDistanceM = 2f;
+    [Tooltip("Fundido al asignar o quitar la voz de un vehiculo (s).")]
+    [SerializeField, Advanced] private float fadeS = 0.35f;
 
     [Header("Autos [VERIFICAR] en el visor")]
     [Tooltip("Tono del motor detenido (1 = tono original del clip).")]
-    [SerializeField] private float engineIdlePitch = 0.9f;
+    [SerializeField, Advanced] private float engineIdlePitch = 0.9f;
     [Tooltip("Cuanto sube el tono del motor por cada m/s de velocidad.")]
-    [SerializeField] private float enginePitchPerMps = 0.035f;
+    [SerializeField, Advanced] private float enginePitchPerMps = 0.035f;
     [Tooltip("Volumen del motor detenido (0 a 1).")]
-    [SerializeField] private float engineIdleVolume = 0.35f;
+    [SerializeField, Advanced] private float engineIdleVolume = 0.35f;
     [Tooltip("Cuanto sube el volumen del motor por cada m/s (0 a 1 por m/s).")]
-    [SerializeField] private float engineVolumePerMps = 0.012f;
+    [SerializeField, Advanced] private float engineVolumePerMps = 0.012f;
     [Tooltip("Velocidad (m/s) a la que el neumatico llega a su volumen maximo (50 km/h).")]
-    [SerializeField] private float tireRefSpeedMps = 13.9f;
-    [SerializeField] private float tireMaxVolume = 0.8f;
-    [SerializeField] private Vector2 tirePitch = new Vector2(0.7f, 1.25f);
+    [SerializeField, Advanced] private float tireRefSpeedMps = 13.9f;
+    [Tooltip("Volumen maximo del neumatico (0 a 1).")]
+    [SerializeField, Advanced] private float tireMaxVolume = 0.8f;
+    [Tooltip("Tono del neumatico detenido y a la velocidad de referencia.")]
+    [SerializeField, Advanced] private Vector2 tirePitch = new Vector2(0.7f, 1.25f);
 
     [Header("Bus electrico [VERIFICAR] en el visor")]
     [Tooltip("Tono del neumatico del bus respecto del de un auto (factor).")]
-    [SerializeField] private float busTirePitchScale = 0.75f;
+    [SerializeField, Advanced] private float busTirePitchScale = 0.75f;
     [Tooltip("Volumen del neumatico del bus respecto del de un auto (factor).")]
-    [SerializeField] private float busTireGain = 1.4f;
+    [SerializeField, Advanced] private float busTireGain = 1.4f;
     [Tooltip("Tono del zumbido electrico del bus detenido.")]
-    [SerializeField] private float whineBasePitch = 0.4f;
+    [SerializeField, Advanced] private float whineBasePitch = 0.4f;
     [Tooltip("Cuanto sube el tono del zumbido electrico por cada m/s.")]
-    [SerializeField] private float whinePitchPerMps = 0.09f;
+    [SerializeField, Advanced] private float whinePitchPerMps = 0.09f;
     [Tooltip("Volumen del zumbido electrico del bus (0 a 1).")]
-    [SerializeField] private float whineVolume = 0.12f;
+    [SerializeField, Advanced] private float whineVolume = 0.12f;
     [Tooltip("Volumen del zumbido de fondo del bus (0 a 1).")]
-    [SerializeField] private float humVolume = 0.10f;
+    [SerializeField, Advanced] private float humVolume = 0.10f;
 
     private class Voice
     {

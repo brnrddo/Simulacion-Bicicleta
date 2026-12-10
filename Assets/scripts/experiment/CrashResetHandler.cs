@@ -27,30 +27,33 @@ public class CrashResetHandler : MonoBehaviour
     private bool allowManualReset => Experimento.Config.choques.reinicioManual;
     private Key manualResetKey => Experimento.Config.choques.teclaReinicio;
 
-    [Header("Referencias")]
-    [SerializeField] private CollisionDetector collisionDetector;
-    [SerializeField] private BicycleController bike;
-    [SerializeField] private RiderRoute route;
-    [SerializeField] private ScreenFader fader;
-
-    [Header("Tiempos (s)")]
+    // Tiempos del fundido, reinicio manual y punto de reaparicion: en el menu (seccion Choques)
+    [SerializeField, AutoRef] private CollisionDetector collisionDetector;
+    [SerializeField, AutoRef] private BicycleController bike;
+    [SerializeField, AutoRef] private RiderRoute route;
+    [SerializeField, AutoRef] private ScreenFader fader;
 
     [Header("Liberacion de la bici")]
     [Tooltip("La bici se libera cuando la velocidad de entrada (rueda o teclado) " +
              "queda bajo este valor.")]
-    [SerializeField] private float releaseSpeedThresholdMps = 0.3f;
+    [SerializeField, Advanced] private float releaseSpeedThresholdMps = 0.3f;
     [Tooltip("Cuanto tiempo seguido tiene que estar bajo el umbral.")]
-    [SerializeField] private float releaseStableSec = 0.3f;
+    [SerializeField, Advanced] private float releaseStableSec = 0.3f;
     [Tooltip("Si la rueda no se detiene en este tiempo, se libera igual y se registra timeout.")]
-    [SerializeField] private float releaseTimeoutSec = 15f;
-
-    [Header("Reinicio manual (experimentador)")]
+    [SerializeField, Advanced] private float releaseTimeoutSec = 15f;
 
     public bool IsResetting { get; private set; }
     public int ResetCount { get; private set; }
 
     private void Awake()
     {
+        // Referencias vacias: se buscan solas
+        if (bike == null) bike = GetComponentInParent<BicycleController>();
+        if (bike == null) bike = FindFirstObjectByType<BicycleController>();
+        if (collisionDetector == null && bike != null) collisionDetector = bike.GetComponentInChildren<CollisionDetector>();
+        if (collisionDetector == null) collisionDetector = FindFirstObjectByType<CollisionDetector>();
+        if (route == null) route = FindFirstObjectByType<RiderRoute>();
+        if (fader == null) fader = FindFirstObjectByType<ScreenFader>();
         if (bike == null || route == null)
         {
             Debug.LogError("[CrashResetHandler] Faltan referencias (bike o route).");

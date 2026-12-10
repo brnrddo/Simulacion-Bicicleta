@@ -31,34 +31,39 @@ public class RouteChoice : MonoBehaviour
 
     [Header("Logit")]
     [Tooltip("Sensibilidad al tiempo (1/s, negativa). Con -0.1 y 3 s de diferencia: 57 % / 43 %. [VERIFICAR] calibrar.")]
-    [SerializeField] private float logitBeta = -0.1f;
+    [SerializeField, Advanced] private float logitBeta = -0.1f;
 
     [Header("Rutas por par")]
-    [SerializeField, Min(1)] private int maxRoutes = 2;
+    [Tooltip("Rutas posibles por par origen-destino (las mas rapidas a flujo libre).")]
+    [SerializeField, Advanced, Min(1)] private int maxRoutes = 2;
     [Tooltip("Se descartan las rutas cuyo tiempo a flujo libre supera este factor por el de la mejor.")]
-    [SerializeField, Min(1f)] private float maxRouteTimeFactor = 2.2f;
+    [SerializeField, Advanced, Min(1f)] private float maxRouteTimeFactor = 2.2f;
 
     [Header("Curva BPR")]
-    [SerializeField, Min(0f)] private float bprAlpha = 0.15f;
-    [SerializeField, Min(1f)] private float bprExponent = 4f;
+    [Tooltip("BPR: t = t0 (1 + alfa (flujo/capacidad)^gamma). Alfa.")]
+    [SerializeField, Advanced, Min(0f)] private float bprAlpha = 0.15f;
+    [Tooltip("BPR: exponente gamma.")]
+    [SerializeField, Advanced, Min(1f)] private float bprExponent = 4f;
     [Tooltip("Flujo de saturacion de un carril (veh/h).")]
-    [SerializeField, Min(100f)] private float saturationVehPerHour = 1800f;
+    [SerializeField, Advanced, Min(100f)] private float saturationVehPerHour = 1800f;
     [Tooltip("Ventana para medir el flujo de cada tramo (s simulados).")]
-    [SerializeField, Min(10f)] private float flowWindowS = 120f;
+    [SerializeField, Advanced, Min(10f)] private float flowWindowS = 120f;
 
     [Header("Demora por control")]
     [Tooltip("Demora fija de un acceso con PARE (detencion y arranque, s).")]
-    [SerializeField, Min(0f)] private float stopDelayS = 3f;
+    [SerializeField, Advanced, Min(0f)] private float stopDelayS = 3f;
     // Brecha critica (s) y extra desde un PARE/CEDA: las del DriverProfile de los autos (criticalGapMean,
     // minorStreetExtraGapS), para que la eleccion de ruta y el comportamiento real usen lo mismo (F2)
     private float criticalGapS = 4.5f;
     private float minorExtraGapS = 2f;
     [Tooltip("Tiempo de seguimiento (follow-up) del HCM (s): 2.2 desde la principal, 3.3 desde un PARE.")]
-    [SerializeField, Min(0.5f)] private float followUpMajorS = 2.2f;
-    [SerializeField, Min(0.5f)] private float followUpMinorS = 3.3f;
+    [SerializeField, Advanced, Min(0.5f)] private float followUpMajorS = 2.2f;
+    [Tooltip("Tiempo de seguimiento desde un PARE (s).")]
+    [SerializeField, Advanced, Min(0.5f)] private float followUpMinorS = 3.3f;
 
     [Header("Registro")]
-    [SerializeField, Min(5f)] private float shareLogIntervalS = 60f;
+    [Tooltip("Cada cuanto se registra el reparto de rutas (s simulados).")]
+    [SerializeField, Advanced, Min(5f)] private float shareLogIntervalS = 60f;
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 

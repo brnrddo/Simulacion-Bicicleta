@@ -31,33 +31,43 @@ public class PedestrianEvent : MonoBehaviour
     [SerializeField] private EventType type = EventType.NearPass;
     [Tooltip("Punto del evento sobre la red del ciclista.")]
     [SerializeField] private CyclistPath path;
+    [Tooltip("Distancia del punto del evento desde el inicio del tramo (m).")]
     [SerializeField, Min(0f)] private float sOnPath = 10f;
 
     [Header("Pasada cercana")]
     [Tooltip("Distancia lateral del extremo del manubrio a la capsula del peaton (m): 0.5, 1.0 o 2.0.")]
-    [SerializeField, Min(0f)] private float passingDistanceM = 1.0f;
+    [SerializeField, ShowIf(nameof(type), EventType.NearPass), Min(0f)] private float passingDistanceM = 1.0f;
     [Tooltip("Lado del ciclista por el que pasa el peaton.")]
-    [SerializeField] private bool passOnRight = true;
+    [SerializeField, ShowIf(nameof(type), EventType.NearPass)] private bool passOnRight = true;
     [Tooltip("Se dispara cuando el ciclista esta a este tiempo del punto (s).")]
-    [SerializeField] private float nearPassTriggerS = 10f;
+    [SerializeField, Advanced, ShowIf(nameof(type), EventType.NearPass)] private float nearPassTriggerS = 10f;
 
     [Header("Cruce fuera del paso")]
     [Tooltip("Cruce fuera del paso: el peaton parte cuando al ciclista le faltan entre estos segundos para llegar (s, sorteado).")]
-    [SerializeField] private Vector2 jaywalkTriggerS = new Vector2(3f, 4f);
+    [SerializeField, ShowIf(nameof(type), EventType.Jaywalk)] private Vector2 jaywalkTriggerS = new Vector2(3f, 4f);
     [Tooltip("Sale desde la derecha del ciclista (si no, desde la izquierda).")]
-    [SerializeField] private bool jaywalkFromRight = true;
+    [SerializeField, ShowIf(nameof(type), EventType.Jaywalk)] private bool jaywalkFromRight = true;
     [Tooltip("Distancia lateral desde el camino del ciclista a donde espera el peaton (m).")]
-    [SerializeField] private float jaywalkStartLateralM = 3.5f;
+    [SerializeField, Advanced, ShowIf(nameof(type), EventType.Jaywalk)] private float jaywalkStartLateralM = 3.5f;
     [Tooltip("Distancia que recorre al otro lado del camino del ciclista (m).")]
-    [SerializeField] private float jaywalkEndLateralM = 9f;
+    [SerializeField, Advanced, ShowIf(nameof(type), EventType.Jaywalk)] private float jaywalkEndLateralM = 9f;
     [Tooltip("El peaton aparece esperando cuando el ciclista esta a este tiempo (s), para no aparecer a la vista.")]
-    [SerializeField] private float jaywalkSpawnS = 15f;
+    [SerializeField, Advanced, ShowIf(nameof(type), EventType.Jaywalk)] private float jaywalkSpawnS = 15f;
 
     [Header("General")]
     [Tooltip("El evento ocurre una sola vez por sesion.")]
     [SerializeField] private bool oneShot = true;
-    [Tooltip("Desplazamiento de la semilla de este evento (distinto para cada evento).")]
-    [SerializeField] private int seedOffset = 3100;
+    [Tooltip("Desplazamiento de la semilla de este evento (distinto para cada evento; se asigna solo al agregar el componente).")]
+    [SerializeField, ReadOnly] private int seedOffset = 3100;
+
+    // Al agregar el componente: un desplazamiento de semilla distinto del de los eventos que ya hay
+    private void Reset()
+    {
+        int max = 3099;
+        foreach (var e in FindObjectsByType<PedestrianEvent>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (e != this) max = Mathf.Max(max, e.seedOffset);
+        seedOffset = max + 1;
+    }
 
     private enum Phase { Armed, Waiting, Active, Done }
     private Phase phase = Phase.Armed;

@@ -19,23 +19,24 @@ using UnityEngine;
 
 public class NpcCyclistRider : MonoBehaviour
 {
+    // Lo arma SimBici > Build NPC Cyclists: solo lectura
     [Header("Huesos")]
-    [SerializeField] private Transform spine1;
-    [SerializeField] private Transform head;
-    [SerializeField] private Transform lThigh, lCalf, lFoot, rThigh, rCalf, rFoot;
-    [SerializeField] private Transform lUpperArm, lForearm, lHand, rUpperArm, rForearm, rHand;
+    [SerializeField, ReadOnly] private Transform spine1;
+    [SerializeField, ReadOnly] private Transform head;
+    [SerializeField, ReadOnly] private Transform lThigh, lCalf, lFoot, rThigh, rCalf, rFoot;
+    [SerializeField, ReadOnly] private Transform lUpperArm, lForearm, lHand, rUpperArm, rForearm, rHand;
 
     [Header("Bici (espacio local del NPC)")]
-    [SerializeField] private Transform bikeRoot;
-    [SerializeField] private Vector3 bottomBracket = new Vector3(0f, 0.28f, 0f);
-    [SerializeField] private float crankLengthM = 0.17f;
-    [SerializeField] private float pedalHalfWidthM = 0.11f;
-    [SerializeField] private Vector3 leftGrip, rightGrip;
+    [SerializeField, ReadOnly] private Transform bikeRoot;
+    [SerializeField, ReadOnly] private Vector3 bottomBracket = new Vector3(0f, 0.28f, 0f);
+    [SerializeField, ReadOnly] private float crankLengthM = 0.17f;
+    [SerializeField, ReadOnly] private float pedalHalfWidthM = 0.11f;
+    [SerializeField, ReadOnly] private Vector3 leftGrip, rightGrip;
     [Tooltip("Metros recorridos por vuelta de pedal (circunferencia de la rueda x relacion de transmision).")]
-    [SerializeField] private float metersPerCrankRev = 4.2f;
+    [SerializeField, ReadOnly] private float metersPerCrankRev = 4.2f;
     [Tooltip("Tobillo sobre el pedal (m): arriba y hacia atras.")]
-    [SerializeField] private Vector2 ankleAbovePedal = new Vector2(0.07f, -0.04f);
-    [SerializeField] private float leanDeg = 25f;
+    [SerializeField, ReadOnly] private Vector2 ankleAbovePedal = new Vector2(0.07f, -0.04f);
+    [SerializeField, ReadOnly] private float leanDeg = 25f;
 
     private Transform[] bones;
     private Quaternion[] bindLocal;

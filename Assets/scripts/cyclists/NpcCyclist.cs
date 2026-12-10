@@ -13,11 +13,12 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class NpcCyclist : MonoBehaviour
 {
+    // Lo arma SimBici > Build NPC Cyclists: solo lectura
     [Tooltip("Ruedas (giran segun la velocidad).")]
-    [SerializeField] private Transform frontWheel;
-    [SerializeField] private Transform rearWheel;
-    [SerializeField] private float wheelRadiusM = 0.334f;
-    [SerializeField] private NpcCyclistRider rider;
+    [SerializeField, ReadOnly] private Transform frontWheel;
+    [SerializeField, ReadOnly] private Transform rearWheel;
+    [SerializeField, ReadOnly] private float wheelRadiusM = 0.334f;
+    [SerializeField, ReadOnly] private NpcCyclistRider rider;
 
     public int Id { get; set; }
     /// <summary>Distancia sobre el circuito (m, centro de la bici).</summary>

@@ -19,20 +19,22 @@ using UnityEngine;
 [DefaultExecutionOrder(10)]  // antes de TrafficManager (20)
 public class IntersectionController : MonoBehaviour
 {
+    // Luces y accesos: los pone IntersectionLaneBuilder (solo lectura)
     [Header("Luces por acceso (acceso = brazo por el que llegan los autos)")]
-    [SerializeField] private ResearchTrafficLight[] lightsNorth;
-    [SerializeField] private ResearchTrafficLight[] lightsSouth;
-    [SerializeField] private ResearchTrafficLight[] lightsEast;
-    [SerializeField] private ResearchTrafficLight[] lightsWest;
+    [SerializeField, ReadOnly] private ResearchTrafficLight[] lightsNorth;
+    [SerializeField, ReadOnly] private ResearchTrafficLight[] lightsSouth;
+    [SerializeField, ReadOnly] private ResearchTrafficLight[] lightsEast;
+    [SerializeField, ReadOnly] private ResearchTrafficLight[] lightsWest;
 
     [Header("Accesos con trafico (3 o 4 brazos). Solo estos se registran en el log.")]
-    [SerializeField] private List<Approach> activeApproaches = new List<Approach>
+    [SerializeField, ReadOnly] private List<Approach> activeApproaches = new List<Approach>
         { Approach.North, Approach.South, Approach.East, Approach.West };
 
     [Header("Tiempos (s)")]
     [Tooltip("Usar los tiempos de abajo en vez de los del menu central (verdes, amarillo, todo rojo, peatonal). " +
              "El desfase y el eje que parte en verde son siempre los de esta interseccion.")]
     [SerializeField] private bool useOwnTimings = false;
+    [Tooltip("Desfase y eje que parte en verde: siempre de esta interseccion. Verdes, amarillo, todo rojo y peatonal: solo con useOwnTimings.")]
     [SerializeField] private SignalTimingConfig timing = SignalTimingConfig.Default;
 
     /// <summary>Aviso de cambio de fase vehicular de un acceso (se emite para los 4 accesos).</summary>

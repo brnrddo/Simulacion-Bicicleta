@@ -29,10 +29,10 @@ public class OdDemand : MonoBehaviour
 
     public const int RngOffset = 7000;
 
-    [Header("Matriz origen-destino")]
-
+    // La matriz: en el menu (seccion Trafico) o en el archivo del participante
     [Header("Registro")]
-    [SerializeField, Min(5f)] private float flowLogIntervalS = 60f;
+    [Tooltip("Cada cuanto se registra el evento od_flow (s simulados).")]
+    [SerializeField, Advanced, Min(5f)] private float flowLogIntervalS = 60f;
 
     public bool IsValid { get; private set; }
     public string Source { get; private set; } = "";

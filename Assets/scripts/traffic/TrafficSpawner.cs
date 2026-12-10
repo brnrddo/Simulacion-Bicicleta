@@ -28,15 +28,16 @@ public class TrafficSpawner : MonoBehaviour
     private List<VehicleOption> vehicles => Experimento.Config.trafico.mezcla;
 
     [Header("Donde")]
-    [SerializeField] private TrafficLane lane;
+    [Tooltip("Carril donde aparecen los autos (entrada de la red).")]
+    [SerializeField, ReadOnly] private TrafficLane lane;
 
     [Header("Llegadas (el flujo lo fija la matriz origen-destino)")]
     [Tooltip("Intervalo minimo entre llegadas (s). Evita llegadas pegadas irreales.")]
-    [SerializeField, Min(0.5f)] private float minHeadwayS = 1.2f;
+    [SerializeField, Advanced, Min(0.5f)] private float minHeadwayS = 1.2f;
     [Tooltip("Cola virtual fuera de la red: autos que llegaron y esperan espacio para entrar (p. ej. mientras la cola " +
              "de un rojo llega hasta el punto de aparicion). Mas alla se descartan y se registra. Con 5, en C4 " +
              "(semaforo a 60 m) se perdia el 15 % de la demanda.")]
-    [SerializeField] private int maxPending = 30;
+    [SerializeField, Advanced] private int maxPending = 30;
 
     [Header("Que")]
     [Tooltip("Opcional: perfil de conductores propio de esta entrada. Vacio = el del menu central.")]
@@ -45,8 +46,17 @@ public class TrafficSpawner : MonoBehaviour
     public DriverProfile Profile => driverProfile != null ? driverProfile : Experimento.Config.trafico.perfilConductores;
 
     [Header("Reproducibilidad")]
-    [Tooltip("Cada spawner debe tener un valor distinto. Se combina con la semilla maestra.")]
-    [SerializeField] private int seedOffset = 1;
+    [Tooltip("Cada spawner tiene un valor distinto (se asigna solo al agregar el componente). Se combina con la semilla maestra.")]
+    [SerializeField, ReadOnly] private int seedOffset = 1;
+
+    // Al agregar el componente: un desplazamiento de semilla distinto del de las entradas que ya hay
+    private void Reset()
+    {
+        int max = 0;
+        foreach (var s in FindObjectsByType<TrafficSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (s != this) max = Mathf.Max(max, s.seedOffset);
+        seedOffset = max + 1;
+    }
 
     public TrafficLane Lane => lane;
     public IEnumerable<TrafficVehicle> Prefabs { get { foreach (var v in vehicles) if (v.prefab != null) yield return v.prefab; } }

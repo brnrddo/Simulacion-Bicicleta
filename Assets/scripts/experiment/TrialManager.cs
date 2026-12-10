@@ -31,17 +31,17 @@ public class TrialManager : MonoBehaviour
 {
     [Header("Meta en C3")]
     [Tooltip("Linea de llegada: el ciclista termina al cruzarla hacia su +z local. La coloca SimBici > Place Trial Finish.")]
-    [SerializeField] private Transform finishLine;
+    [SerializeField, ReadOnly] private Transform finishLine;
     [Tooltip("Medio ancho de la linea de llegada (m): debe cubrir la calle y las veredas.")]
     [SerializeField, Min(1f)] private float finishHalfWidthM = 12f;
 
     [Header("Clasificacion del camino")]
     [Tooltip("Un camino es el tomado si tiene al menos esta fraccion de los metros por vereda, berma o ciclovia.")]
-    [SerializeField, Range(0.5f, 1f)] private float routeShare = 0.8f;
+    [SerializeField, Advanced, Range(0.5f, 1f)] private float routeShare = 0.8f;
     [Tooltip("Metros de un tipo de tramo para considerar que el ciclista entro en ese camino (camino inicial).")]
-    [SerializeField, Min(1f)] private float firstRouteM = 20f;
+    [SerializeField, Advanced, Min(1f)] private float firstRouteM = 20f;
     [Tooltip("Una detencion cuenta si la velocidad queda bajo la de 'detenido' del menu al menos esto (s).")]
-    [SerializeField, Min(0.1f)] private float stopMinS = 1f;
+    [SerializeField, Advanced, Min(0.1f)] private float stopMinS = 1f;
 
     public enum State { Running, Ended }
     public State Current { get; private set; } = State.Running;

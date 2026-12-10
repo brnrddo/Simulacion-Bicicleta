@@ -70,8 +70,9 @@ public class ConfiguracionExperimento : ScriptableObject
         [Range(0f, 100f)] public float inclinacionVisualPct = 11.9f;
         [Tooltip("Circunferencia de la rueda (m). Define la velocidad medida y el radio de la rueda visual.")]
         [Min(0.5f)] public float circunferenciaRuedaM = 2.1f;
-        [Tooltip("Imanes en la rueda (pulsos por vuelta).")]
-        [Range(1, 4)] public int imanes = 3;
+        [Tooltip("Pulsos del sensor por vuelta de la rueda (imanes). Hoy 3 con 6 imanes en la rueda: pendiente la prueba " +
+                 "de una vuelta del plan de la bici (si da 6 pulsos, poner 6 y calibrar el espaciado).")]
+        [Range(1, 64)] public int imanes = 3;
         [Tooltip("Medio ancho del manubrio (m): del eje al extremo del puno. Adelantamiento, eventos de peatones y holgura.")]
         [Min(0.1f)] public float medioAnchoManubrioM = 0.30f;
     }

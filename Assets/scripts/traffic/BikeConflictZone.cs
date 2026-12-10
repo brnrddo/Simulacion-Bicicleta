@@ -26,9 +26,10 @@ public class BikeConflictZone : MonoBehaviour
         public float sBike;
     }
 
-    [SerializeField] private List<Entry> entries = new List<Entry>();
+    [Tooltip("Tramos de bici que cruzan este conector (los calcula Generate Cyclist Network).")]
+    [SerializeField, ReadOnly] private List<Entry> entries = new List<Entry>();
     [Tooltip("Se miran los tramos de bici que llegan al cruce hasta esta distancia (m).")]
-    [SerializeField] private float approachLookbackM = 40f;
+    [SerializeField, Advanced] private float approachLookbackM = 40f;
 
     public IReadOnlyList<Entry> Entries => entries;
 

@@ -14,29 +14,30 @@ using UnityEngine;
 
 public class ResearchTrafficLight : MonoBehaviour
 {
+    // Lo arma SimBici > Build Signal Models: solo lectura
     [Header("Renderers de las lentes")]
-    [SerializeField] private Renderer redRenderer;
-    [SerializeField] private Renderer yellowRenderer;
-    [SerializeField] private Renderer greenRenderer;
+    [SerializeField, ReadOnly] private Renderer redRenderer;
+    [SerializeField, ReadOnly] private Renderer yellowRenderer;
+    [SerializeField, ReadOnly] private Renderer greenRenderer;
 
     [Header("Materiales de las lentes")]
-    [SerializeField] private Material matOn;   // encendida (si no hay material por color)
-    [SerializeField] private Material matOff;  // apagada (si no hay material por color)
+    [SerializeField, ReadOnly] private Material matOn;   // encendida (si no hay material por color)
+    [SerializeField, ReadOnly] private Material matOff;  // apagada (si no hay material por color)
 
     [Header("Materiales por color (opcional; si estan, reemplazan a matOn/matOff)")]
-    [SerializeField] private Material redOn;
-    [SerializeField] private Material redOff;
-    [SerializeField] private Material yellowOn;
-    [SerializeField] private Material yellowOff;
-    [SerializeField] private Material greenOn;
-    [SerializeField] private Material greenOff;
+    [SerializeField, ReadOnly] private Material redOn;
+    [SerializeField, ReadOnly] private Material redOff;
+    [SerializeField, ReadOnly] private Material yellowOn;
+    [SerializeField, ReadOnly] private Material yellowOff;
+    [SerializeField, ReadOnly] private Material greenOn;
+    [SerializeField, ReadOnly] private Material greenOff;
 
     [Header("Halo (opcional)")]
-    [SerializeField] private Material haloRed;
-    [SerializeField] private Material haloYellow;
-    [SerializeField] private Material haloGreen;
+    [SerializeField, ReadOnly] private Material haloRed;
+    [SerializeField, ReadOnly] private Material haloYellow;
+    [SerializeField, ReadOnly] private Material haloGreen;
     [Tooltip("Diametro del halo en metros (mundo).")]
-    [SerializeField, Min(0f)] private float haloSizeM = 0.8f;
+    [SerializeField, Advanced, Min(0f)] private float haloSizeM = 0.8f;
 
     public SignalPhase CurrentPhase { get; private set; } = SignalPhase.Red;
     public IntersectionController Controller { get; private set; }

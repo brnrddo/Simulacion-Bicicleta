@@ -16,21 +16,22 @@ using UnityEngine.Rendering;
 
 public class ScreenFader : MonoBehaviour
 {
-    [SerializeField] private Material fadeMaterial;
+    [Tooltip("Material de la esfera del fundido.")]
+    [SerializeField, ReadOnly] private Material fadeMaterial;
 
     [Tooltip("Radio de la esfera en metros. Se agranda solo si es menor que el Near Clip " +
              "de la camara (si no, la camara la recorta y el fade no se ve).")]
-    [SerializeField] private float sphereRadiusM = 0.15f;
+    [SerializeField, Advanced] private float sphereRadiusM = 0.15f;
 
     [Tooltip("Color del fundido.")]
-    [SerializeField] private Color fadeColor = Color.black;
+    [SerializeField, Advanced] private Color fadeColor = Color.black;
 
     [Tooltip("Imprime en consola el estado de la camara y la esfera en cada FadeOut.")]
-    [SerializeField] private bool logDiagnostics = false;
+    [SerializeField, Advanced] private bool logDiagnostics = false;
 
     [Tooltip("Al llegar a negro completo, la camara deja de dibujar la escena (fondo negro). " +
              "Respaldo por si la esfera no se ve: asegura que el teletransporte nunca sea visible.")]
-    [SerializeField] private bool hardBlackoutAtFullAlpha = true;
+    [SerializeField, Advanced] private bool hardBlackoutAtFullAlpha = true;
 
     public bool IsFading { get; private set; }
     public float CurrentAlpha { get; private set; }

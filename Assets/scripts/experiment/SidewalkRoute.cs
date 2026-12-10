@@ -35,9 +35,11 @@ public class SidewalkRoute : MonoBehaviour
         public List<Vector3> points = new List<Vector3>();
     }
 
+    // Lo genera SimBici > Build Sidewalk Route: solo lectura
     [Tooltip("Carril cuyo tramo de bici recibe la bajada de la vereda.")]
-    public string joinLane = "Lane_North_03";
-    public List<Segment> segments = new List<Segment>();
+    [ReadOnly] public string joinLane = "Lane_North_03";
+    [Tooltip("Tramos del camino por la vereda (generados).")]
+    [ReadOnly] public List<Segment> segments = new List<Segment>();
 
     public float LengthM
     {

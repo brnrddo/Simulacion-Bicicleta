@@ -35,59 +35,64 @@ public class PedestrianManager : MonoBehaviour
     private float pedestriansPer100m { get => Experimento.Config.peatones.porCada100m; set => Experimento.Config.peatones.porCada100m = value; }
     private float crossingProbability => Experimento.Config.peatones.probabilidadCruzarPct / 100f;
 
-    [Header("Densidad (configurable por condicion)")]
+    // Densidad y probabilidad de cruzar: en el menu (y la densidad en el archivo del participante)
+    [Header("Vereda (la calcula SimBici > Build Pedestrian Setup)")]
     [Tooltip("Largo total de vereda (m). Lo calcula SimBici > Build Pedestrian Setup.")]
-    [SerializeField] private float sidewalkLengthM = 0f;
+    [SerializeField, ReadOnly] private float sidewalkLengthM = 0f;
     [Tooltip("Zonas de vereda donde aparecer y elegir destinos (las calcula el setup).")]
-    [SerializeField] private List<Bounds> sidewalkAreas = new List<Bounds>();
+    [SerializeField, ReadOnly] private List<Bounds> sidewalkAreas = new List<Bounds>();
 
     [Header("Avatares")]
+    [Tooltip("Prefabs de peatones (avatares Rocketbox).")]
     [SerializeField] private List<PedestrianAgent> prefabs = new List<PedestrianAgent>();
 
     [Header("Marcha (Knoblauch et al., 1996)")]
     [Tooltip("Velocidad de marcha media (m/s).")]
-    [SerializeField] private float speedMeanMps = PedestrianRules.SpeedMean;
+    [SerializeField, Advanced] private float speedMeanMps = PedestrianRules.SpeedMean;
     [Tooltip("Desviacion estandar de la velocidad de marcha (m/s).")]
-    [SerializeField] private float speedSdMps = PedestrianRules.SpeedSd;
+    [SerializeField, Advanced] private float speedSdMps = PedestrianRules.SpeedSd;
     [Tooltip("Velocidad de marcha minima y maxima (m/s).")]
-    [SerializeField] private Vector2 speedRangeMps = new Vector2(PedestrianRules.SpeedMin, PedestrianRules.SpeedMax);
+    [SerializeField, Advanced] private Vector2 speedRangeMps = new Vector2(PedestrianRules.SpeedMin, PedestrianRules.SpeedMax);
     [Tooltip("Distancia minima y maxima a la que se elige cada destino nuevo (m).")]
-    [SerializeField] private Vector2 destinationDistanceM = new Vector2(30f, 200f);
-    [SerializeField, Range(0f, 1f)] private float idleProbability = 0.3f;
-    [SerializeField] private Vector2 idleDurationS = new Vector2(2f, 8f);
+    [SerializeField, Advanced] private Vector2 destinationDistanceM = new Vector2(30f, 200f);
+    [Tooltip("Probabilidad de quedarse parado al llegar a un destino.")]
+    [SerializeField, Advanced, Range(0f, 1f)] private float idleProbability = 0.3f;
+    [Tooltip("Tiempo parado, minimo y maximo (s).")]
+    [SerializeField, Advanced] private Vector2 idleDurationS = new Vector2(2f, 8f);
 
     [Header("Cruces")]
     [Tooltip("Paso cebra: el peaton no cruza frente a un auto que llega antes de esto (s) y no alcanza a frenar.")]
-    [SerializeField] private float zebraPedestrianGapS = 4f;
+    [SerializeField, Advanced] private float zebraPedestrianGapS = 4f;
 
     [Header("Ciclista")]
     [Tooltip("El peaton se detiene si tiene al ciclista a menos de esto adelante (m). No en la vereda: ahi lo esquiva.")]
-    [SerializeField] private float yieldToBikeAheadM = 2.5f;
+    [SerializeField, Advanced] private float yieldToBikeAheadM = 2.5f;
     [Tooltip("Ningun peaton aparece a menos de esto del ciclista (m).")]
-    [SerializeField] private float noSpawnNearBikeM = 25f;
+    [SerializeField, Advanced] private float noSpawnNearBikeM = 25f;
 
     [Header("Fuerza social (Helbing & Molnar, 1995; eliptica II de Johansson et al., 2007)")]
     [Tooltip("Movimiento con fuerza social (se esquivan); si no, siguen su camino sin esquivarse.")]
-    [SerializeField] private bool useSocialForce = true;
+    [SerializeField, Advanced] private bool useSocialForce = true;
     [Tooltip("Fuerza social: tiempo de relajacion hacia la velocidad deseada (s).")]
-    [SerializeField] private float sfmTauS = 0.5f;
+    [SerializeField, Advanced, ShowIf(nameof(useSocialForce))] private float sfmTauS = 0.5f;
     [Tooltip("Intensidad de la repulsion entre peatones (m/s2). [VERIFICAR]")]
-    [SerializeField] private float sfmA = 3f;
+    [SerializeField, Advanced, ShowIf(nameof(useSocialForce))] private float sfmA = 3f;
     [Tooltip("Alcance de la repulsion (m). [VERIFICAR]")]
-    [SerializeField] private float sfmB = 0.3f;
+    [SerializeField, Advanced, ShowIf(nameof(useSocialForce))] private float sfmB = 0.3f;
     [Tooltip("Anticipacion de la especificacion eliptica II (s).")]
-    [SerializeField] private float sfmAnticipationS = 1f;
+    [SerializeField, Advanced, ShowIf(nameof(useSocialForce))] private float sfmAnticipationS = 1f;
     [Tooltip("Anisotropia: peso de lo que esta detras (1 = igual que adelante).")]
-    [SerializeField, Range(0f, 1f)] private float sfmLambda = 0.3f;
+    [SerializeField, Advanced, ShowIf(nameof(useSocialForce)), Range(0f, 1f)] private float sfmLambda = 0.3f;
     [Tooltip("Preferencia por esquivar hacia la derecha (componente tangencial).")]
-    [SerializeField] private float sfmKappa = 0.3f;
-    [SerializeField] private float sfmRangeM = 4f;
+    [SerializeField, Advanced, ShowIf(nameof(useSocialForce))] private float sfmKappa = 0.3f;
+    [Tooltip("Alcance maximo de la fuerza social: vecinos mas lejos se ignoran (m).")]
+    [SerializeField, Advanced, ShowIf(nameof(useSocialForce))] private float sfmRangeM = 4f;
     [Tooltip("Radio del ciclista para los peatones (m).")]
-    [SerializeField] private float bikeRadiusM = 0.6f;
+    [SerializeField, Advanced] private float bikeRadiusM = 0.6f;
 
     [Header("Reproducibilidad")]
     [Tooltip("Desplazamiento de la semilla de los peatones (TrafficManager.CreateRng).")]
-    [SerializeField] private int seedOffset = 3000;
+    [SerializeField, ReadOnly] private int seedOffset = 3000;
 
     public static PedestrianManager Instance { get; private set; }
     public IReadOnlyList<PedestrianAgent> Agents => agents;

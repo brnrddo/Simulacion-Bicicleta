@@ -21,7 +21,7 @@ public class CyclistNetwork : MonoBehaviour
 
     public const string GeneratedRootName = "Generated";
 
-    [Header("Generacion")]
+    [Header("Generacion (Editor: SimBici > Generate Cyclist Network)")]
     [Tooltip("Calles sin ciclovia: distancia de la solera derecha al centro del ciclista (m). " +
              "Se mide la solera con rayos sobre la calzada.")]
     [Min(0.3f)] public float curbClearanceM = 0.75f;
@@ -42,7 +42,8 @@ public class CyclistNetwork : MonoBehaviour
     [Header("Inicio y reaparicion")]
     [Tooltip("Carril de trafico cuyo tramo de bici es el inicio (se re-resuelve al regenerar).")]
     public string startLaneName = "Lane_North_01";
-    public CyclistPath startPath;
+    [Tooltip("Tramo de partida (lo pone el generador a partir de startLaneName).")]
+    [ReadOnly] public CyclistPath startPath;
 
     private readonly List<CyclistPath> paths = new List<CyclistPath>();
 

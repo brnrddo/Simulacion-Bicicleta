@@ -31,8 +31,7 @@ public class BicycleAnimator : MonoBehaviour
 
     public enum SpinAxis { X, Y, Z }
 
-    [Header("Fuente de datos")]
-    [SerializeField] private BicycleController bikeController;
+    [SerializeField, AutoRef] private BicycleController bikeController;
 
     [Header("Partes del modelo BMXBikeE")]
     [Tooltip("Horquilla/manubrio. La rueda delantera deberia ser hija de este " +
@@ -47,12 +46,12 @@ public class BicycleAnimator : MonoBehaviour
 
     [Header("Direccion visual")]
     [Tooltip("Invertir si el manubrio virtual gira al reves que el fisico.")]
-    [SerializeField] private bool invertHandlebar = false;
+    [SerializeField, Advanced] private bool invertHandlebar = false;
 
     [Tooltip("Suavizado minimo contra el escalonado a 90 Hz cuando el render corre mas " +
              "rapido que physics. Mantener muy bajo: cualquier valor grande reintroduce " +
              "desfase entre las manos y lo que se ve.")]
-    [SerializeField, Range(0f, 0.06f)] private float handlebarSmoothTime = 0.015f;
+    [SerializeField, Advanced, Range(0f, 0.06f)] private float handlebarSmoothTime = 0.015f;
 
     // Radio de rueda: sale de la circunferencia del sensor (r = C / 2 pi; 2.1 m -> 0.334 m)
     private float wheelRadiusM = 0.334f;
@@ -60,23 +59,26 @@ public class BicycleAnimator : MonoBehaviour
     [Tooltip("Eje del EJE DE LA RUEDA en el espacio local del transform de la rueda. " +
              "Si la rueda gira en yaw en vez de rodar, cambiar de eje. " +
              "Activar showAxisGizmos para verlo dibujado en la escena.")]
-    [SerializeField] private SpinAxis wheelSpinAxis = SpinAxis.X;
-    [SerializeField] private bool invertWheelSpin = false;
+    [SerializeField, Advanced] private SpinAxis wheelSpinAxis = SpinAxis.X;
+    [Tooltip("Invertir si la rueda gira hacia atras.")]
+    [SerializeField, Advanced] private bool invertWheelSpin = false;
 
     [Tooltip("Dibuja el eje de giro elegido en la Scene view (linea roja). " +
              "Tiene que quedar horizontal y perpendicular a la direccion de marcha.")]
-    [SerializeField] private bool showAxisGizmos = true;
+    [SerializeField, Advanced] private bool showAxisGizmos = true;
 
-    [Header("Inclinacion (solo modelo, nunca camara)")]
-
-    [SerializeField] private bool invertLean = false;
-    [SerializeField] private float leanSmoothTime = 0.15f;
+    [Header("Inclinacion (solo modelo, nunca camara; cuanto: en el menu)")]
+    [Tooltip("Invertir si el modelo se inclina hacia afuera de la curva.")]
+    [SerializeField, Advanced] private bool invertLean = false;
+    [Tooltip("Suavizado de la inclinacion visual (s).")]
+    [SerializeField, Advanced] private float leanSmoothTime = 0.15f;
 
     [Header("Pendiente")]
     [Tooltip("Alinea el modelo con la normal del suelo. Solo visual: el XR Origin " +
              "mantiene el horizonte estable, que es lo que evita el mareo.")]
-    [SerializeField] private bool alignToGroundSlope = true;
-    [SerializeField] private float slopeSmoothTime = 0.2f;
+    [SerializeField, Advanced] private bool alignToGroundSlope = true;
+    [Tooltip("Suavizado de la inclinacion por pendiente (s).")]
+    [SerializeField, Advanced] private float slopeSmoothTime = 0.2f;
 
     // Rotaciones base capturadas del modelo importado
     private Quaternion handlebarBaseRot = Quaternion.identity;
@@ -98,9 +100,12 @@ public class BicycleAnimator : MonoBehaviour
 
     private void Start()
     {
+        // Referencia vacia: se busca sola (en la bici y, si no, en la escena)
+        if (bikeController == null) bikeController = GetComponentInParent<BicycleController>();
+        if (bikeController == null) bikeController = FindFirstObjectByType<BicycleController>();
         if (bikeController == null)
         {
-            Debug.LogError("[BicycleAnimator] Falta asignar BicycleController en el Inspector.");
+            Debug.LogError("[BicycleAnimator] No hay BicycleController en la escena.");
             enabled = false;
             return;
         }

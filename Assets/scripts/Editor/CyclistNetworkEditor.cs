@@ -34,7 +34,7 @@ public class CyclistNetworkEditor : Editor
 {
     public override void OnInspectorGUI()
     {
-        DrawDefaultInspector();
+        SimBiciInspectorGUI.Draw(serializedObject);
         EditorGUILayout.Space();
         if (GUILayout.Button("Generar red del ciclista", GUILayout.Height(28)))
             Debug.Log(Generate((CyclistNetwork)target));

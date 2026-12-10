@@ -11,13 +11,15 @@ using UnityEngine;
 
 public class PedestrianSignalLight : MonoBehaviour
 {
-    [SerializeField] private Crosswalk crosswalk;
-    [SerializeField] private Renderer redLens;
-    [SerializeField] private Renderer greenLens;
-    [SerializeField] private Renderer redHalo;
-    [SerializeField] private Renderer greenHalo;
-    [SerializeField] private Material redOn, greenOn, lensOff;
-    [SerializeField] private float flashHz = 2f;
+    // Lo arma la herramienta del semaforo peatonal (Configure): solo lectura
+    [SerializeField, ReadOnly] private Crosswalk crosswalk;
+    [SerializeField, ReadOnly] private Renderer redLens;
+    [SerializeField, ReadOnly] private Renderer greenLens;
+    [SerializeField, ReadOnly] private Renderer redHalo;
+    [SerializeField, ReadOnly] private Renderer greenHalo;
+    [SerializeField, ReadOnly] private Material redOn, greenOn, lensOff;
+    [Tooltip("Parpadeo de la luz verde al final de la fase (Hz).")]
+    [SerializeField, Advanced] private float flashHz = 2f;
 
     public void Configure(Crosswalk cw, Renderer red, Renderer green, Renderer rHalo, Renderer gHalo,
                           Material rOn, Material gOn, Material off)

@@ -34,17 +34,16 @@ public class RiderRoute : MonoBehaviour
     // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
     private float offRouteThresholdM => Experimento.Config.metricas.fueraDeRutaM;
 
-    [Header("Referencias")]
-    [SerializeField] private CyclistNetwork network;
-    [SerializeField] private BicycleController bike;
+    [SerializeField, AutoRef] private CyclistNetwork network;
+    [SerializeField, AutoRef] private BicycleController bike;
 
     [Header("Seguimiento")]
     [Tooltip("Para la busqueda global: un tramo solo es candidato si el ciclista esta a menos de esto (m).")]
-    [SerializeField] private float acquireMaxLateralM = 6f;
+    [SerializeField, Advanced] private float acquireMaxLateralM = 6f;
     [Tooltip("Un giro hermano reemplaza al actual si calza al menos esto mejor (m).")]
-    [SerializeField] private float siblingSwitchMarginM = 0.5f;
+    [SerializeField, Advanced] private float siblingSwitchMarginM = 0.5f;
     [Tooltip("Ticks seguidos fuera de la red antes de volver a buscar en toda la red.")]
-    [SerializeField] private int resyncAfterTicks = 45;
+    [SerializeField, Advanced] private int resyncAfterTicks = 45;
 
     [Header("Debug (solo lectura, visible en Play)")]
     [Tooltip("Tramo actual (solo lectura, en Play).")]
@@ -84,6 +83,8 @@ public class RiderRoute : MonoBehaviour
     private void Awake()
     {
         if (network == null) network = FindFirstObjectByType<CyclistNetwork>();
+        if (bike == null) bike = GetComponentInParent<BicycleController>();
+        if (bike == null) bike = FindFirstObjectByType<BicycleController>();
         if (network == null || bike == null || network.Paths.Count == 0)
         {
             Debug.LogError("[RiderRoute] Falta CyclistNetwork (con tramos generados) o BicycleController.");
