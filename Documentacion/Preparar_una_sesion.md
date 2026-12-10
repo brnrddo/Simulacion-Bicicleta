@@ -68,7 +68,8 @@ Para asignarlo: en **Experimento**, botón **Elegir archivo del participante...*
 3. Asigna el archivo del participante y revisa el resumen en **Experimento**.
 4. **Calibración del manubrio** (objeto `playerBike`, componente *Bike Sensor Processor*):
    - Presiona Play, deja el manubrio recto y presiona **Capturar centro del manubrio (recto)**. Si hace falta, también los topes izquierdo y derecho.
-   - Lo capturado en Play se pierde al salir de Play y al pasar a la repetición siguiente (la escena se recarga). Para dejarlo fijo, anota el valor que muestra la consola, sal de Play y escríbelo en *Pot Raw Center* (o *Min* / *Max*).
+   - Lo capturado vale para todas las repeticiones de ese Play: cada repetición lo vuelve a aplicar al recargar la escena, y queda en el `_meta.txt` (`pot_raw_center`, `pot_calibration=sesion`).
+   - Al salir de Play, la calibración se escribe en la escena (aviso en la consola). **Guarda la escena** (Ctrl+S) para conservarla en la próxima sesión.
 5. Presiona Play.
 
 ---

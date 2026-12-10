@@ -1650,6 +1650,7 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 | `scripts/experiment/ConfiguracionExperimento.cs`, `Experimento.cs` | Menú central del experimento (asset `AssetsLab/Config/Config_Base.asset`) y su elección en la escena |
 | `scripts/Editor/ParameterDumpEditor.cs` | `SimBici > Dump Scene Parameters`: vuelca los valores de todos los componentes de SimBici a `Documentacion/Parametros_escena_<escena>.txt` |
 | `scripts/common/InspectorAttributes.cs`, `scripts/Editor/SimBiciInspector.cs` | Atributos `[Advanced]`, `[ShowIf]`, `[AutoRef]` e `[InspectorButton]` y el editor genérico que ordena el Inspector de los componentes de SimBici (F4) |
+| `scripts/Editor/BikeCalibrationKeeper.cs` | Al salir de Play escribe en la escena la calibración del manubrio e imanes capturada en Play |
 | `scripts/Editor/ConfiguracionExperimentoEditor.cs` | Inspector del menú central: agrega los tres valores clave del perfil de conductores bajo Tráfico (F4) |
 | `Documentacion/Preparar_una_sesion.md` | Guía para correr una sesión: menú, archivo del participante, calibración, teclas y registros (F6) |
 | `scripts/experiment/ExperimentLogger.cs`, `EventBus.cs`, `CrashResetHandler.cs` | Registro y reinicio tras choque |
@@ -1946,12 +1947,12 @@ Desde el 2026-11-13 hay además tests de la bici (filtro 1€ y paquetes del Ard
 ### 2026-12-10: Inspector ordenado, herramientas sin pisar valores y guía de sesión (F4–F6 del plan de parámetros)
 
 - **Inspector (F4):** cada componente muestra arriba solo lo que cambia de un objeto a otro. La calibración interna va plegada en **Avanzado** (con aviso), las referencias a otros componentes en **Referencias** (vacías = el componente las busca solo) y lo que escribe una herramienta se ve gris. Los campos de un modo solo aparecen en ese modo (filtro del manubrio, modo de dirección, tipo de evento de peatón, fuerza social, paso con semáforo). Editor genérico `SimBiciInspector`; los demás tipos (de otros paquetes) usan el Inspector de Unity.
-- **Botones:** calibración del manubrio (centro y topes) y del espaciado de imanes en *Bike Sensor Processor*. Lo capturado en Play se pierde al salir de Play y al recargar la escena: para dejarlo fijo se escribe fuera de Play el valor de la consola (los campos siguen editables).
+- **Botones:** calibración del manubrio (centro y topes) y del espaciado de imanes en *Bike Sensor Processor*. Lo capturado vale para todas las repeticiones de ese Play (`BikeSensorProcessor.SessionCalibration`, que sobrevive a la recarga de la escena) y, al salir de Play, `BikeCalibrationKeeper` lo escribe en la escena (hay que guardarla). `_meta.txt` registra `pot_raw_min/center/max`, `pot_calibration` (escena o sesión) y `magnet_spacing`.
 - **Menú central:** bajo Tráfico, los tres valores clave del perfil de conductores (velocidad respecto del límite, separación, paciencia antes de adelantar; se editan en el asset del perfil). `imanes` acepta de 1 a 64 (antes 1–4: no se podía poner 6).
 - **Semillas:** `seedOffset` de cada entrada de tráfico y de cada evento de peatón es de solo lectura y se asigna solo al agregar el componente (el mayor existente + 1). Los valores actuales no cambian.
 - **Herramientas (F5):** `Build Vehicle Prefabs` ya no reescribe el perfil del bus si el asset existe, y respeta los pesos de la mezcla que ya tiene el menú (solo los prefabs nuevos entran con el peso de partida). `startPath` de la red del ciclista sale de `startLaneName` y se ve de solo lectura.
 - **Guía (F6):** `Documentacion/Preparar_una_sesion.md`.
-- Ningún valor de la escena cambió (el volcado de parámetros es idéntico). 123 de 123 tests; Play sin errores propios.
+- Ningún valor de la escena cambió (el volcado de parámetros es idéntico). 126 de 126 tests (3 de la calibración de sesión); Play sin errores propios. Probado: centro capturado en Play → se mantiene tras recargar la escena → queda en la escena al salir de Play.
 
 ## 21. Referencias
 
