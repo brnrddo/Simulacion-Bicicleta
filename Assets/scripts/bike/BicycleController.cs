@@ -11,83 +11,74 @@ using UnityEngine;
 [DefaultExecutionOrder(0)]  // despues de las fuentes de input (-100)
 public class BicycleController : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private bool allowKeyboardFallback => Experimento.Config.bicicleta.permitirTeclado;
+    private float handlebarHalfWidthM => Experimento.Config.bicicleta.medioAnchoManubrioM;
+    private SteeringMode steeringMode => Experimento.Config.bicicleta.modoDireccion;
+    private float maxSteeringAngleDeg => Experimento.Config.bicicleta.anguloMaxManillarDeg;
+    private float maxLeanAngleDeg => Experimento.Config.bicicleta.inclinacionMaxDeg;
+    private float comfortMaxYawRateDegPerSec => Experimento.Config.bicicleta.giroMaxVistaDegS;
+
     [Header("Fuentes de input (por prioridad)")]
-    [SerializeField] private BikeSensorProcessor sensorProcessor;
+    [SerializeField, AutoRef] private BikeSensorProcessor sensorProcessor;
 
     [Tooltip("Solo se usa si la bici real no esta entregando datos Y " +
              "allowKeyboardFallback esta activo.")]
-    [SerializeField] private KeyboardBikeInput keyboardInput;
+    [SerializeField, AutoRef] private KeyboardBikeInput keyboardInput;
 
-    [Tooltip("APAGAR en sesiones con participantes. Con esto activo, una caida del USB " +
-             "a mitad de trial hace que el sistema pase a teclado en silencio: el " +
-             "participante ve la bici frenar y el log queda con datos que parecen validos.")]
-    [SerializeField] private bool allowKeyboardFallback = true;
 
     [Header("Geometria de la bici")]
     [Tooltip("Distancia entre eje trasero y delantero, en metros.")]
-    [SerializeField] private float wheelbase = 1.0f;
+    [SerializeField, Advanced] private float wheelbase = 1.0f;
 
     [Tooltip("Distancia del eje trasero al punto de referencia del ciclista (cadera/manubrio). " +
              "El modelo cinematico integra la posicion del EJE TRASERO. Si el pivot del " +
              "GameObject no coincide con el eje trasero, la posicion que loguees para el " +
              "offset lateral tiene un error de hasta este valor durante los giros.")]
-    [SerializeField] private float rearAxleToRiderM = 0.55f;
+    [SerializeField, Advanced] private float rearAxleToRiderM = 0.55f;
 
     public enum SteeringMode { Kinematic, CurvatureMapped }
 
     [Header("Respuesta de direccion")]
-    [Tooltip("Kinematic: el angulo del manubrio es el angulo de la rueda (modelo anterior; condicion de " +
-             "referencia). CurvatureMapped: el manubrio manda velocidad de giro con una curva expo, todo el " +
-             "recorrido sirve a cualquier velocidad y nunca es mas sensible que Kinematic (ver SteeringResponse).")]
-    [SerializeField] private SteeringMode steeringMode = SteeringMode.CurvatureMapped;
 
     [Tooltip("Solo CurvatureMapped. 0 = lineal; mas alto = centro mas suave y extremos mas rapidos. " +
              "Con 0.3 y techo de 90 grados/s, la curva del anillo pide ~4 grados de manubrio y una esquina ~24.")]
-    [SerializeField, Range(0f, 1f)] private float steeringExpo = 0.3f;
+    [SerializeField, Advanced, ShowIf(nameof(IsCurvatureMapped)), Range(0f, 1f)] private float steeringExpo = 0.3f;
 
     [Tooltip("Solo CurvatureMapped. Aceleracion maxima de la velocidad de giro (grados/s2). Evita escalones en " +
              "maniobras bruscas; su costo es retraso. 0 = sin limite. No filtra ruido: eso lo hace BikeSensorProcessor.")]
-    [SerializeField, Min(0f)] private float maxYawAccelDegPerSec2 = 300f;
+    [SerializeField, Advanced, ShowIf(nameof(IsCurvatureMapped)), Min(0f)] private float maxYawAccelDegPerSec2 = 300f;
 
-    [Header("Limites de direccion")]
-    [SerializeField, Range(5f, 80f)] private float maxSteeringAngleDeg = 45f;
-
-    [Tooltip("Inclinacion maxima que un ciclista real sostendria en un giro. " +
-             "Reemplaza el techo arbitrario de velocidad angular por uno derivado de fisica: " +
-             "tan(phi) = v*omega/g  ->  omega_max = g*tan(phi)/v. " +
-             "Con 40 grados: 94 deg/s a 5 m/s, 47 deg/s a 10 m/s.")]
-    [SerializeField, Range(10f, 50f)] private float maxLeanAngleDeg = 40f;
-
-    [Tooltip("Techo adicional por comfort VR, encima del limite fisico. La rotacion de yaw " +
-             "es el principal disparador de malestar. Reportar este valor en el paper.")]
-    [SerializeField] private float comfortMaxYawRateDegPerSec = 90f;
-
+    [Header("Direccion a baja velocidad")]
     [Tooltip("Por debajo de esta velocidad se habilita el rango completo del manubrio " +
              "(evita dividir por valores cercanos a cero).")]
-    [SerializeField] private float lowSpeedThresholdMps = 0.5f;
+    [SerializeField, Advanced] private float lowSpeedThresholdMps = 0.5f;
 
     [Header("Suavizado de la dinamica")]
     [Tooltip("Solo Kinematic. Suavizado del angulo de direccion USADO POR LA DINAMICA. " +
              "No afecta al manubrio visual, que copia el fisico. En CurvatureMapped no se usa: " +
              "sumado al filtro del sensor y al limite de aceleracion de giro serian tres suavizados en serie.")]
-    [SerializeField, Range(0f, 0.3f)] private float steeringSmoothTime = 0.05f;
+    [SerializeField, Advanced, ShowIf(nameof(IsKinematic)), Range(0f, 0.3f)] private float steeringSmoothTime = 0.05f;
 
     [Tooltip("Suavizado extra de velocidad. Dejar en 0 con bici real: BikeSensorProcessor " +
              "ya entrega velocidad filtrada y volver a suavizar reintroduce el mismo lag " +
              "que el filtro alpha-beta existe para eliminar.")]
-    [SerializeField, Range(0f, 0.3f)] private float speedSmoothTime = 0f;
+    [SerializeField, Advanced, Range(0f, 0.3f)] private float speedSmoothTime = 0f;
 
     [Header("Seguimiento de terreno")]
     [Tooltip("Debe apuntar SOLO a la layer del suelo, nunca a Everything: " +
              "con Everything la bici hace raycast contra sus propios colliders.")]
-    [SerializeField] private LayerMask groundLayerMask = 0;
-    [SerializeField] private float groundRayOriginHeight = 2.0f;
-    [SerializeField] private float groundRayMaxDistance = 6f;
-    [SerializeField] private float groundOffset = 0f;
+    [SerializeField, Advanced] private LayerMask groundLayerMask = 0;
+    [Tooltip("Altura sobre la bici desde donde se lanza el rayo al suelo (m).")]
+    [SerializeField, Advanced] private float groundRayOriginHeight = 2.0f;
+    [Tooltip("Largo maximo del rayo al suelo (m).")]
+    [SerializeField, Advanced] private float groundRayMaxDistance = 6f;
+    [Tooltip("Altura extra sobre el suelo (m).")]
+    [SerializeField, Advanced] private float groundOffset = 0f;
 
     [Tooltip("Suavizado de la altura. Un snap duro se siente como un salto vertical " +
              "en VR, mucho mas mareante que un desnivel percibido gradualmente.")]
-    [SerializeField] private float groundFollowSmoothTime = 0.1f;
+    [SerializeField, Advanced] private float groundFollowSmoothTime = 0.1f;
 
     // ------------------------------------------------------------
     // Estado publico -- consumido por BicycleAnimator y por el logger
@@ -109,6 +100,9 @@ public class BicycleController : MonoBehaviour
     public float YawAccelDegPerSec2 { get; private set; }
 
     public SteeringMode ActiveSteeringMode => steeringMode;
+    // Para el Inspector: los campos de un modo solo se muestran en ese modo
+    private bool IsCurvatureMapped => steeringMode == SteeringMode.CurvatureMapped;
+    private bool IsKinematic => steeringMode == SteeringMode.Kinematic;
 
     /// <summary>Inclinacion implicada por el giro, grados (positivo = derecha). Solo visual.</summary>
     public float LeanAngleDeg { get; private set; }
@@ -118,6 +112,12 @@ public class BicycleController : MonoBehaviour
 
     /// <summary>Posicion del ciclista, no del pivot. Es lo que hay que loguear para offset lateral.</summary>
     public Vector3 RiderPosition => transform.position + transform.forward * rearAxleToRiderM;
+
+    public const float DefaultHandlebarHalfWidthM = 0.30f;
+    /// <summary>Medio ancho del manubrio (m). Unica fuente (TrafficManager, PedestrianManager, PedestrianEvent).</summary>
+    public float HandlebarHalfWidthM => handlebarHalfWidthM;
+    /// <summary>Angulo maximo del manillar (grados). Unica fuente: el sensor y el teclado lo toman de aqui.</summary>
+    public float MaxSteeringAngleDeg => maxSteeringAngleDeg;
 
     /// <summary>Fuente activa este frame. Loguear su cambio como evento.</summary>
     public string ActiveSourceName { get; private set; } = "none";
@@ -149,10 +149,19 @@ public class BicycleController : MonoBehaviour
         rb.isKinematic = true;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         headingDeg = transform.eulerAngles.y;
+        // Referencias vacias: se buscan solas (en la bici y, si no, en la escena)
+        if (sensorProcessor == null) sensorProcessor = GetComponentInChildren<BikeSensorProcessor>();
+        if (sensorProcessor == null) sensorProcessor = FindFirstObjectByType<BikeSensorProcessor>();
+        if (keyboardInput == null) keyboardInput = GetComponentInChildren<KeyboardBikeInput>();
+        if (keyboardInput == null) keyboardInput = FindFirstObjectByType<KeyboardBikeInput>();
 
         if (groundLayerMask == 0)
             Debug.LogWarning("[BicycleController] groundLayerMask sin asignar: " +
                              "el seguimiento de terreno esta desactivado.");
+
+        // Un solo angulo maximo de manillar: el sensor y el teclado mapean a este mismo rango
+        if (sensorProcessor != null) sensorProcessor.MaxSteeringDeg = maxSteeringAngleDeg;
+        if (keyboardInput != null) keyboardInput.MaxSteeringDeg = maxSteeringAngleDeg;
 
         // Los parametros de la direccion son parte del metodo: quedan en el log de cada sesion
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -164,6 +173,7 @@ public class BicycleController : MonoBehaviour
         ExperimentLogger.RegisterMeta("comfort_max_yaw_rate_dps", comfortMaxYawRateDegPerSec.ToString("F1", inv));
         ExperimentLogger.RegisterMeta("max_lean_deg", maxLeanAngleDeg.ToString("F1", inv));
         ExperimentLogger.RegisterMeta("max_steering_deg", maxSteeringAngleDeg.ToString("F1", inv));
+        ExperimentLogger.RegisterMeta("handlebar_half_width_m", handlebarHalfWidthM.ToString("F3", inv));
         ExperimentLogger.RegisterMeta("wheelbase_m", wheelbase.ToString("F3", inv));
         ExperimentLogger.RegisterMeta("controller_steering_smooth_s", steeringSmoothTime.ToString("F3", inv));
     }

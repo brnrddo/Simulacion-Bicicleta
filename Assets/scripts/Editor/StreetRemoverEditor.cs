@@ -394,7 +394,6 @@ public static class StreetRemoverEditor
         next.InsertArrayElementAtIndex(0);
         var e = next.GetArrayElementAtIndex(0);
         e.FindPropertyRelative("lane").objectReferenceValue = to;
-        e.FindPropertyRelative("weight").floatValue = 1f;
         so.ApplyModifiedProperties();
         log.AppendLine($"  unido: {from.name} -> {to.name} (alargado {gap:F1} m)");
     }

@@ -14,8 +14,9 @@ using UnityEngine;
 public class PedestrianAgent : MonoBehaviour
 {
     [Tooltip("Velocidad propia del clip de caminar (m/s): a esa velocidad la animacion va a speed = 1. La fija Build Pedestrian Setup.")]
-    [SerializeField] private float animNominalSpeedMps = 1.3f;
-    [SerializeField] private float radiusM = 0.25f;
+    [SerializeField, ReadOnly] private float animNominalSpeedMps = 1.3f;
+    [Tooltip("Radio del peaton para la fuerza social y los choques (m).")]
+    [SerializeField, Advanced] private float radiusM = 0.25f;
 
     public int Id { get; set; }
     public string Label { get; set; } = "";

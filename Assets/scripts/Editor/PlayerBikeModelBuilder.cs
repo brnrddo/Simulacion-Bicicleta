@@ -12,7 +12,7 @@
 //     tubo de direccion y delante de su eje) y potencia, manubrio, punos y manillas
 //     (arriba, en la mitad delantera);
 //   - cuadro: el resto.
-// Escala: radio de rueda = wheelRadiusM del BicycleAnimator (0.334 m, el mismo de
+// Escala: radio de rueda = circunferencia del sensor / 2 pi (0.334 m, el mismo de
 // la circunferencia de 2.1 m del sensor). Jerarquia nueva:
 //   VintageBike (visualRoot) / Cuadro, RuedaTrasera, EjeDireccion (inclinado) /
 //   Handlebar (handlebarTransform) / RuedaDelantera (frontWheelTransform)
@@ -79,7 +79,10 @@ public static class PlayerBikeModelBuilder
             var wheelIslands = Islands(wheelMf).OrderByDescending(i => i.tris.Count).Take(2).OrderBy(i => i.bounds.center.x).ToList();
             Vector3 hubF = wheelIslands[0].bounds.center, hubR = wheelIslands[1].bounds.center;   // el frente esta hacia -x
             float diameter = Mathf.Max(wheelIslands[0].bounds.size.x, wheelIslands[0].bounds.size.y);
-            float wheelRadiusM = 0.334f;
+            // Radio de la rueda: el de la circunferencia del sensor de la bici (unica fuente; 2.1 m -> 0.334 m)
+            var bikePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var sensor = bikePrefab != null ? bikePrefab.GetComponentInChildren<BikeSensorProcessor>(true) : null;
+            float wheelRadiusM = (sensor != null ? sensor.WheelCircumferenceM : 2.1f) / (2f * Mathf.PI);
             float s = wheelRadiusM / (diameter * 0.5f);
             log.AppendLine($"  Ejes (modelo): delantero {hubF:F0}, trasero {hubR:F0}; diametro {diameter:F0} -> escala {s:F6} (rueda de {2f * wheelRadiusM:F3} m)");
 

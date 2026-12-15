@@ -16,63 +16,67 @@ using UnityEngine;
 [DefaultExecutionOrder(-100)]  // debe correr ANTES que BicycleController
 public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
 {
-    [Header("Referencia")]
-    [SerializeField] private SerialBikeInput serialInput;
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float wheelCircumferenceM => Experimento.Config.bicicleta.circunferenciaRuedaM;
+    private int magnetCount => Mathf.Max(1, Experimento.Config.bicicleta.imanes);
+
+    [SerializeField, AutoRef] private SerialBikeInput serialInput;
 
     // ------------------------------------------------------------
     [Header("Calibracion - Rueda / Hall")]
-    [Tooltip("Circunferencia de la rueda en metros. Medir rodando una vuelta completa " +
-             "con el peso del participante encima -- el radio bajo carga es menor que 2*pi*r nominal.")]
-    [SerializeField] private float wheelCircumferenceM = 2.1f;
 
-    [Tooltip("Cantidad de imanes N-S-N-S montados en la rueda.")]
-    [SerializeField, Min(1)] private int magnetCount = 4;
 
     [Tooltip("Factor de correccion por iman. Los imanes pegados a mano rara vez quedan " +
              "equiespaciados; un error del 10% produce un rizo de velocidad de 4 ciclos " +
-             "por vuelta. Usar el boton de calibracion, no editarlo a mano.")]
+             "por vuelta. Se mide con el boton de calibracion (en Play) y queda escrito aqui al salir de Play.")]
     [SerializeField] private float[] magnetSpacingScale = { 1f, 1f, 1f, 1f };
 
     // ------------------------------------------------------------
     [Header("Calibracion - Potenciometro (steering)")]
-    [Tooltip("Tope izquierdo. Capturar con el boton del menu contextual.")]
+    // Los botones capturan en Play con la bici conectada. Lo capturado vale para todas las repeticiones de esa
+    // sesion de Play (SessionCalibration) y, al salir de Play, se escribe aqui (Editor/BikeCalibrationKeeper).
+    [Tooltip("Tope izquierdo (cuentas del ADC). Se captura con el boton en Play; queda escrito aqui al salir de Play.")]
     [SerializeField] private int potRawMin = 190;
 
-    [Tooltip("Manubrio recto. Capturar con ZeroSteering antes de cada sesion.")]
+    [Tooltip("Manubrio recto (cuentas del ADC). Capturar con el boton en Play antes de la sesion; queda escrito aqui al salir de Play.")]
     [SerializeField] private int potRawCenter = 450;
 
-    [Tooltip("Tope derecho. Capturar con el boton del menu contextual.")]
+    [Tooltip("Tope derecho (cuentas del ADC). Se captura con el boton en Play; queda escrito aqui al salir de Play.")]
     [SerializeField] private int potRawMax = 710;
 
-    [Tooltip("Parametro de diseno, no medicion de hardware.")]
-    [SerializeField] private float maxSteeringDeg = 45f;
+    // Angulo de manillar en los topes del potenciometro: lo fija BicycleController (maxSteeringAngleDeg)
+    private float maxSteeringDeg = 45f;
+    public float MaxSteeringDeg { get => maxSteeringDeg; set => maxSteeringDeg = Mathf.Max(1f, value); }
+    /// <summary>Circunferencia de la rueda (m). Unica fuente: el radio visual de BicycleAnimator sale de aqui.</summary>
+    public float WheelCircumferenceM => wheelCircumferenceM;
 
+    [Header("Direccion: zona muerta y filtro")]
     [Tooltip("Zona muerta en cuentas ADC alrededor del centro. Sin esto, una deriva " +
              "mecanica de 3-4 cuentas produce un giro constante minimo y el participante " +
              "se va del carril sin tocar el manubrio.")]
-    [SerializeField, Range(0, 30)] private int potCenterDeadbandRaw = 4;
+    [SerializeField, Advanced, Range(0, 30)] private int potCenterDeadbandRaw = 4;
 
     public enum SteeringFilterMode { SmoothDamp, OneEuro }
 
     [Tooltip("OneEuro: filtra fuerte con el manubrio quieto y casi nada al girar rapido. " +
              "SmoothDamp: el suavizado fijo anterior (condicion de referencia).")]
-    [SerializeField] private SteeringFilterMode steeringFilter = SteeringFilterMode.OneEuro;
+    [SerializeField, Advanced] private SteeringFilterMode steeringFilter = SteeringFilterMode.OneEuro;
 
     [Tooltip("Solo SmoothDamp. Suavizado del angulo de direccion (dither del ADC). Mantener bajo: " +
              "esto es acondicionamiento de senal, no comfort. El comfort se ajusta " +
              "en BicycleController.")]
-    [SerializeField, Range(0f, 0.15f)] private float steeringSmoothTime = 0.02f;
+    [SerializeField, Advanced, ShowIf(nameof(steeringFilter), SteeringFilterMode.SmoothDamp), Range(0f, 0.15f)] private float steeringSmoothTime = 0.02f;
 
     [Tooltip("Solo OneEuro. Corte con el manubrio quieto (Hz). Ajustar primero, con beta = 0: " +
              "bajarlo hasta que la vista no tiemble con el manubrio quieto.")]
-    [SerializeField, Range(0.1f, 10f)] private float oneEuroMinCutoffHz = 2f;
+    [SerializeField, Advanced, ShowIf(nameof(steeringFilter), SteeringFilterMode.OneEuro), Range(0.1f, 10f)] private float oneEuroMinCutoffHz = 2f;
 
     [Tooltip("Solo OneEuro. Cuanto sube el corte por cada grado/s de giro del manubrio. " +
              "Ajustar despues: subirlo hasta que no se note retraso al girar rapido.")]
-    [SerializeField, Range(0f, 1f)] private float oneEuroBeta = 0.1f;
+    [SerializeField, Advanced, ShowIf(nameof(steeringFilter), SteeringFilterMode.OneEuro), Range(0f, 1f)] private float oneEuroBeta = 0.1f;
 
     [Tooltip("Solo OneEuro. Corte del pasa-bajos de la derivada (Hz).")]
-    [SerializeField, Range(0.1f, 10f)] private float oneEuroDCutoffHz = 1f;
+    [SerializeField, Advanced, ShowIf(nameof(steeringFilter), SteeringFilterMode.OneEuro), Range(0.1f, 10f)] private float oneEuroDCutoffHz = 1f;
 
     // ------------------------------------------------------------
     [Header("Rechazo de outliers (potenciometro)")]
@@ -80,63 +84,64 @@ public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
              "sus topes mecanicos, asi que una lectura fuera de rango es electricamente " +
              "imposible, no un giro extremo. Con min=190 y max=710, un margen de 15 " +
              "rechaza todo lo que caiga fuera de 175-725.")]
-    [SerializeField, Range(0, 100)] private int potRangeMarginRaw = 15;
+    [SerializeField, Advanced, Range(0, 100)] private int potRangeMarginRaw = 15;
 
     [Tooltip("Salto maximo en cuentas entre muestras consecutivas (11 ms). Dejarlo laxo: " +
              "el filtro de rango hace el trabajo pesado y no tiene falsos positivos en " +
              "giros rapidos. Muy bajo recorta maniobras evasivas reales.")]
-    [SerializeField, Range(5, 300)] private int maxPotJumpPerSample = 120;
+    [SerializeField, Advanced, Range(5, 300)] private int maxPotJumpPerSample = 120;
 
     [Tooltip("Muestras consecutivas con salto grande tras las cuales se acepta el valor. " +
              "Sin esto, si el potenciometro salta y se QUEDA en el valor nuevo (montaje " +
              "corrido), el manubrio queda congelado el resto de la sesion.")]
-    [SerializeField, Range(2, 30)] private int outlierAcceptAfterSamples = 8;
+    [SerializeField, Advanced, Range(2, 30)] private int outlierAcceptAfterSamples = 8;
 
     // ------------------------------------------------------------
     [Header("Rechazo de paquetes imposibles (velocidad)")]
     [Tooltip("Un paquete que implique mas que esto se descarta entero (linea serial corrupta o " +
              "reinicio del Arduino). 25 m/s = 90 km/h.")]
-    [SerializeField, Min(5f)] private float maxPlausibleSpeedMps = 25f;
+    [SerializeField, Advanced, Min(5f)] private float maxPlausibleSpeedMps = 25f;
 
     [Tooltip("Paquetes nuevos rechazados seguidos tras los cuales se resincroniza con el Arduino " +
              "(caso tipico: el Arduino se reinicio y sus contadores volvieron a cero).")]
-    [SerializeField, Range(2, 90)] private int resyncAfterRejectedPackets = 10;
+    [SerializeField, Advanced, Range(2, 90)] private int resyncAfterRejectedPackets = 10;
 
     // ------------------------------------------------------------
     [Header("Filtro Alpha-Beta (velocidad)")]
     [Tooltip("Ganancia de correccion de velocidad.")]
-    [SerializeField, Range(0f, 1f)] private float alpha = 0.30f;
+    [SerializeField, Advanced, Range(0f, 1f)] private float alpha = 0.30f;
 
     [Tooltip("Ganancia de correccion de aceleracion. Regla practica para respuesta " +
              "criticamente amortiguada: beta = alpha^2 / (2 - alpha). Con alpha=0.30 -> 0.053.")]
-    [SerializeField, Range(0f, 1f)] private float beta = 0.053f;
+    [SerializeField, Advanced, Range(0f, 1f)] private float beta = 0.053f;
 
     [Tooltip("Techo de aceleracion estimada. Un ciclista urbano rara vez supera 2 m/s^2. " +
              "Sin este clamp, un pulso ruidoso genera una aceleracion enorme que despues " +
              "se integra durante todo el intervalo siguiente.")]
-    [SerializeField] private float maxAccelMps2 = 4f;
+    [SerializeField, Advanced] private float maxAccelMps2 = 4f;
 
     [Tooltip("La medicion por pulsos es la velocidad MEDIA del intervalo, valida en su punto " +
              "medio: llega con ~dt/2 de atraso. Activar extrapola al presente usando la " +
              "aceleracion estimada. Reduce lag pero puede sobreoscilar -- medir antes de " +
              "dejarlo activo en sesiones.")]
-    [SerializeField] private bool compensateMeasurementLag = false;
+    [SerializeField, Advanced] private bool compensateMeasurementLag = false;
 
     // ------------------------------------------------------------
     [Header("Frenada / parada")]
     [Tooltip("Deceleracion modelada cuando la rueda claramente se frena.")]
-    [SerializeField] private float coastDownDecelMps2 = 2f;
+    [SerializeField, Advanced] private float coastDownDecelMps2 = 2f;
 
     [Tooltip("Multiplo del ultimo intervalo real tras el cual se aplica la deceleracion " +
              "modelada. >1 evita dispararla en el jitter normal de pedaleo constante.")]
-    [SerializeField, Range(1f, 3f)] private float coastDownIntervalFactor = 1.3f;
+    [SerializeField, Advanced, Range(1f, 3f)] private float coastDownIntervalFactor = 1.3f;
 
     [Tooltip("Tiempo sin pulso tras el cual se fuerza velocidad = 0.")]
-    [SerializeField] private float stopTimeoutSec = 1.5f;
+    [SerializeField, Advanced] private float stopTimeoutSec = 1.5f;
 
     // ------------------------------------------------------------
     [Header("Deteccion de conexion")]
-    [SerializeField] private float dataStaleTimeoutSec = 0.5f;
+    [Tooltip("Si no llegan datos de la bici por mas de esto (s), la bici deja de ser la fuente activa.")]
+    [SerializeField, Advanced] private float dataStaleTimeoutSec = 0.5f;
 
     // ------------------------------------------------------------
     [Header("Diagnostico (dejar apagado en sesiones)")]
@@ -218,12 +223,22 @@ public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
 
     private void Awake()
     {
+        // Referencia vacia: se busca sola (en la bici y, si no, en la escena)
+        if (serialInput == null) serialInput = GetComponentInParent<SerialBikeInput>();
+        if (serialInput == null) serialInput = FindFirstObjectByType<SerialBikeInput>();
         if (serialInput == null)
             Debug.LogError("[BikeSensorProcessor] serialInput SIN ASIGNAR. " +
                            "FixedUpdate sale en la primera linea y nada se mueve.", this);
 
         if (magnetSpacingScale == null || magnetSpacingScale.Length != magnetCount)
             ResizeMagnetArray();
+
+        // Calibracion capturada antes en esta sesion de Play (p. ej. en la repeticion anterior): la recarga de la
+        // escena trae los valores guardados en la escena, asi que se vuelve a aplicar la de la sesion
+        bool fromSession = SessionCalibration.ApplyTo(ref potRawMin, ref potRawCenter, ref potRawMax, magnetSpacingScale);
+        if (fromSession)
+            Debug.Log($"[BikeSensorProcessor] Calibracion de esta sesion aplicada: min {potRawMin}, centro {potRawCenter}, max {potRawMax}" +
+                      (SessionCalibration.MagnetSpacing != null ? ", espaciado de imanes" : ""), this);
 
         // Validacion de rango aca y no en OnValidate: OnValidate corre en cada
         // tecla, asi que reescribir un campo mientras se tipea lo vuelve ineditable.
@@ -241,6 +256,11 @@ public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
         ExperimentLogger.RegisterMeta("magnet_count", magnetCount.ToString(inv));
         ExperimentLogger.RegisterMeta("wheel_circumference_m", wheelCircumferenceM.ToString("F3", inv));
         ExperimentLogger.RegisterMeta("pot_deadband_raw", potCenterDeadbandRaw.ToString(inv));
+        ExperimentLogger.RegisterMeta("pot_raw_min", potRawMin.ToString(inv));
+        ExperimentLogger.RegisterMeta("pot_raw_center", potRawCenter.ToString(inv));
+        ExperimentLogger.RegisterMeta("pot_raw_max", potRawMax.ToString(inv));
+        ExperimentLogger.RegisterMeta("pot_calibration", fromSession ? "sesion" : "escena");
+        ExperimentLogger.RegisterMeta("magnet_spacing", string.Join(";", System.Array.ConvertAll(magnetSpacingScale, f => f.ToString("F3", inv))));
         ExperimentLogger.RegisterMeta("steering_filter", steeringFilter.ToString());
         ExperimentLogger.RegisterMeta("one_euro_min_cutoff_hz", oneEuroMinCutoffHz.ToString("F2", inv));
         ExperimentLogger.RegisterMeta("one_euro_beta", oneEuroBeta.ToString("F3", inv));
@@ -457,30 +477,68 @@ public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
     /// por sesion, antes del primer trial. La deriva mecanica entre sesiones es la
     /// causa mas comun de sesgo lateral sistematico en los datos de offset.
     /// </summary>
-    [ContextMenu("1. Cero de direccion (manubrio recto)")]
-    public void ZeroSteering() => CapturePot(ref potRawCenter, "centro");
+    [ContextMenu("1. Cero de direccion (manubrio recto)"), InspectorButton("Capturar centro del manubrio (recto)")]
+    public void ZeroSteering() { if (CapturePot(ref potRawCenter, "centro")) SessionCalibration.Center = potRawCenter; }
 
-    [ContextMenu("2. Capturar tope izquierdo")]
-    public void CapturePotMin() => CapturePot(ref potRawMin, "minimo");
+    [ContextMenu("2. Capturar tope izquierdo"), InspectorButton("Capturar tope izquierdo")]
+    public void CapturePotMin() { if (CapturePot(ref potRawMin, "minimo")) SessionCalibration.Min = potRawMin; }
 
-    [ContextMenu("3. Capturar tope derecho")]
-    public void CapturePotMax() => CapturePot(ref potRawMax, "maximo");
+    [ContextMenu("3. Capturar tope derecho"), InspectorButton("Capturar tope derecho")]
+    public void CapturePotMax() { if (CapturePot(ref potRawMax, "maximo")) SessionCalibration.Max = potRawMax; }
 
-    private void CapturePot(ref int target, string label)
+    private bool CapturePot(ref int target, string label)
     {
-        if (serialInput == null || !serialInput.IsConnected)
+        if (!Application.isPlaying || serialInput == null || !serialInput.IsConnected)
         {
-            Debug.LogWarning("[BikeSensorProcessor] Sin conexion serial: no se puede capturar.", this);
-            return;
+            Debug.LogWarning("[BikeSensorProcessor] Sin conexion serial: no se puede capturar (en Play, con la bici conectada).", this);
+            return false;
         }
 
         var raw = serialInput.GetLatestData();
-        if (!raw.isValid) return;
+        if (!raw.isValid) return false;
 
         target = raw.potRaw;
         lastAcceptedPotRaw = -1;   // resincronizar el filtro tras recalibrar
-        Debug.Log($"[BikeSensorProcessor] Tope {label} capturado: {target}", this);
+        Debug.Log($"[BikeSensorProcessor] Tope {label} capturado: {target}. Vale para las repeticiones siguientes y queda en la escena al salir de Play.", this);
+        return true;
     }
+
+    // ------------------------------------------------------------
+    // CALIBRACION DE LA SESION
+    // ------------------------------------------------------------
+
+    /// <summary>
+    /// Calibracion capturada con los botones en esta sesion de Play. Es estatica: sobrevive a la recarga
+    /// de la escena (repeticion siguiente) y la aplica el Awake del sensor. Al salir de Play,
+    /// Editor/BikeCalibrationKeeper la escribe en la escena para que quede fija.
+    /// </summary>
+    public static class SessionCalibration
+    {
+        public static int? Min, Center, Max;
+        public static float[] MagnetSpacing;
+        public static bool Any => Min.HasValue || Center.HasValue || Max.HasValue || MagnetSpacing != null;
+
+        public static void Clear() { Min = Center = Max = null; MagnetSpacing = null; }
+
+        /// <summary>Aplica lo capturado; el espaciado solo si tiene un factor por iman. True si cambio algo.</summary>
+        public static bool ApplyTo(ref int min, ref int center, ref int max, float[] spacing)
+        {
+            bool any = false;
+            if (Min.HasValue) { min = Min.Value; any = true; }
+            if (Center.HasValue) { center = Center.Value; any = true; }
+            if (Max.HasValue) { max = Max.Value; any = true; }
+            if (MagnetSpacing != null && spacing != null && MagnetSpacing.Length == spacing.Length)
+            {
+                System.Array.Copy(MagnetSpacing, spacing, spacing.Length);
+                any = true;
+            }
+            return any;
+        }
+    }
+
+    // Cada Play empieza sin calibracion de sesion (tambien con la recarga de dominio desactivada)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSessionCalibration() => SessionCalibration.Clear();
 
     // ------------------------------------------------------------
     // VELOCIDAD
@@ -651,7 +709,7 @@ public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
     /// y esperar. Compara el intervalo medio de cada iman contra el promedio y
     /// deriva un factor de arco por iman.
     /// </summary>
-    [ContextMenu("4. Calibrar espaciado de imanes (10 vueltas)")]
+    [ContextMenu("4. Calibrar espaciado de imanes (10 vueltas)"), InspectorButton("Calibrar espaciado de imanes (10 vueltas)")]
     public void BeginMagnetCalibration() => BeginMagnetCalibration(10);
 
     public void BeginMagnetCalibration(int revolutions)
@@ -708,6 +766,7 @@ public class BikeSensorProcessor : MonoBehaviour, IBikeInputSource
         // asi que el cociente contra la media es directamente el factor de arco.
         for (int i = 0; i < magnetCount; i++)
             magnetSpacingScale[i] = (float)(means[i] / grandMean);
+        SessionCalibration.MagnetSpacing = (float[])magnetSpacingScale.Clone();
 
         Debug.Log("[BikeSensorProcessor] Espaciado calibrado: " +
                   string.Join(", ", System.Array.ConvertAll(magnetSpacingScale, f => f.ToString("F3"))), this);

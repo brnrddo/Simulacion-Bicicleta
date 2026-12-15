@@ -21,26 +21,30 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class TrafficVehicle : MonoBehaviour
 {
+    // Todo lo escribe SimBici > Build Vehicle Prefabs: solo lectura
     [Header("Dimensiones (m)")]
-    [SerializeField] private float lengthM = 4.5f;
-    [SerializeField] private float widthM = 1.8f;
+    [Tooltip("Largo del vehiculo (m). Lo mide Build Vehicle Prefabs.")]
+    [SerializeField, ReadOnly] private float lengthM = 4.5f;
+    [Tooltip("Ancho del vehiculo (m). Lo mide Build Vehicle Prefabs.")]
+    [SerializeField, ReadOnly] private float widthM = 1.8f;
 
     [Header("Modelo")]
     [Tooltip("Tipo para el registro (sedan, hatchback, suv, taxi, bus...).")]
-    [SerializeField] private string modelType = "auto";
+    [SerializeField, ReadOnly] private string modelType = "auto";
     [Tooltip("Distancia entre ejes (m). 0 = la pose sale de un solo punto del carril.")]
-    [SerializeField, Min(0f)] private float wheelbaseM;
+    [SerializeField, ReadOnly, Min(0f)] private float wheelbaseM;
     [Tooltip("Perfil de conductor propio de este vehiculo (p. ej. bus); vacio = el del spawner.")]
-    [SerializeField] private DriverProfile profileOverride;
+    [SerializeField, ReadOnly] private DriverProfile profileOverride;
 
     [Header("Color de carroceria (sorteado al aparecer)")]
-    [SerializeField] private bool randomBodyColor;
-    [SerializeField] private Renderer[] bodyRenderers = new Renderer[0];
-    [SerializeField] private int[] bodyMaterialIndex = new int[0];
+    [Tooltip("Sortea el color de la carroceria al aparecer.")]
+    [SerializeField, ReadOnly] private bool randomBodyColor;
+    [SerializeField, ReadOnly] private Renderer[] bodyRenderers = new Renderer[0];
 
     [Header("Ruedas (giro visual)")]
-    [SerializeField] private Transform[] wheels = new Transform[0];
-    [SerializeField] private float wheelRadiusM = 0.33f;
+    [SerializeField, ReadOnly] private Transform[] wheels = new Transform[0];
+    [Tooltip("Radio de las ruedas (m), para el giro visual.")]
+    [SerializeField, ReadOnly] private float wheelRadiusM = 0.33f;
 
     public float LengthM => lengthM;
     public float WidthM => widthM;
@@ -76,7 +80,7 @@ public class TrafficVehicle : MonoBehaviour
     public float Accel { get; set; }          // m/s2
     public float LateralOffset { get; set; }  // m, + = derecha (lo usaran los adelantamientos)
     public float SpeedFactor { get; set; }    // velocidad deseada / limite del carril
-    public IdmParams Params;
+    [HideInInspector] public IdmParams Params;   // lo arma TrafficManager al aparecer y en cada paso: no se edita en el prefab
 
     // Semaforo: decision en amarillo (una vez por acceso) y retardo de arranque en verde
     public StopLine YellowDecisionLine { get; set; }

@@ -19,25 +19,49 @@ using UnityEngine;
 [DefaultExecutionOrder(10)]  // antes de TrafficManager (20)
 public class IntersectionController : MonoBehaviour
 {
+    // Luces y accesos: los pone IntersectionLaneBuilder (solo lectura)
     [Header("Luces por acceso (acceso = brazo por el que llegan los autos)")]
-    [SerializeField] private ResearchTrafficLight[] lightsNorth;
-    [SerializeField] private ResearchTrafficLight[] lightsSouth;
-    [SerializeField] private ResearchTrafficLight[] lightsEast;
-    [SerializeField] private ResearchTrafficLight[] lightsWest;
+    [SerializeField, ReadOnly] private ResearchTrafficLight[] lightsNorth;
+    [SerializeField, ReadOnly] private ResearchTrafficLight[] lightsSouth;
+    [SerializeField, ReadOnly] private ResearchTrafficLight[] lightsEast;
+    [SerializeField, ReadOnly] private ResearchTrafficLight[] lightsWest;
 
     [Header("Accesos con trafico (3 o 4 brazos). Solo estos se registran en el log.")]
-    [SerializeField] private List<Approach> activeApproaches = new List<Approach>
+    [SerializeField, ReadOnly] private List<Approach> activeApproaches = new List<Approach>
         { Approach.North, Approach.South, Approach.East, Approach.West };
 
     [Header("Tiempos (s)")]
+    [Tooltip("Usar los tiempos de abajo en vez de los del menu central (verdes, amarillo, todo rojo, peatonal). " +
+             "El desfase y el eje que parte en verde son siempre los de esta interseccion.")]
+    [SerializeField] private bool useOwnTimings = false;
+    [Tooltip("Desfase y eje que parte en verde: siempre de esta interseccion. Verdes, amarillo, todo rojo y peatonal: solo con useOwnTimings.")]
     [SerializeField] private SignalTimingConfig timing = SignalTimingConfig.Default;
 
     /// <summary>Aviso de cambio de fase vehicular de un acceso (se emite para los 4 accesos).</summary>
     public event Action<Approach, SignalPhase> OnPhaseChanged;
 
     public double ElapsedS { get; private set; }
-    public float CycleS => timing.CycleS;
-    public SignalTimingConfig Timing => timing;
+    public float CycleS => Timing.CycleS;
+
+    /// <summary>
+    /// Tiempos en uso: los del menu central (ConfiguracionExperimento.semaforos) salvo que la interseccion use los
+    /// suyos; el desfase y el eje inicial siempre son de la interseccion.
+    /// </summary>
+    public SignalTimingConfig Timing
+    {
+        get
+        {
+            if (useOwnTimings) return timing;
+            var g = Experimento.Config.semaforos;
+            var t = timing;
+            t.greenNorthSouthS = g.verdeNorteSurS;
+            t.greenEastWestS = g.verdeEsteOesteS;
+            t.yellowS = g.amarilloS;
+            t.allRedS = g.todoRojoS;
+            t.pedestrianClearanceS = g.peatonalIntermitenteS;
+            return t;
+        }
+    }
     public IReadOnlyList<Approach> ActiveApproaches => activeApproaches;
 
     /// <summary>Mientras es true no se publican eventos (lo usa el precalentamiento del trafico).</summary>
@@ -76,9 +100,9 @@ public class IntersectionController : MonoBehaviour
     // ------------------------------------------------------------
     // API publica
     // ------------------------------------------------------------
-    public SignalState GetState(Approach a) => SignalCycle.Evaluate(timing, ElapsedS, a);
+    public SignalState GetState(Approach a) => SignalCycle.Evaluate(Timing, ElapsedS, a);
 
-    public PedestrianState GetPedestrianState(Approach arm) => SignalCycle.EvaluatePedestrian(timing, ElapsedS, arm);
+    public PedestrianState GetPedestrianState(Approach arm) => SignalCycle.EvaluatePedestrian(Timing, ElapsedS, arm);
 
     public bool IsActive(Approach a) => activeApproaches.Contains(a);
 
@@ -86,6 +110,7 @@ public class IntersectionController : MonoBehaviour
     public void SetTimings(SignalTimingConfig newTiming)
     {
         timing = newTiming;
+        useOwnTimings = true;
         Refresh(force: true);
     }
 
@@ -124,7 +149,7 @@ public class IntersectionController : MonoBehaviour
         if (SuppressEvents || !Application.isPlaying) return;
         EventBus.Publish("signal_phase", name, string.Format(CultureInfo.InvariantCulture,
             "approach={0};phase={1};time_to_change_s={2:F2};cycle_s={3:F1};t_signal_s={4:F3};reason={5}",
-            ApproachCode(a), s.Phase, s.TimeToChangeS, timing.CycleS, ElapsedS, reason));
+            ApproachCode(a), s.Phase, s.TimeToChangeS, Timing.CycleS, ElapsedS, reason));
     }
 
     public static string ApproachCode(Approach a) =>

@@ -17,6 +17,8 @@ Simulador de ciclismo urbano en realidad virtual para investigación en transpor
 
 La documentación del sistema de tráfico, peatones y ciclista está en `Documentacion/Sistema_de_trafico.md`. Las herramientas del Editor están en el menú `SimBici`.
 
+Para correr el experimento con un participante (menú central, archivo CSV del participante, teclas y registros), ver `Documentacion/Preparar_una_sesion.md`.
+
 ## Contenido de terceros y créditos
 
 El código y las herramientas propias tienen licencia MIT (ver `LICENSE`). El contenido de terceros conserva su propia licencia:

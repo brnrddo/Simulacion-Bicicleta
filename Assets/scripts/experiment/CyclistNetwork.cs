@@ -16,9 +16,12 @@ using UnityEngine;
 
 public class CyclistNetwork : MonoBehaviour
 {
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    public float startDistanceM => Experimento.Config.choques.puntoPartidaM;
+
     public const string GeneratedRootName = "Generated";
 
-    [Header("Generacion")]
+    [Header("Generacion (Editor: SimBici > Generate Cyclist Network)")]
     [Tooltip("Calles sin ciclovia: distancia de la solera derecha al centro del ciclista (m). " +
              "Se mide la solera con rayos sobre la calzada.")]
     [Min(0.3f)] public float curbClearanceM = 0.75f;
@@ -39,9 +42,8 @@ public class CyclistNetwork : MonoBehaviour
     [Header("Inicio y reaparicion")]
     [Tooltip("Carril de trafico cuyo tramo de bici es el inicio (se re-resuelve al regenerar).")]
     public string startLaneName = "Lane_North_01";
-    [Tooltip("Metros desde el inicio de ese tramo.")]
-    [Min(0f)] public float startDistanceM = 46f;
-    public CyclistPath startPath;
+    [Tooltip("Tramo de partida (lo pone el generador a partir de startLaneName).")]
+    [ReadOnly] public CyclistPath startPath;
 
     private readonly List<CyclistPath> paths = new List<CyclistPath>();
 
@@ -85,14 +87,14 @@ public class CyclistNetwork : MonoBehaviour
         return result;
     }
 
-    /// <summary>Pose de inicio / reaparicion (opcionalmente adelantada 'extraM' metros sobre el tramo de inicio).</summary>
-    public Vector3 GetStartPose(float extraM, out Vector3 forwardWorld)
+    /// <summary>Pose de partida y de reaparicion tras un choque: startDistanceM metros sobre el tramo de inicio.</summary>
+    public Vector3 GetStartPose(out Vector3 forwardWorld)
     {
         if (startPath == null)
         {
             forwardWorld = transform.forward;
             return transform.position;
         }
-        return startPath.GetPoint(startDistanceM + extraM, out forwardWorld);
+        return startPath.GetPoint(startDistanceM, out forwardWorld);
     }
 }

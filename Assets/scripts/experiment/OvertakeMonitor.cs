@@ -19,12 +19,14 @@ using UnityEngine;
 [DefaultExecutionOrder(70)]
 public class OvertakeMonitor : MonoBehaviour
 {
-    [SerializeField] private BicycleController bike;
+    // Del menu central (ConfiguracionExperimento, via Experimento.Config): unica fuente de estos valores
+    private float trackRadiusM => Experimento.Config.metricas.radioAdelantamientoM;
+    private float lateralLimitM => Experimento.Config.metricas.limiteLateralAdelantamientoM;
+
+    [SerializeField, AutoRef] private BicycleController bike;
     [Tooltip("Centro del manubrio (se busca un hijo llamado 'Handlebar*' si esta vacio).")]
-    [SerializeField] private Renderer handlebar;
-    [SerializeField] private RiderRoute route;
-    [SerializeField] private float trackRadiusM = 25f;
-    [SerializeField] private float lateralLimitM = 5f;
+    [SerializeField, AutoRef] private Renderer handlebar;
+    [SerializeField, AutoRef] private RiderRoute route;
 
     private class Track
     {
@@ -42,7 +44,8 @@ public class OvertakeMonitor : MonoBehaviour
 
     private void Awake()
     {
-        if (bike == null) bike = GetComponentInParent<BicycleController>() ?? FindFirstObjectByType<BicycleController>();
+        if (bike == null) bike = GetComponentInParent<BicycleController>();
+        if (bike == null) bike = FindFirstObjectByType<BicycleController>();
         if (route == null) route = FindFirstObjectByType<RiderRoute>();
         if (handlebar == null && bike != null)
             foreach (var r in bike.GetComponentsInChildren<Renderer>())

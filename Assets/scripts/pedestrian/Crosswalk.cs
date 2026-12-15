@@ -22,14 +22,16 @@ public class Crosswalk : MonoBehaviour
 {
     public enum Kind { Signalized, Zebra }
 
+    [Tooltip("Con semaforo (sigue la fase peatonal) o cebra (sin semaforo).")]
     [SerializeField] private Kind kind = Kind.Zebra;
     [Tooltip("Solo Signalized: controlador y brazo que cruza este paso.")]
-    [SerializeField] private IntersectionController controller;
-    [SerializeField] private Approach arm;
-    [Tooltip("Extremos sobre las soleras (mundo).")]
-    [SerializeField] private Vector3 endA;
-    [SerializeField] private Vector3 endB;
-    [SerializeField, Min(1f)] private float widthM = 3f;
+    [SerializeField, ReadOnly, ShowIf(nameof(kind), Kind.Signalized)] private IntersectionController controller;
+    [SerializeField, ReadOnly, ShowIf(nameof(kind), Kind.Signalized)] private Approach arm;
+    [Tooltip("Extremos sobre las soleras (mundo). Los pone la herramienta que crea el paso.")]
+    [SerializeField, ReadOnly] private Vector3 endA;
+    [SerializeField, ReadOnly] private Vector3 endB;
+    [Tooltip("Ancho del paso (m).")]
+    [SerializeField, ReadOnly, Min(1f)] private float widthM = 3f;
 
     public Kind CrosswalkKind => kind;
     public IntersectionController Controller => controller;

@@ -1,0 +1,786 @@
+# Parametros de SimBici en Assets/EscenasLab/test.unity
+# Generado por SimBici > Dump Scene Parameters. No editar a mano.
+# 267 componentes de 36 tipos.
+#
+# Tipos (instancias): BicycleAnimator (1), BicycleController (1), BikeConflictZone (12), BikeSensorProcessor (1), CollisionDetector (1), CrashResetHandler (1), Crosswalk (8), CyclistManager (1), CyclistNetwork (1), CyclistPath (66), ExperimentLogger (1), Experimento (1), IntersectionController (2), IntersectionLaneBuilder (4), KeyboardBikeInput (1), OdDemand (1), OdNode (4), OvertakeMonitor (1), ParkedCarGroup (12), ParkedCarsController (1), ParkedVehicle (27), PedestrianEvent (2), PedestrianManager (1), PedestrianSignalLight (16), ResearchTrafficLight (16), RiderRoute (1), RouteChoice (1), ScreenFader (1), SerialBikeInput (1), SidewalkRoute (1), StopLine (15), TrafficAudio (1), TrafficLane (59), TrafficManager (1), TrafficSpawner (2), TrialManager (1)
+
+## BicycleAnimator — playerBike
+  bikeController = playerBike (BicycleController)
+  handlebarTransform = Handlebar (Transform)
+  frontWheelTransform = RuedaDelantera (Transform)
+  rearWheelTransform = RuedaTrasera (Transform)
+  visualRoot = VintageBike (Transform)
+  invertHandlebar = false
+  handlebarSmoothTime = 0.015
+  wheelSpinAxis = X
+  invertWheelSpin = false
+  showAxisGizmos = true
+  invertLean = false
+  leanSmoothTime = 0.15
+  alignToGroundSlope = true
+  slopeSmoothTime = 0.2
+
+## BicycleController — playerBike
+  sensorProcessor = playerBike (BikeSensorProcessor)
+  keyboardInput = playerBike (KeyboardBikeInput)
+  wheelbase = 1
+  rearAxleToRiderM = 0.55
+  steeringExpo = 0.3
+  maxYawAccelDegPerSec2 = 300
+  lowSpeedThresholdMps = 0.5
+  steeringSmoothTime = 0.05
+  speedSmoothTime = 0
+  groundLayerMask = 4160 (Ground, Sidewalk)
+  groundRayOriginHeight = 2
+  groundRayMaxDistance = 6
+  groundOffset = 0
+  groundFollowSmoothTime = 0.1
+
+## BikeConflictZone — 12 instancias (resumen por campo)
+  entries = [2 elementos] (x8) | [1 elementos] (x4)
+  approachLookbackM = 40
+
+## BikeSensorProcessor — playerBike
+  serialInput = bikeHardware (SerialBikeInput)
+  magnetSpacingScale = [4 elementos]
+  magnetSpacingScale[0] = 1
+  magnetSpacingScale[1] = 1
+  magnetSpacingScale[2] = 1
+  magnetSpacingScale[3] = 1
+  potRawMin = 190
+  potRawCenter = 450
+  potRawMax = 710
+  potCenterDeadbandRaw = 2
+  steeringFilter = OneEuro
+  steeringSmoothTime = 0.02
+  oneEuroMinCutoffHz = 2
+  oneEuroBeta = 0.1
+  oneEuroDCutoffHz = 1
+  potRangeMarginRaw = 15
+  maxPotJumpPerSample = 120
+  outlierAcceptAfterSamples = 8
+  maxPlausibleSpeedMps = 25
+  resyncAfterRejectedPackets = 10
+  alpha = 0.3
+  beta = 0.053
+  maxAccelMps2 = 4
+  compensateMeasurementLag = false
+  coastDownDecelMps2 = 2
+  coastDownIntervalFactor = 1.3
+  stopTimeoutSec = 1.5
+  dataStaleTimeoutSec = 0.5
+  showDebugReadout = false
+  warnOnPotRejections = true
+
+## CollisionDetector — playerBike/CollisionVolume
+  bike = playerBike (BicycleController)
+  collisionLayers = 3840 (Vehicle, Pedestrian, StaticObstacle, Cyclist)
+  cooldownSec = 1
+
+## CrashResetHandler — experiment
+  collisionDetector = CollisionVolume (CollisionDetector)
+  bike = playerBike (BicycleController)
+  route = RiderRoute (RiderRoute)
+  fader = Main Camera (ScreenFader)
+  releaseSpeedThresholdMps = 0.3
+  releaseStableSec = 0.3
+  releaseTimeoutSec = 15
+
+## Crosswalk — 8 instancias (resumen por campo)
+  kind = Signalized
+  controller = Interseccion_NO (IntersectionController) (x4) | Interseccion_SO (IntersectionController) (x4)
+  arm = East (x2) | North (x2) | South (x2) | West (x2)
+  endA = (-49.6, 0.02, 56) (x1) | (-49.8, 0.02, -43.6) (x1) | (-55.5, 0.02, -62) (x1) | (-55.5, 0.02, 37.3) (x1) | (-64.4, 0.02, 62) (x1) | (-64.7, 0.02, -37.8) (x1) | (-75.3, 0.02, -56) (x1) | (-75.3, 0.02, 43.6) (x1)
+  endB = (-49.6, 0.02, 43.6) (x1) | (-49.8, 0.02, -56) (x1) | (-55.5, 0.02, -37.8) (x1) | (-56, 0.02, 62) (x1) | (-64.7, 0.02, -62) (x1) | (-64.7, 0.02, 37.3) (x1) | (-75.3, 0.02, -43.6) (x1) | (-75.3, 0.02, 55.9) (x1)
+  widthM = 3
+
+## CyclistManager — CiclistasNPC
+  loopStartPath = "Bike_Lane_Main_01"
+  sampleSpacingM = 0.5
+  speedMeanMps = 4.5
+  speedSdMps = 0.9
+  speedRangeMps = (2.5, 7)
+  timeHeadwayS = 1
+  minGapM = 0.8
+  maxAccelMps2 = 1
+  comfortDecelMps2 = 2
+  minSpawnFromRiderM = 25
+  riderInLaneM = 1.2
+  riderLengthM = 1.8
+  pedestrianClearM = 1.5
+  carClearM = 1.5
+  prefabs = [6 elementos]
+  prefabs[0] = Assets/AssetsLab/Cyclists/NpcCyclist_Ped_Male_Adult_01.prefab
+  prefabs[1] = Assets/AssetsLab/Cyclists/NpcCyclist_Ped_Female_Adult_01.prefab
+  prefabs[2] = Assets/AssetsLab/Cyclists/NpcCyclist_Ped_Male_Adult_02.prefab
+  prefabs[3] = Assets/AssetsLab/Cyclists/NpcCyclist_Ped_Female_Adult_02.prefab
+  prefabs[4] = Assets/AssetsLab/Cyclists/NpcCyclist_Ped_Male_Adult_03.prefab
+  prefabs[5] = Assets/AssetsLab/Cyclists/NpcCyclist_Ped_Female_Adult_03.prefab
+
+## CyclistNetwork — CyclistNetwork
+  curbClearanceM = 0.75
+  parkedCarClearanceM = 1
+  rightOfLaneOffsetM = 1
+  bikeMarkingPrefix = "Bicycle Road Marking"
+  bikeLaneCenterFromCurbM = 1.2
+  markingLateralRangeM = (0.8, 6)
+  sampleSpacingM = 2
+  startLaneName = "Lane_North_01"
+  startPath = Bike_Lane_North_01 (CyclistPath)
+
+## CyclistPath — 66 instancias (resumen por campo)
+  kind = Connector (x26) | LaneRightSide (x24) | BikeLane (x13) | Sidewalk (x3)
+  sourceLane = "Vereda" (x5) | "I_NC_E_Conn_Right_N" (x1) | "I_NC_E_Conn_Straight_W" (x1) | "I_NC_E_In" (x1) | "I_NC_E_Out" (x1) | "I_NC_N_Out" (x1) | "I_NC_W_Conn_Left_N" (x1) | "I_NC_W_Conn_Straight_E" (x1) | ... (62 valores distintos)
+  next = [1 elementos] (x55) | [2 elementos] (x7) | [0 elementos] (x2) | [3 elementos] (x2)
+  parkedDetours = [0 elementos] (x63) | [1 elementos] (x1) | [5 elementos] (x1) | [6 elementos] (x1)
+  branches = [0 elementos] (x65) | [1 elementos] (x1)
+
+## ExperimentLogger — experiment
+  bike = playerBike (BicycleController)
+  route = RiderRoute (RiderRoute)
+  flushIntervalSec = 1
+
+## Experimento — experiment
+  configuracion = Assets/AssetsLab/Config/Config_Base.asset
+  archivoParticipante = ""
+
+## IntersectionController — Signals/Interseccion_NO
+  lightsNorth = [2 elementos]
+  lightsNorth[0] = tl_n_1 (ResearchTrafficLight)
+  lightsNorth[1] = tl_n_2 (ResearchTrafficLight)
+  lightsSouth = [2 elementos]
+  lightsSouth[0] = tl_s_1 (ResearchTrafficLight)
+  lightsSouth[1] = tl_s_2 (ResearchTrafficLight)
+  lightsEast = [2 elementos]
+  lightsEast[0] = tl_e_1 (ResearchTrafficLight)
+  lightsEast[1] = tl_e_2 (ResearchTrafficLight)
+  lightsWest = [2 elementos]
+  lightsWest[0] = tl_o_1 (ResearchTrafficLight)
+  lightsWest[1] = tl_o_2 (ResearchTrafficLight)
+  activeApproaches = [3 elementos]
+  activeApproaches[0] = North
+  activeApproaches[1] = East
+  activeApproaches[2] = West
+  useOwnTimings = false
+  timing.greenNorthSouthS = 25
+  timing.greenEastWestS = 25
+  timing.yellowS = 3
+  timing.allRedS = 2
+  timing.offsetS = 0
+  timing.startingAxis = NorthSouth
+  timing.pedestrianClearanceS = 5
+
+## IntersectionController — Signals/Interseccion_SO
+  lightsNorth = [2 elementos]
+  lightsNorth[0] = tl_n_1 (ResearchTrafficLight)
+  lightsNorth[1] = tl_n_2 (ResearchTrafficLight)
+  lightsSouth = [2 elementos]
+  lightsSouth[0] = tl_s_1 (ResearchTrafficLight)
+  lightsSouth[1] = tl_s_2 (ResearchTrafficLight)
+  lightsEast = [2 elementos]
+  lightsEast[0] = tl_e_1 (ResearchTrafficLight)
+  lightsEast[1] = tl_e_2 (ResearchTrafficLight)
+  lightsWest = [2 elementos]
+  lightsWest[0] = tl_o_1 (ResearchTrafficLight)
+  lightsWest[1] = tl_o_2 (ResearchTrafficLight)
+  activeApproaches = [3 elementos]
+  activeApproaches[0] = North
+  activeApproaches[1] = East
+  activeApproaches[2] = West
+  useOwnTimings = false
+  timing.greenNorthSouthS = 25
+  timing.greenEastWestS = 25
+  timing.yellowS = 3
+  timing.allRedS = 2
+  timing.offsetS = 0
+  timing.startingAxis = NorthSouth
+  timing.pedestrianClearanceS = 5
+
+## IntersectionLaneBuilder — Cruces/Cruce_N_Centro
+  prefix = "I_NC"
+  controller = null
+  laneWidthM = 3.5
+  speedLimitKmh = 50
+  lateralAccelMps2 = 2
+  minConnectorSpeedKmh = 10
+  placeSignals = false
+  paintStopLines = true
+  stopLinePaintWidthM = 0.4
+  arms = [3 elementos]
+  arms[0].approach = West
+  arms[0].control = Priority
+  arms[0].inLanes = 1
+  arms[0].outLanes = 1
+  arms[0].feedFrom = Lane_Main2_03 (TrafficLane)
+  arms[0].continueTo = Lane_Main_03 (TrafficLane)
+  arms[0].stopLineDistanceM = 7.5
+  arms[0].approachLengthM = 30
+  arms[0].departureLengthM = 30
+  arms[0].curbDistanceM = 6
+  arms[0].leftCurbDistanceM = 0
+  arms[0].crosswalkWidthM = 3
+  arms[0].crosswalkSetbackM = 1.2
+  arms[1].approach = East
+  arms[1].control = Priority
+  arms[1].inLanes = 1
+  arms[1].outLanes = 1
+  arms[1].feedFrom = Lane_Main_02 (TrafficLane)
+  arms[1].continueTo = Lane_Main2_02 (TrafficLane)
+  arms[1].stopLineDistanceM = 7.5
+  arms[1].approachLengthM = 30
+  arms[1].departureLengthM = 30
+  arms[1].curbDistanceM = 6
+  arms[1].leftCurbDistanceM = 0
+  arms[1].crosswalkWidthM = 3
+  arms[1].crosswalkSetbackM = 1.2
+  arms[2].approach = North
+  arms[2].control = Priority
+  arms[2].inLanes = 0
+  arms[2].outLanes = 1
+  arms[2].feedFrom = null
+  arms[2].continueTo = Lane_North_03 (TrafficLane)
+  arms[2].stopLineDistanceM = 9
+  arms[2].approachLengthM = 30
+  arms[2].departureLengthM = 30
+  arms[2].curbDistanceM = 4.5
+  arms[2].leftCurbDistanceM = 0
+  arms[2].crosswalkWidthM = 3
+  arms[2].crosswalkSetbackM = 1.2
+
+## IntersectionLaneBuilder — Cruces/Cruce_S_Centro
+  prefix = "I_SC"
+  controller = null
+  laneWidthM = 3.5
+  speedLimitKmh = 50
+  lateralAccelMps2 = 2
+  minConnectorSpeedKmh = 10
+  placeSignals = false
+  paintStopLines = true
+  stopLinePaintWidthM = 0.4
+  arms = [3 elementos]
+  arms[0].approach = West
+  arms[0].control = Priority
+  arms[0].inLanes = 1
+  arms[0].outLanes = 1
+  arms[0].feedFrom = Lane_Main_05 (TrafficLane)
+  arms[0].continueTo = Lane_Main2_05 (TrafficLane)
+  arms[0].stopLineDistanceM = 7.5
+  arms[0].approachLengthM = 30
+  arms[0].departureLengthM = 30
+  arms[0].curbDistanceM = 6
+  arms[0].leftCurbDistanceM = 0
+  arms[0].crosswalkWidthM = 3
+  arms[0].crosswalkSetbackM = 1.2
+  arms[1].approach = East
+  arms[1].control = Priority
+  arms[1].inLanes = 1
+  arms[1].outLanes = 1
+  arms[1].feedFrom = Lane_Main2_04 (TrafficLane)
+  arms[1].continueTo = Lane_Main_01 (TrafficLane)
+  arms[1].stopLineDistanceM = 7.5
+  arms[1].approachLengthM = 30
+  arms[1].departureLengthM = 30
+  arms[1].curbDistanceM = 6
+  arms[1].leftCurbDistanceM = 0
+  arms[1].crosswalkWidthM = 3
+  arms[1].crosswalkSetbackM = 1.2
+  arms[2].approach = South
+  arms[2].control = Stop
+  arms[2].inLanes = 1
+  arms[2].outLanes = 0
+  arms[2].feedFrom = Lane_North_01 (TrafficLane)
+  arms[2].continueTo = null
+  arms[2].stopLineDistanceM = 10.9
+  arms[2].approachLengthM = 30
+  arms[2].departureLengthM = 30
+  arms[2].curbDistanceM = 4.45
+  arms[2].leftCurbDistanceM = 4.8
+  arms[2].crosswalkWidthM = 3
+  arms[2].crosswalkSetbackM = 1.2
+
+## IntersectionLaneBuilder — Signals/Interseccion_NO
+  prefix = "I_NO"
+  controller = Interseccion_NO (IntersectionController)
+  laneWidthM = 3.5
+  speedLimitKmh = 50
+  lateralAccelMps2 = 2
+  minConnectorSpeedKmh = 10
+  placeSignals = true
+  paintStopLines = true
+  stopLinePaintWidthM = 0.4
+  arms = [4 elementos]
+  arms[0].approach = North
+  arms[0].control = Signal
+  arms[0].inLanes = 1
+  arms[0].outLanes = 0
+  arms[0].feedFrom = Lane_South_01 (TrafficLane)
+  arms[0].continueTo = null
+  arms[0].stopLineDistanceM = 14.7
+  arms[0].approachLengthM = 30
+  arms[0].departureLengthM = 30
+  arms[0].curbDistanceM = 4.45
+  arms[0].leftCurbDistanceM = 4.15
+  arms[0].crosswalkWidthM = 3
+  arms[0].crosswalkSetbackM = 1.2
+  arms[1].approach = South
+  arms[1].control = Signal
+  arms[1].inLanes = 0
+  arms[1].outLanes = 1
+  arms[1].feedFrom = null
+  arms[1].continueTo = Lane_South_02 (TrafficLane)
+  arms[1].stopLineDistanceM = 15.4
+  arms[1].approachLengthM = 30
+  arms[1].departureLengthM = 30
+  arms[1].curbDistanceM = 4.65
+  arms[1].leftCurbDistanceM = 4.8
+  arms[1].crosswalkWidthM = 3
+  arms[1].crosswalkSetbackM = 1.2
+  arms[2].approach = East
+  arms[2].control = Signal
+  arms[2].inLanes = 1
+  arms[2].outLanes = 1
+  arms[2].feedFrom = Lane_Main_03 (TrafficLane)
+  arms[2].continueTo = Lane_Main2_03 (TrafficLane)
+  arms[2].stopLineDistanceM = 13.1
+  arms[2].approachLengthM = 30
+  arms[2].departureLengthM = 30
+  arms[2].curbDistanceM = 6.15
+  arms[2].leftCurbDistanceM = 6.45
+  arms[2].crosswalkWidthM = 3
+  arms[2].crosswalkSetbackM = 1.2
+  arms[3].approach = West
+  arms[3].control = Signal
+  arms[3].inLanes = 1
+  arms[3].outLanes = 1
+  arms[3].feedFrom = Lane_Main2_01 (TrafficLane)
+  arms[3].continueTo = Lane_Main_04 (TrafficLane)
+  arms[3].stopLineDistanceM = 18
+  arms[3].approachLengthM = 30
+  arms[3].departureLengthM = 30
+  arms[3].curbDistanceM = 6.45
+  arms[3].leftCurbDistanceM = 6.15
+  arms[3].crosswalkWidthM = 3
+  arms[3].crosswalkSetbackM = 1.2
+
+## IntersectionLaneBuilder — Signals/Interseccion_SO
+  prefix = "I_SO"
+  controller = Interseccion_SO (IntersectionController)
+  laneWidthM = 3.5
+  speedLimitKmh = 50
+  lateralAccelMps2 = 2
+  minConnectorSpeedKmh = 10
+  placeSignals = true
+  paintStopLines = true
+  stopLinePaintWidthM = 0.4
+  arms = [4 elementos]
+  arms[0].approach = North
+  arms[0].control = Signal
+  arms[0].inLanes = 1
+  arms[0].outLanes = 0
+  arms[0].feedFrom = Lane_South_02 (TrafficLane)
+  arms[0].continueTo = null
+  arms[0].stopLineDistanceM = 14.9
+  arms[0].approachLengthM = 30
+  arms[0].departureLengthM = 30
+  arms[0].curbDistanceM = 4.8
+  arms[0].leftCurbDistanceM = 4.65
+  arms[0].crosswalkWidthM = 3
+  arms[0].crosswalkSetbackM = 1.2
+  arms[1].approach = South
+  arms[1].control = Signal
+  arms[1].inLanes = 0
+  arms[1].outLanes = 1
+  arms[1].feedFrom = null
+  arms[1].continueTo = Lane_South_03 (TrafficLane)
+  arms[1].stopLineDistanceM = 14.7
+  arms[1].approachLengthM = 30
+  arms[1].departureLengthM = 30
+  arms[1].curbDistanceM = 4.65
+  arms[1].leftCurbDistanceM = 4.8
+  arms[1].crosswalkWidthM = 3
+  arms[1].crosswalkSetbackM = 1.2
+  arms[2].approach = East
+  arms[2].control = Signal
+  arms[2].inLanes = 1
+  arms[2].outLanes = 1
+  arms[2].feedFrom = Lane_Main2_05 (TrafficLane)
+  arms[2].continueTo = Lane_Main_05 (TrafficLane)
+  arms[2].stopLineDistanceM = 12.9
+  arms[2].approachLengthM = 30
+  arms[2].departureLengthM = 30
+  arms[2].curbDistanceM = 6.45
+  arms[2].leftCurbDistanceM = 6.15
+  arms[2].crosswalkWidthM = 3
+  arms[2].crosswalkSetbackM = 1.2
+  arms[3].approach = West
+  arms[3].control = Signal
+  arms[3].inLanes = 1
+  arms[3].outLanes = 1
+  arms[3].feedFrom = Lane_Main_04 (TrafficLane)
+  arms[3].continueTo = Lane_Main2_01 (TrafficLane)
+  arms[3].stopLineDistanceM = 18
+  arms[3].approachLengthM = 30
+  arms[3].departureLengthM = 30
+  arms[3].curbDistanceM = 6.15
+  arms[3].leftCurbDistanceM = 6.45
+  arms[3].crosswalkWidthM = 3
+  arms[3].crosswalkSetbackM = 1.2
+
+## KeyboardBikeInput — playerBike
+  accelMps2 = 3
+  brakeMps2 = 5
+  steeringRateDegPerSec = 90
+  steeringReturnDegPerSec = 120
+
+## OdDemand — Traffic
+  flowLogIntervalS = 60
+
+## OdNode — Nodos_OD/C1
+  nodeId = "C1"
+  kind = Exit
+  lane = Lane_South_03 (TrafficLane)
+
+## OdNode — Nodos_OD/C2
+  nodeId = "C2"
+  kind = Entry
+  lane = Lane_North_01 (TrafficLane)
+
+## OdNode — Nodos_OD/C3
+  nodeId = "C3"
+  kind = Exit
+  lane = Lane_North_03 (TrafficLane)
+
+## OdNode — Nodos_OD/C4
+  nodeId = "C4"
+  kind = Entry
+  lane = Lane_South_01 (TrafficLane)
+
+## OvertakeMonitor — playerBike
+  bike = null
+  handlebar = null
+  route = null
+
+## ParkedCarGroup — 12 instancias (resumen por campo)
+  groupId = "PG_01" (x1) | "PG_02" (x1) | "PG_03" (x1) | "PG_04" (x1) | "PG_05" (x1) | "PG_06" (x1) | "PG_07" (x1) | "PG_08" (x1) | ... (12 valores distintos)
+  laneName = "Lane_Main2_02" (x6) | "Lane_Main2_01" (x5) | "Lane_Main2_03" (x1)
+  laneSpanM = (104.5621, 118.6921) (x1) | (134.5413, 149.3113) (x1) | (14.1957, 22.9257) (x1) | (148.1345, 156.5745) (x1) | (18.1808, 22.4008) (x1) | (181.3482, 206.3082) (x1) | (194.5649, 204.1949) (x1) | (271.2545, 274.5645) (x1) | ... (12 valores distintos)
+  carCount = 2 (x5) | 1 (x3) | 3 (x3) | 5 (x1)
+  onBermaRoute = false (x6) | true (x6)
+
+## ParkedCarsController — Autos_Estacionados
+
+## ParkedVehicle — 27 instancias (resumen por campo)
+  lengthM = 4.22 (x10) | 3.31 (x8) | 4.21 (x7) | 3.93 (x2)
+  widthM = 1.81 (x10) | 1.64 (x8) | 2.11 (x7) | 1.87 (x2)
+  paintBody = false
+  bodyColor = (0.62, 0.64, 0.66, 1) (x7) | (0.08, 0.08, 0.09, 1) (x6) | (0.6, 0.08, 0.08, 1) (x4) | (1, 1, 1, 1) (x4) | (0.92, 0.92, 0.92, 1) (x3) | (0.3, 0.31, 0.33, 1) (x2) | (0.75, 0.7, 0.58, 1) (x1)
+  body = null
+
+## PedestrianEvent — Pedestrians/Eventos_Peatones (activar por condicion)/Evento_CruceFueraDePaso_Sur (inactivo)
+  type = Jaywalk
+  path = null
+  sOnPath = 20
+  passingDistanceM = 1
+  passOnRight = true
+  nearPassTriggerS = 10
+  jaywalkTriggerS = (3, 4)
+  jaywalkFromRight = true
+  jaywalkStartLateralM = 3.5
+  jaywalkEndLateralM = 9
+  jaywalkSpawnS = 15
+  oneShot = true
+  seedOffset = 3100
+
+## PedestrianEvent — Pedestrians/Eventos_Peatones (activar por condicion)/Evento_PasadaCercana_Norte (inactivo)
+  type = NearPass
+  path = null
+  sOnPath = 20
+  passingDistanceM = 1
+  passOnRight = true
+  nearPassTriggerS = 10
+  jaywalkTriggerS = (3, 4)
+  jaywalkFromRight = true
+  jaywalkStartLateralM = 3.5
+  jaywalkEndLateralM = 9
+  jaywalkSpawnS = 15
+  oneShot = true
+  seedOffset = 3100
+
+## PedestrianManager — Pedestrians/PedestrianManager
+  sidewalkLengthM = 2074.68
+  sidewalkAreas = [42 elementos]
+  prefabs = [16 elementos]
+  speedMeanMps = 1.35
+  speedSdMps = 0.2
+  speedRangeMps = (0.9, 1.8)
+  destinationDistanceM = (30, 200)
+  idleProbability = 0.3
+  idleDurationS = (2, 8)
+  zebraPedestrianGapS = 4
+  yieldToBikeAheadM = 2.5
+  noSpawnNearBikeM = 25
+  useSocialForce = true
+  sfmTauS = 0.5
+  sfmA = 3
+  sfmB = 0.3
+  sfmAnticipationS = 1
+  sfmLambda = 0.3
+  sfmKappa = 0.3
+  sfmRangeM = 4
+  bikeRadiusM = 0.6
+  seedOffset = 3000
+
+## PedestrianSignalLight — 16 instancias (resumen por campo)
+  crosswalk = Paso_I_NO_E (Crosswalk) (x2) | Paso_I_NO_N (Crosswalk) (x2) | Paso_I_NO_S (Crosswalk) (x2) | Paso_I_NO_W (Crosswalk) (x2) | Paso_I_SO_E (Crosswalk) (x2) | Paso_I_SO_N (Crosswalk) (x2) | Paso_I_SO_S (Crosswalk) (x2) | Paso_I_SO_W (Crosswalk) (x2)
+  redLens = LenteRoja (MeshRenderer)
+  greenLens = LenteVerde (MeshRenderer)
+  redHalo = HaloRojo (MeshRenderer)
+  greenHalo = HaloVerde (MeshRenderer)
+  redOn = Assets/AssetsLab/Pedestrians/Materials/SemaforoPeatonal_Rojo.mat
+  greenOn = Assets/AssetsLab/Pedestrians/Materials/SemaforoPeatonal_Verde.mat
+  lensOff = Assets/AssetsLab/Pedestrians/Materials/SemaforoPeatonal_Apagado.mat
+  flashHz = 2
+
+## ResearchTrafficLight — 16 instancias (resumen por campo)
+  redRenderer = tl_simple_01_red (MeshRenderer)
+  yellowRenderer = tl_simple_01_yellow (MeshRenderer)
+  greenRenderer = tl_simple_01_green (MeshRenderer)
+  matOn = null
+  matOff = null
+  redOn = Assets/AssetsLab/TrafficLights/TL_Lente_Roja_On.mat
+  redOff = Assets/AssetsLab/TrafficLights/TL_Lente_Roja_Off.mat
+  yellowOn = Assets/AssetsLab/TrafficLights/TL_Lente_Amarilla_On.mat
+  yellowOff = Assets/AssetsLab/TrafficLights/TL_Lente_Amarilla_Off.mat
+  greenOn = Assets/AssetsLab/TrafficLights/TL_Lente_Verde_On.mat
+  greenOff = Assets/AssetsLab/TrafficLights/TL_Lente_Verde_Off.mat
+  haloRed = Assets/AssetsLab/TrafficLights/TL_Halo_Red.mat
+  haloYellow = Assets/AssetsLab/TrafficLights/TL_Halo_Yellow.mat
+  haloGreen = Assets/AssetsLab/TrafficLights/TL_Halo_Green.mat
+  haloSizeM = 0.8
+
+## RiderRoute — experiment/RiderRoute
+  network = CyclistNetwork (CyclistNetwork)
+  bike = playerBike (BicycleController)
+  acquireMaxLateralM = 6
+  siblingSwitchMarginM = 0.5
+  resyncAfterTicks = 45
+  debugPath = "Bike_Lane_Main_05"
+  debugPathS = 29.34678
+  debugDistanceM = 632.837
+  debugLateralM = 0.249535
+
+## RouteChoice — Traffic
+  logitBeta = -0.1
+  maxRoutes = 2
+  maxRouteTimeFactor = 2.2
+  bprAlpha = 0.15
+  bprExponent = 4
+  saturationVehPerHour = 1800
+  flowWindowS = 120
+  stopDelayS = 3
+  followUpMajorS = 2.2
+  followUpMinorS = 3.3
+  shareLogIntervalS = 60
+
+## ScreenFader — playerBike/XR Origin (VR)/Camera Offset/Main Camera
+  fadeMaterial = Assets/AssetsLab/FadeBlack.mat
+  sphereRadiusM = 0.15
+  fadeColor = (0, 0, 0, 1)
+  logDiagnostics = false
+  hardBlackoutAtFullAlpha = true
+
+## SerialBikeInput — bikeHardware
+  baudRate = 115200
+  readTimeoutMs = 100
+  assertDtrOnOpen = false
+  maxBacklogBytes = 512
+  logConnectionStatus = true
+  logRawLines = false
+
+## SidewalkRoute — CyclistNetwork
+  joinLane = "Lane_North_03"
+  segments = [7 elementos]
+  segments[0].name = "Subida_C2"
+  segments[0].kind = Ramp
+  segments[0].crosswalk = null
+  segments[0].points = [37 elementos]
+  segments[1].name = "Vereda_Sur"
+  segments[1].kind = Sidewalk
+  segments[1].crosswalk = null
+  segments[1].points = [68 elementos]
+  segments[2].name = "Cruce_Paso_I_SO_E"
+  segments[2].kind = Crossing
+  segments[2].crosswalk = Paso_I_SO_E (Crosswalk)
+  segments[2].points = [15 elementos]
+  segments[3].name = "Vereda_Interior"
+  segments[3].kind = Sidewalk
+  segments[3].crosswalk = null
+  segments[3].points = [93 elementos]
+  segments[4].name = "Cruce_Paso_I_NO_E"
+  segments[4].kind = Crossing
+  segments[4].crosswalk = Paso_I_NO_E (Crosswalk)
+  segments[4].points = [15 elementos]
+  segments[5].name = "Vereda_Norte"
+  segments[5].kind = Sidewalk
+  segments[5].crosswalk = null
+  segments[5].points = [88 elementos]
+  segments[6].name = "Bajada_C3"
+  segments[6].kind = Ramp
+  segments[6].crosswalk = null
+  segments[6].points = [33 elementos]
+
+## StopLine — 15 instancias (resumen por campo)
+  control = Signal (x14) | Stop (x1)
+  controller = Interseccion_NO (IntersectionController) (x7) | Interseccion_SO (IntersectionController) (x7) | null (x1)
+  approach = East (x6) | North (x4) | West (x4) | South (x1)
+  isCyclistApproach = true (x8) | false (x7)
+  crosswalk = null (x13) | Paso_I_NO_E (Crosswalk) (x1) | Paso_I_SO_E (Crosswalk) (x1)
+
+## TrafficAudio — Audio
+  ambientClip = Assets/ThirdParty/Audio/AmbienteCiudad/ambiente_ciudad_loop.wav
+  engineClip = Assets/ThirdParty/Audio/MotorAuto/motor_auto_ralenti_loop.wav
+  assignDistanceM = 45
+  minDistanceM = 2
+  fadeS = 0.35
+  engineIdlePitch = 0.9
+  enginePitchPerMps = 0.035
+  engineIdleVolume = 0.35
+  engineVolumePerMps = 0.012
+  tireRefSpeedMps = 13.9
+  tireMaxVolume = 0.8
+  tirePitch = (0.7, 1.25)
+  busTirePitchScale = 0.75
+  busTireGain = 1.4
+  whineBasePitch = 0.4
+  whinePitchPerMps = 0.09
+  whineVolume = 0.12
+  humVolume = 0.1
+
+## TrafficLane — 59 instancias (resumen por campo)
+  speedLimitKmh = 50 (x47) | 12.11602 (x1) | 12.18167 (x1) | 12.85545 (x1) | 13.36455 (x1) | 16.09323 (x1) | 16.38474 (x1) | 16.39013 (x1) | ... (13 valores distintos)
+  laneWidthM = 3.5
+  nextLanes = [1 elementos] (x48) | [2 elementos] (x7) | [0 elementos] (x2) | [3 elementos] (x2)
+  opposingLane = null (x34) | Lane_Main_01 (TrafficLane) (x2) | I_NC_E_In (TrafficLane) (x1) | I_NC_E_Out (TrafficLane) (x1) | I_NC_W_In (TrafficLane) (x1) | I_NC_W_Out (TrafficLane) (x1) | I_NO_E_In (TrafficLane) (x1) | I_NO_E_Out (TrafficLane) (x1) | ... (25 valores distintos)
+  opposingOffsetM = 0 (x34) | 4.110176 (x2) | 4.117355 (x2) | 4.118706 (x2) | 4.15464 (x2) | 4.160355 (x2) | 4.162231 (x2) | 4.173122 (x2) | ... (19 valores distintos)
+  leftCurbM = 0 (x22) | 8.350014 (x15) | 8.300014 (x4) | 8.400014 (x4) | 4.299998 (x3) | 4.099998 (x2) | 8.700015 (x2) | 4.049997 (x1) | ... (14 valores distintos)
+  movement = None (x37) | Straight (x10) | Left (x6) | Right (x6)
+  conflicts = [0 elementos] (x38) | [1 elementos] (x6) | [3 elementos] (x6) | [2 elementos] (x5) | [4 elementos] (x4)
+
+## TrafficManager — Traffic
+  bike = playerBike (BicycleController)
+  bikeLengthM = 1.8
+  bikeLaneMarginM = 0.3
+  lookAheadM = 150
+  clearRadiusAroundBikeM = 20
+  yellowSafeDecelMps2 = 4
+  startUpDelaySdS = 0.3
+  anticipateSpeedLimits = true
+  entryCheckDistanceM = 50
+  deadlockAfterS = 20
+  passingClampM = (0.5, 3)
+  maxLateralAccelMps2 = 1
+  maneuverDurationS = (2, 4)
+  maxOvertakeHeadingDeg = 15
+  lowSpeedOvertakeHeadingDeg = 30
+  oncomingTtcMarginS = 2
+  abortOncomingTtcS = 2.5
+  overtakeSpeedDiffMps = 1.5
+  returnMarginM = 3
+
+## TrafficSpawner — Traffic/Spawner_01
+  lane = Lane_North_01 (TrafficLane)
+  minHeadwayS = 1.2
+  maxPending = 30
+  driverProfile = null
+  seedOffset = 1
+
+## TrafficSpawner — Traffic/Spawner_02
+  lane = Lane_South_01 (TrafficLane)
+  minHeadwayS = 1.2
+  maxPending = 30
+  driverProfile = null
+  seedOffset = 2
+
+## TrialManager — experiment
+  finishLine = Meta_C3 (Transform)
+  finishHalfWidthM = 12
+  routeShare = 0.8
+  firstRouteM = 20
+  stopMinS = 1
+
+## ConfiguracionExperimento — Assets/AssetsLab/Config/Config_Base.asset
+  sesion.condicion = "sandbox"
+  sesion.semilla = 12345
+  sesion.carpetaRegistros = ""
+  sesion.guardarRegistroContinuo = true
+  sesion.registrarPruebas = false
+  sesion.repeticiones = 1
+  sesion.teclaSiguienteRepeticion = Space
+  sesion.teclaTerminarRepeticion = T
+  bicicleta.puertoUsb = "COM3"
+  bicicleta.permitirTeclado = true
+  bicicleta.velocidadMaxTecladoKmh = 21.6
+  bicicleta.modoDireccion = CurvatureMapped
+  bicicleta.anguloMaxManillarDeg = 45
+  bicicleta.giroMaxVistaDegS = 90
+  bicicleta.inclinacionMaxDeg = 40
+  bicicleta.inclinacionVisual = true
+  bicicleta.inclinacionVisualPct = 11.9
+  bicicleta.circunferenciaRuedaM = 2.1
+  bicicleta.imanes = 3
+  bicicleta.medioAnchoManubrioM = 0.3
+  trafico.matrizOD = Assets/AssetsLab/Config/od_matriz_base.json
+  trafico.archivoMatriz = ""
+  trafico.precalentamientoS = 180
+  trafico.maxBuses = 2
+  trafico.mezcla = [6 elementos]
+  trafico.mezcla[0].prefab = Assets/AssetsLab/Vehicles/Veh_Sedan.prefab
+  trafico.mezcla[0].weight = 30
+  trafico.mezcla[1].prefab = Assets/AssetsLab/Vehicles/Veh_Hatchback.prefab
+  trafico.mezcla[1].weight = 26
+  trafico.mezcla[2].prefab = Assets/AssetsLab/Vehicles/Veh_SUV.prefab
+  trafico.mezcla[2].weight = 20
+  trafico.mezcla[3].prefab = Assets/AssetsLab/Vehicles/Veh_Coupe.prefab
+  trafico.mezcla[3].weight = 5
+  trafico.mezcla[4].prefab = Assets/AssetsLab/Vehicles/Veh_Taxi.prefab
+  trafico.mezcla[4].weight = 8
+  trafico.mezcla[5].prefab = Assets/AssetsLab/Vehicles/Veh_BusRed.prefab
+  trafico.mezcla[5].weight = 6
+  trafico.perfilConductores = Assets/scripts/traffic/Profiles/DriverProfile.asset
+  trafico.adelantamiento = Free
+  trafico.distanciaAdelantamientoMedianaM = 1.73
+  trafico.distanciaAdelantamientoIqrM = (1.37, 2.24)
+  trafico.margenTraficoFrenteS = 5
+  trafico.cedenAlCiclistaS = 4
+  trafico.demoraArranque = false
+  trafico.demoraArranqueMediaS = 1
+  estacionados.modo = All
+  estacionados.grupos = ""
+  estacionados.fraccion = 0.5
+  estacionados.soloRutaBerma = true
+  semaforos.verdeNorteSurS = 25
+  semaforos.verdeEsteOesteS = 25
+  semaforos.amarilloS = 3
+  semaforos.todoRojoS = 2
+  semaforos.peatonalIntermitenteS = 5
+  peatones.porCada100m = 8
+  peatones.probabilidadCruzarPct = 35
+  ciclistasNpc.porCada100m = 2
+  sonido.ambientePct = 35
+  sonido.autosPct = 100
+  sonido.busesPct = 100
+  sonido.vehiculosQueSuenan = 10
+  sonido.distanciaMaxOirM = 60
+  sonido.doppler = 1
+  choques.reinicioManual = true
+  choques.teclaReinicio = R
+  choques.fundidoSalidaS = 0.4
+  choques.enNegroS = 1.5
+  choques.fundidoEntradaS = 0.6
+  choques.puntoPartidaM = 166
+  metricas.zonaEsperaM = 30
+  metricas.velocidadDetenidoMps = 0.3
+  metricas.fueraDeRutaM = 6
+  metricas.radioAdelantamientoM = 25
+  metricas.limiteLateralAdelantamientoM = 5
+

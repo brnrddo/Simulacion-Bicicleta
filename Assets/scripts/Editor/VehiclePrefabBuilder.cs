@@ -2,7 +2,8 @@
 // VehiclePrefabBuilder.cs
 // SimBici > Build Vehicle Prefabs: arma los prefabs de vehiculos del trafico
 // a partir de los modelos de terceros (Assets/ThirdParty/Vehicles) y los
-// asigna a todos los TrafficSpawner de la escena con sus pesos.
+// pone la mezcla en el menu central (ConfiguracionExperimento). Los pesos que
+// ya tiene el menu y el perfil del bus que ya existe no se tocan (F5).
 //
 // Cada prefab (Assets/AssetsLab/Vehicles/Veh_<nombre>.prefab):
 //   - raiz en la capa Vehicle con Rigidbody kinematico, BoxCollider ajustado a
@@ -77,7 +78,7 @@ public static class VehiclePrefabBuilder
             string ap = AssetDatabase.GUIDToAssetPath(g);
             if (!ap.EndsWith("_combined.asset") && !ap.EndsWith("Vehicle_VertexColor.mat")) AssetDatabase.DeleteAsset(ap);
         }
-        var busProfile = BusProfile();
+        var busProfile = BusProfile(log);
         var built = new List<(TrafficVehicle prefab, float weight)>();
         foreach (var spec in Specs())
         {
@@ -192,8 +193,6 @@ public static class VehiclePrefabBuilder
         so.FindProperty("profileOverride").objectReferenceValue = spec.useBusProfile ? busProfile : null;
         so.FindProperty("randomBodyColor").boolValue = spec.randomColor && bodyR.Count > 0;
         SetArray(so.FindProperty("bodyRenderers"), bodyR.Cast<Object>().ToList());
-        var idxProp = so.FindProperty("bodyMaterialIndex"); idxProp.arraySize = bodyIdx.Count;
-        for (int i = 0; i < bodyIdx.Count; i++) idxProp.GetArrayElementAtIndex(i).intValue = bodyIdx[i];
         SetArray(so.FindProperty("wheels"), wheels.Cast<Object>().ToList());
         so.FindProperty("wheelRadiusM").floatValue = wheelR;
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -453,11 +452,14 @@ public static class VehiclePrefabBuilder
         return m;
     }
 
-    private static DriverProfile BusProfile()
+    // Perfil del bus. Solo se llena con los valores de partida cuando el asset no existe: si ya existe, se usa tal
+    // como esta (F5 del plan de parametros), asi lo que se calibre en el asset no se pierde al reconstruir los prefabs.
+    private static DriverProfile BusProfile(StringBuilder log)
     {
         const string p = "Assets/scripts/traffic/Profiles/DriverProfile_Bus.asset";
         var prof = AssetDatabase.LoadAssetAtPath<DriverProfile>(p);
-        if (prof == null) { prof = ScriptableObject.CreateInstance<DriverProfile>(); AssetDatabase.CreateAsset(prof, p); }
+        if (prof != null) { log.AppendLine($"  Perfil del bus: {p} (sin cambios)"); return prof; }
+        prof = ScriptableObject.CreateInstance<DriverProfile>();
         // Bus urbano: mas lento, acelera y frena suave, deja mas espacio. [VERIFICAR] con observacion
         prof.speedFactorMean = 0.85f; prof.speedFactorSd = 0.05f; prof.speedFactorRange = new Vector2(0.7f, 1.0f);
         prof.timeHeadwayMean = 1.6f; prof.timeHeadwaySd = 0.2f; prof.timeHeadwayRange = new Vector2(1.2f, 2.2f);
@@ -465,29 +467,35 @@ public static class VehiclePrefabBuilder
         prof.maxAccelMean = 1.0f; prof.maxAccelSd = 0.1f; prof.maxAccelRange = new Vector2(0.8f, 1.3f);
         prof.comfortDecelMean = 1.5f; prof.comfortDecelSd = 0.2f; prof.comfortDecelRange = new Vector2(1.2f, 2.0f);
         prof.criticalGapMean = 5.5f; prof.criticalGapSd = 0.6f; prof.criticalGapRange = new Vector2(4.0f, 8.0f);
-        EditorUtility.SetDirty(prof);
+        AssetDatabase.CreateAsset(prof, p);
+        log.AppendLine($"  Perfil del bus creado con los valores de partida: {p}");
         return prof;
     }
 
+    /// <summary>
+    /// La mezcla vive en el menu central (ConfiguracionExperimento.trafico.mezcla) desde F3. Los pesos que ya tiene
+    /// el menu se respetan (F5): solo los prefabs nuevos entran con el peso de partida de Specs(), y salen los que ya
+    /// no se construyen. Con el menu sin mezcla, entran todos con el peso de partida.
+    /// </summary>
     private static void AssignSpawners(List<(TrafficVehicle prefab, float weight)> built, StringBuilder log)
     {
-        var spawners = Object.FindObjectsByType<TrafficSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                             .OrderBy(s => s.name, System.StringComparer.Ordinal).ToList();
-        foreach (var sp in spawners)
+        var exp = Object.FindFirstObjectByType<Experimento>(FindObjectsInactive.Include);
+        var cfg = exp != null ? exp.Asset : null;
+        if (cfg == null) { log.AppendLine("  AVISO: no hay Experimento con configuracion en la escena; la mezcla no se guardo"); return; }
+        Undo.RecordObject(cfg, "Mezcla de vehiculos");
+        var previous = new Dictionary<string, float>();
+        foreach (var o in cfg.trafico.mezcla ?? new List<VehicleOption>())
+            if (o != null && o.prefab != null) previous[o.prefab.name] = o.weight;
+        foreach (var b in built)
+            if (!previous.ContainsKey(b.prefab.name)) log.AppendLine($"  Mezcla: {b.prefab.name} entra con peso {b.weight} (nuevo)");
+        cfg.trafico.mezcla = built.Select(b => new VehicleOption
         {
-            var so = new SerializedObject(sp);
-            var list = so.FindProperty("vehicles");
-            list.arraySize = built.Count;
-            for (int i = 0; i < built.Count; i++)
-            {
-                var e = list.GetArrayElementAtIndex(i);
-                e.FindPropertyRelative("prefab").objectReferenceValue = built[i].prefab;
-                e.FindPropertyRelative("weight").floatValue = built[i].weight;
-            }
-            so.ApplyModifiedProperties();
-        }
-        if (spawners.Count > 0) EditorSceneManager.MarkSceneDirty(spawners[0].gameObject.scene);
-        log.AppendLine($"  {spawners.Count} spawners con la mezcla nueva ({string.Join(", ", built.Select(b => $"{b.prefab.name} {b.weight}"))})");
+            prefab = b.prefab,
+            weight = previous.TryGetValue(b.prefab.name, out float w) ? w : b.weight,
+        }).ToList();
+        EditorUtility.SetDirty(cfg);
+        AssetDatabase.SaveAssets();
+        log.AppendLine($"  Mezcla en {cfg.name}: {string.Join(", ", cfg.trafico.mezcla.Select(o => $"{o.prefab.name} {o.weight}"))}");
     }
 
     private static void SetArray(SerializedProperty prop, List<Object> items)

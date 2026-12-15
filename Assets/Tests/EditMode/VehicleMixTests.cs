@@ -59,7 +59,6 @@ public class VehicleMixTests
         for (int i = 0; i < next.Length; i++)
         {
             list.GetArrayElementAtIndex(i).FindPropertyRelative("lane").objectReferenceValue = next[i];
-            list.GetArrayElementAtIndex(i).FindPropertyRelative("weight").floatValue = 1f;
         }
         so.ApplyModifiedPropertiesWithoutUndo();
 #endif

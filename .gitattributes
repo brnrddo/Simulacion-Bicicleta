@@ -1,6 +1,7 @@
-# Unity: escenas y assets como binarios (test.unity esta en serializacion binaria). Sin conversion de fin de linea.
+# Unity: sin conversion de fin de linea. Las escenas son texto (YAML) desde el 2026-12-03 (test.unity estaba en binario
+# porque su TerrainData iba dentro de la escena; ahora es AssetsLab/Generated/Terreno_test.asset): se ven sus diffs.
 * -text
-*.unity binary
+*.unity -text diff
 *.asset binary
 *.prefab binary
 *.fbx binary

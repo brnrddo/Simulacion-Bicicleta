@@ -12,11 +12,13 @@ public class OdNode : MonoBehaviour
 {
     public enum NodeKind { Entry, Exit }
 
+    // Lo ponen las herramientas de la red (Remove Streets, Extend Entries): solo lectura
     [Tooltip("Nombre del nodo en la matriz origen-destino (C1, C2, ...).")]
-    [SerializeField] private string nodeId = "C1";
+    [SerializeField, ReadOnly] private string nodeId = "C1";
     [Tooltip("Entry: los autos aparecen al inicio del carril. Exit: salen de la red al final del carril.")]
-    [SerializeField] private NodeKind kind = NodeKind.Entry;
-    [SerializeField] private TrafficLane lane;
+    [SerializeField, ReadOnly] private NodeKind kind = NodeKind.Entry;
+    [Tooltip("Carril de entrada o salida del nodo.")]
+    [SerializeField, ReadOnly] private TrafficLane lane;
 
     public string NodeId => nodeId;
     public NodeKind Kind => kind;
